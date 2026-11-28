@@ -21,11 +21,17 @@ PRIMITIVES = ("cube", "plane", "uv_sphere", "ico_sphere", "cylinder", "cone",
 LIGHT_TYPES = ("point", "sun", "spot", "area")
 ENGINES = ("eevee", "cycles")
 MODIFIER_TYPES = ("subdivision", "bevel")
+TEXTURE_SLOTS = ("base_color", "metallic", "roughness", "normal")
+MAX_TEXTURE_PATH = 255
 
 _ID = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 _PLAIN_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # Strings (possibly unterminated) or brackets; possessive, so always linear.
 _TOKEN = re.compile(r'"(?:[^"\\]++|\\.)*+"?|[\[\]{}]', re.DOTALL)
+# One folder or file name: no leading dot, so "." and ".." cannot be written, and
+# no trailing dot or space, which Windows silently removes.
+_SEGMENT = re.compile(r"[A-Za-z0-9_-](?:[A-Za-z0-9_. -]*[A-Za-z0-9_-])?")
+_DEVICE = re.compile(r"(?:con|prn|aux|nul|com[0-9]|lpt[0-9]) *(?:\..*)?", re.IGNORECASE)
 _FLOAT_MAX = 1.7976931348623157e308
 _REQUIRED = object()
 
@@ -246,17 +252,40 @@ class _Checker:
     # -- spec items -----------------------------------------------------------
 
     def material(self, value, path):
-        keys = ("id", "base_color", "metallic", "roughness")
+        keys = ("id", "base_color", "metallic", "roughness", "textures")
         if not self.mapping(value, path, keys):
             return None
         unit = self.number(minimum=0, maximum=1)
-        return {
+        result = {
             "id": self.get(value, "id", path, self.identifier),
             "base_color": self.get(value, "base_color", path, self.color,
                                    [0.8, 0.8, 0.8]),
             "metallic": self.get(value, "metallic", path, unit, 0.0),
             "roughness": self.get(value, "roughness", path, unit, 0.5),
         }
+        if "textures" in value:  # stays absent otherwise: older hashes hold
+            result["textures"] = self.textures(value["textures"],
+                                               f"{path}.textures")
+        return result
+
+    def textures(self, value, path):
+        if not self.mapping(value, path, TEXTURE_SLOTS):
+            return None
+        if not value:
+            self.error(path, "must name at least one texture")
+        return {slot: self.texture_path(value[slot], f"{path}.{slot}")
+                for slot in TEXTURE_SLOTS if slot in value}
+
+    def texture_path(self, value, path):
+        if (isinstance(value, str) and len(value) <= MAX_TEXTURE_PATH
+                and value.lower().endswith((".png", ".jpg", ".jpeg"))
+                and all(_SEGMENT.fullmatch(part) and not _DEVICE.fullmatch(part)
+                        for part in value.split("/"))):
+            return value
+        self.error(path, "must be a relative .png, .jpg or .jpeg path inside the "
+                         "spec folder, using / and only letters, digits, space, "
+                         "'.', '_' and '-'")
+        return None
 
     def modifier(self, value, path):
         if not isinstance(value, dict):
