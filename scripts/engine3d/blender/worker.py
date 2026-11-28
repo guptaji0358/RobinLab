@@ -13,8 +13,10 @@ write a result outside it.
 Protocol (contract: scripts/docs/ENGINE3D.md, "Headless worker"):
 
 * standard input, one JSON object per line:
-  ``{"job_id": id, "op": str, "result_path": absolute path}`` or
-  ``{"op": "shutdown"}``;
+  ``{"job_id": id, "op": str, "result_path": absolute path}`` plus the
+  parameters of that operation, or ``{"op": "shutdown"}``;
+* operations: ``ping``; ``build`` with ``spec_path`` (absolute path of a scene
+  spec file);
 * every answer is a file written atomically at ``result_path``;
 * standard output and standard error carry no protocol data. They are plain
   logs, so anything Blender prints cannot corrupt a result. The host must send
@@ -39,8 +41,24 @@ import traceback
 
 import bpy
 
+# scripts/, so that the engine3d package can be imported inside Blender.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))))
+
+from engine3d.blender import scene  # noqa: E402
+from engine3d.core.assets import check_textures  # noqa: E402
+from engine3d.core.spec import validate_file  # noqa: E402
+
 _REPLACE_ATTEMPTS = 50
 _REPLACE_DELAY_S = 0.02
+
+
+class JobError(Exception):
+    """A job failure with its own ``error.type``."""
+
+    def __init__(self, kind, message):
+        super().__init__(message)
+        self.kind = kind
 
 
 def _log(message):
@@ -144,8 +162,35 @@ def _op_ping(_request, _warnings):
     }
 
 
+def _listed(errors):
+    return "; ".join(f"{error.path}: {error.message}" for error in errors[:20])
+
+
+def _op_build(request, warnings):
+    path = request.get("spec_path")
+    if not isinstance(path, str) or "\0" in path or not os.path.isabs(path):
+        raise JobError("bad_request", "spec_path must be an absolute path")
+    # The worker validates again: it does not rely on the host having done so.
+    result = validate_file(path)
+    if not result.valid:
+        raise JobError("invalid_spec", _listed(result.errors))
+    textures, errors = check_textures(result.spec, os.path.dirname(path))
+    if errors:
+        raise JobError("invalid_asset", _listed(errors))
+    scene.build(result.spec, textures)
+    if not result.spec["lights"]:
+        warnings.append("the scene has no lights")
+    return {
+        "spec_hash": result.spec_hash,
+        "textures": {name: {k: v for k, v in record.items() if k != "path"}
+                     for name, record in textures.items()},
+        "scene": scene.describe(),
+    }
+
+
 # Each operation takes (request, warnings) and returns the "outputs" object.
-OPERATIONS = {"ping": _op_ping}
+# Beside it: the request keys that only this operation accepts.
+OPERATIONS = {"ping": (_op_ping, set()), "build": (_op_build, {"spec_path"})}
 
 _REQUEST_KEYS = {"job_id", "op", "result_path"}
 
@@ -157,17 +202,22 @@ def run_job(request):
     op = request.get("op")
     outputs, warnings, error = {}, [], None
     try:
-        unknown = sorted(set(request) - _REQUEST_KEYS)
+        known = isinstance(op, str) and op in OPERATIONS
+        allowed = _REQUEST_KEYS | (OPERATIONS[op][1] if known else set())
+        unknown = sorted(set(request) - allowed)
         if not isinstance(job_id, str) or not job_id:
             error = {"type": "bad_request", "message": "job_id must be a non-empty string"}
         elif not isinstance(op, str) or not op:
             error = {"type": "bad_request", "message": "op must be a non-empty string"}
+        elif not known:
+            error = {"type": "unknown_op", "message": f"unknown operation: {op!r}"}
         elif unknown:
             error = {"type": "bad_request", "message": f"unknown request keys: {unknown}"}
-        elif op not in OPERATIONS:
-            error = {"type": "unknown_op", "message": f"unknown operation: {op!r}"}
         else:
-            outputs = OPERATIONS[op](request, warnings)
+            outputs = OPERATIONS[op][0](request, warnings)
+    except JobError as exc:
+        outputs = {}
+        error = {"type": exc.kind, "message": str(exc)}
     except (Exception, SystemExit) as exc:
         _log(f"job failed:\n{traceback.format_exc()}")
         outputs = {}
