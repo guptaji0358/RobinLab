@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "textured",
+  "materials": [
+    {"id": "tiles", "roughness": 0.6, "textures": {"base_color": "textures/checker.png"}},
+    {"id": "worn-metal", "base_color": [0.9, 0.7, 0.4], "textures": {
+      "metallic": "textures/metallic.png",
+      "roughness": "textures/roughness.png",
+      "normal": "textures/normal.png"}}
+  ],
+  "objects": [
+    {"id": "floor", "primitive": "plane", "size": 12, "material": "tiles"},
+    {"id": "crate", "primitive": "cube", "size": 1.6, "location": [-2.4, 0, 0.8],
+     "rotation": [0, 0, 0.6], "material": "tiles"},
+    {"id": "orb", "primitive": "uv_sphere", "size": 1.8, "location": [0, 0, 0.9],
+     "smooth": true, "material": "worn-metal"},
+    {"id": "ring", "primitive": "torus", "size": 1.8, "location": [2.4, 0, 0.2],
+     "smooth": true, "material": "worn-metal"}
+  ],
+  "lights": [
+    {"id": "sun", "type": "sun", "energy": 2, "rotation": [0.7, 0.3, 0]},
+    {"id": "soft", "type": "area", "energy": 120, "location": [-2, -3, 4],
+     "rotation": [0.65, -0.4, 0], "size": 3}
+  ],
+  "camera": {"location": [0, -9, 5], "rotation": [1.09, 0, 0], "lens_mm": 55},
+  "render": {"engine": "eevee", "width": 960, "height": 540, "samples": 32}
+}
