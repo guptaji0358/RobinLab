@@ -1,9 +1,10 @@
 # RobinLab 3D Engine
 
 Offline rendering on this machine; the website receives finished files. Done: M1
-(scene spec v1, `validate`, headless worker, unchanged-install check) and M2 (scene
-building: geometry, materials, image textures, lights, camera). Rendering and export
-are later milestones.
+(scene spec v1, `validate`, headless worker, unchanged-install check), M2 (scene
+building: geometry, materials, image textures, lights, camera) and M3 (EEVEE and
+Cycles stills, checked GLB export). Benchmarks, caching and the web viewer are later
+milestones.
 
 ## Layout
 
@@ -120,9 +121,68 @@ Colour numbers in the spec are linear RGB.
 
 Every mesh has a UV layer `UVMap`. `rotation` is Euler XYZ. A child's transform is
 relative to its parent. Modifiers apply in array order. Datablock names equal the spec
-ids; the camera object is `Camera`. Each build starts from an empty file. Of `render`,
-only `width` and `height` are applied; the rest belongs to M3. There is no world
-(black background). Nothing is saved to a `.blend` file.
+ids; the camera object is `Camera`. Each build starts from an empty file. A build
+applies only `width` and `height` from `render`; the `render` job applies the rest.
+There is no world (black background). Nothing is saved to a `.blend` file.
+
+## Rendering
+
+```
+python scripts/engine3d/cli.py render <spec.json> [--output F.png] [--json] [--timeout S]
+```
+
+Writes an 8-bit RGB PNG with Blender's default AgX view transform. Default timeout
+3600 s. Without `--output` the file is `out/engine3d/renders/<name>-<hash12>.png`
+(overwritten by a later render of the same spec).
+
+| `render` key | `cycles` | `eevee` |
+| --- | --- | --- |
+| `samples` | maximum samples (adaptive sampling stays on) | render samples |
+| `seed` | sampling seed | ignored (warning if not 0) |
+| `denoise` | OpenImageDenoise | not allowed |
+
+Cycles runs on the CPU. Every render follows a fresh build with persistent data off.
+Output is dithered, so a black background can read as 1 or 2 rather than 0. EEVEE and
+Cycles images of one scene differ; neither is a preview guarantee for the other.
+
+## GLB export
+
+```
+python scripts/engine3d/cli.py export <spec.json> [--output F.glb] [--no-draco] [--json] [--timeout S]
+```
+
+Default timeout 600 s; default file `out/engine3d/exports/<name>-<hash12>.glb`
+(`-plain` is added with `--no-draco`).
+
+- Contents: objects (names are the spec ids), hierarchy, modifiers applied, materials,
+  textures and the camera. Z-up becomes Y-up.
+- **No lights** (glTF has no area lights; the web page lights the model itself). The
+  omitted ids are listed as a warning, as are materials no object uses.
+- A mesh without a material gets `_default` (grey 0.8, roughness 0.5, non-metal),
+  because glTF's own default is white metal.
+- Meshes are Draco compressed unless `--no-draco`; a viewer then needs a Draco decoder.
+- `metallic` and `roughness` textures are packed into one image (roughness in green,
+  metallic in blue); the one without a texture keeps its number.
+- A file above 5 MiB (the web budget) is still written, with a warning.
+
+## GLB validation
+
+`engine3d/core/glb.py` (no `bpy`) checks every export before it is delivered: GLB
+container and chunks; asset version; index references; buffer view and accessor
+bounds; node hierarchy without cycles or double parents; images embedded, complete
+and matching their type; no external files; Draco applied or not as requested; and
+against the spec: every object, its mesh, parent and material, material numbers and
+which textures exist, texture coordinates, camera present, no lights. It is **not** a
+full glTF 2.0 conformance test, and it decodes neither Draco nor pixel data.
+`check(data, spec=None, draco=None)` returns `(errors, summary)`.
+
+## Output rules
+
+The worker writes outputs only inside its output root: to a temporary file first,
+moved to the target only after it passes its check, so a failed job leaves an earlier
+file as it was. `--output` may point elsewhere: the host copies the finished file
+there. It must have the right extension, must not be the spec or one of its textures
+and must not lie inside the Blender folder. Other existing files are overwritten.
 
 ## `validate` command
 
@@ -173,6 +233,12 @@ Operations:
 | --- | --- | --- |
 | `ping` | none | `blender_version`, `build_hash`, `python_version` |
 | `build` | `spec_path` (absolute) | `spec_hash`, `textures` (per path: format, size, bytes, SHA-256), `scene` |
+| `render` | `spec_path`, `output_path` | `spec_hash`, `textures`, `render` (settings read back), `output` (path, bytes, SHA-256, size), `seconds` (build, render) |
+| `export` | `spec_path`, `output_path`, optional `draco` (default true) | `spec_hash`, `textures`, `output` (path, bytes, SHA-256, `summary`), `seconds` (build, export) |
+
+`output_path` must be inside the output root and end in `.png` or `.glb`. These two
+operations add the error types `RenderError`, `ExportError`, `missing_output` (Blender
+wrote nothing) and `invalid_output` (the file failed its check).
 
 `scene` is read back from Blender, not copied from the spec: objects (counts and local
 size after modifiers), materials with their linked textures, lights, camera,
@@ -201,6 +267,8 @@ $env:PYTHONPYCACHEPREFIX = "$PWD\out\pycache"
 python -m unittest discover -s scripts/tests/engine3d
 python scripts/engine3d/cli.py validate scripts/engine3d/examples/showcase.scene.json
 python scripts/engine3d/cli.py build scripts/engine3d/examples/textured.scene.json
+python scripts/engine3d/cli.py render scripts/engine3d/examples/showcase.scene.json
+python scripts/engine3d/cli.py export scripts/engine3d/examples/textured.scene.json
 python scripts/engine3d/core/install_check.py snapshot "D:\Apps\Blender\Blender Foundation\Blender 5.3" out\engine3d\install.json --hash
 ```
 
@@ -216,18 +284,28 @@ M2 complete on 2026-11-29. Verified: 121 engine tests (120 pass, 1 skipped: no
 symlink privilege), including builds in Blender 5.3.0; all three examples build; one
 manual EEVEE still of the textured example looked correct (not an automated test); a
 1000-object scene (482,000 vertices) built in 11 s with 274 MB peak; the SHA-256
-comparison of the Blender install before and after was identical. Plan and research:
-`out/engine3d-phase0/` (git-ignored). Next: M3 (render and export).
+comparison of the Blender install before and after was identical.
+
+M3 complete on 2026-11-29. Verified: 154 engine tests (153 pass, 1 skipped as above),
+including renders in both engines with pixel checks (colour, texture orientation,
+OpenGL normal-map direction, Cycles repeatability) and exports with the packed
+metallic-roughness pixels; all three examples render and export; the exported files,
+Draco included, import back into Blender 5.3.0; the Blender install still matches the
+M2 SHA-256 record. Plan and research: `out/engine3d-phase0/` (git-ignored). Next: M4
+(benchmark scenes, then optimisation).
 
 Known limitations:
-- No rendered-image tests: lighting, normal-map direction and texture appearance are
-  checked only through scene data until M3.
+- Exports were not opened in any viewer other than Blender, and not run through the
+  Khronos glTF validator. Web appearance (lighting, tone mapping) is an M5 question.
+- Rendered-image tests check small controlled scenes, not whole-image references.
+- No output cache: every render and export starts again, in a new Blender process per
+  command line call.
+- A render that exceeds its timeout loses all progress.
 - No polygon budget: high subdivision levels on many objects can exhaust memory; only
   the job timeout bounds a build.
 - A damaged image with an intact structure is rejected only if Blender fails to decode
   it; partial JPEG damage may load without an error.
 - A texture changed between the check and the load is not detected.
-- glTF export (M3) will need `metallic` and `roughness` packed into one image.
 - The install check records files and links only; a new or removed empty folder is missed.
 - A real Blender crash during a job and a hung Blender were not provoked (a killed idle
   worker, a zero timeout and fake workers were).

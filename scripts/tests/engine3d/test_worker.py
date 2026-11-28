@@ -264,7 +264,7 @@ class BlenderWorkerTests(unittest.TestCase):
 
     def test_unknown_op(self):
         pid = self.client.pid
-        result = self.client.submit("render")
+        result = self.client.submit("publish")
         self.assertEqual(result["status"], "error", result)
         self.assertEqual(result["error"]["type"], "unknown_op")
         self.assertPingOk(pid)
