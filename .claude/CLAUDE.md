@@ -218,6 +218,7 @@ is the source of truth, but a `git push` alone never reaches production.
 
 ## Docs
 
+- `scripts/docs/ENGINE3D.md` — offline 3D engine (`scripts/engine3d/`): spec, worker, status.
 - `scripts/docs/COLLECTION.md` — bucket architecture, API contract, thumbnails, deploy
   details, security notes.
 
