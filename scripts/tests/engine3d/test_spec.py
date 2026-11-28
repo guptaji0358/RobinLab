@@ -518,7 +518,7 @@ class FilesAndCli(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertFalse(json.loads(run.stdout)["valid"])
         self.write(b"{}")
-        for args in [(), ("validate",), ("render", "s.json"),
+        for args in [(), ("validate",), ("publish", "s.json"),
                      ("validate", "s.json", "--js"), ("validate", "missing.json"),
                      ("validate", "s.json", "s.json"), ("validate", ".")]:
             with self.subTest(args=args):
