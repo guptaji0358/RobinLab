@@ -1,0 +1,155 @@
+# RobinLab 3D Engine
+
+Offline rendering on this machine; the website receives finished files. Milestone M1
+(foundation): scene spec v1, `validate`, headless worker, unchanged-install check.
+Scene building, rendering and export are later milestones.
+
+## Layout
+
+| Path (under `scripts/`) | Role | May import `bpy` |
+| --- | --- | --- |
+| `engine3d/core/` | spec validation, worker client, install check | no |
+| `engine3d/blender/` | code that runs inside Blender (GPL-3.0-or-later) | yes |
+| `engine3d/cli.py` | command line entry point | no |
+| `engine3d/examples/` | valid example specs | - |
+| `tests/engine3d/` | `unittest` tests | no (they may start Blender as a subprocess) |
+| `../out/engine3d/` | runtime output, git-ignored | - |
+
+Rules: Python 3.13 standard library only. Blender 5.3.0, build hash `02f0899d78e3`, at
+`D:\Apps\Blender\Blender Foundation\Blender 5.3\blender.exe` (override: environment
+variable `ENGINE3D_BLENDER`). Nothing is written into the Blender install or source tree.
+Failures are recorded and shown, never skipped.
+
+## Scene spec, version 1
+
+A UTF-8 JSON object. Units are metres and radians; axes are Z-up. The spec is data only:
+it can never carry code. **Unknown keys are errors** at every level.
+
+Common types: `id` = string matching `^[a-z][a-z0-9_-]{0,63}$`; `vec3` = array of 3
+finite numbers; `color` = array of 3 numbers in 0..1. Booleans are not numbers.
+NaN and Infinity are errors. Duplicate JSON keys are errors. Maximum file size 1 MiB.
+
+Top level (* = required):
+
+| Key | Type | Notes |
+| --- | --- | --- |
+| `schema_version`* | integer, exactly `1` | |
+| `name`* | id | |
+| `materials` | array, max 256 | |
+| `objects`* | array, 1..1000 | |
+| `lights` | array, max 64 | |
+| `camera`* | object | |
+| `render`* | object | |
+
+**Material:** `id`*; `base_color` color (default `[0.8,0.8,0.8]`); `metallic` 0..1
+(default 0); `roughness` 0..1 (default 0.5).
+
+**Object:** `id`*; `primitive`* one of `cube`, `plane`, `uv_sphere`, `ico_sphere`,
+`cylinder`, `cone`, `torus`, `monkey`, `empty`; `size` number > 0, <= 1000 (default 2);
+`location`, `rotation` vec3 (default zeros); `scale` vec3, no zero component (default
+ones); `parent` id of another object (no self-reference, no cycles); `material` id of a
+material (not allowed on `empty`); `smooth` boolean (default false); `modifiers` array,
+max 16 (not allowed on `empty`).
+
+**Modifier** (`type`* selects the other keys):
+
+| `type` | Keys |
+| --- | --- |
+| `subdivision` | `levels`* integer 0..6 |
+| `bevel` | `width`* > 0 and <= 100; `segments` integer 1..16 (default 1) |
+
+**Light:** `id`*; `type`* one of `point`, `sun`, `spot`, `area`; `energy`* >= 0 and
+<= 1000000; `color` color (default white); `location`, `rotation` vec3 (default zeros);
+`size` > 0 and <= 1000 (`area` only); `spot_angle` > 0 and <= pi (`spot` only).
+
+**Camera:** `location`*, `rotation`* vec3; `lens_mm` 1..1000 (default 50).
+
+**Render:** `engine`* `eevee` or `cycles`; `width`*, `height`* integers 16..8192;
+`samples`* integer 1..4096; `denoise` boolean (default false, `cycles` only);
+`seed` integer 0..2147483647 (default 0).
+
+Object ids, light ids and material ids must each be unique; object and light ids also
+must not collide with each other.
+
+**Spec hash:** SHA-256 hex of the normalised spec (all defaults filled in; numbers in
+number-typed fields written as floats and integer-typed fields as integers; `-0.0`
+written as `0.0`), serialised as JSON with sorted keys, separators `(",", ":")`,
+`ensure_ascii=False`, UTF-8. Absent optional keys without a default (`parent`,
+`material`) stay absent. Array order is significant. `size` and `spot_angle` defaults
+apply only where the key is allowed (`size` 1.0 for area lights, `spot_angle` pi/4);
+`denoise` is filled only for `cycles`; `modifiers` defaults to `[]` on non-empty
+objects; omitted `materials` and `lights` become `[]`.
+
+## `validate` command
+
+```
+python scripts/engine3d/cli.py validate <spec.json> [--json]
+```
+
+Reports every error found, each with a JSON path (such as `$.objects[0].size`), up to
+100; further errors are replaced by one notice at `$`.
+Exit code `0` valid, `1` invalid spec, `2` usage error or unreadable file. `--json`
+prints `{"valid": bool, "errors": [{"path": str, "message": str}], "spec_hash": str|null}`.
+
+Public API in `engine3d/core/spec.py`: `validate_file(path)` and `validate_text(text)`
+return a result with `.valid`, `.errors`, `.spec` (normalised dict or `None`) and
+`.spec_hash`.
+
+## Headless worker
+
+`engine3d/blender/worker.py` runs inside one Blender process and serves jobs one after
+another. Blender is started with `--background --factory-startup --disable-autoexec`.
+
+Protocol: the host writes one JSON object per line to the worker's standard input:
+`{"job_id": id, "op": str, "result_path": absolute path}`, or `{"op": "shutdown"}`.
+For every job the worker writes `result_path` atomically:
+
+```json
+{"job_id": "...", "op": "...", "status": "ok", "outputs": {}, "timings_s": {"total": 0.0},
+ "peak_memory_mb": 0.0, "warnings": [], "error": null}
+```
+
+`status` is `ok` or `error`; `error` is `null` or `{"type": str, "message": str}`.
+M1 operations: `ping` only (outputs: `blender_version`, `build_hash`,
+`python_version`). An unknown operation or bad request is a recorded `error` result
+when a usable `result_path` exists, and the worker keeps running. Result paths must lie
+inside the output root given at start-up. End of input stops the worker.
+
+`engine3d/core/worker_client.py` (no `bpy`) starts and stops the worker, submits jobs,
+enforces a per-job timeout (killing the process tree), and turns a crash, timeout or
+missing result into an `error` result. It also redirects Blender user resources and
+Python caches into `out/engine3d/`.
+
+## Unchanged-install check
+
+`engine3d/core/install_check.py` records every file under a folder (relative path, size,
+modification time, optionally SHA-256) and compares two records, listing added,
+removed and changed files. It only reads the checked folder and refuses to write its
+record inside it. Exit code `0` identical, `1` differences, `2` usage or read error.
+
+## Running (from the repository root, PowerShell)
+
+```powershell
+$env:PYTHONPYCACHEPREFIX = "$PWD\out\pycache"
+python -m unittest discover -s scripts/tests/engine3d
+python scripts/engine3d/cli.py validate scripts/engine3d/examples/showcase.scene.json
+python scripts/engine3d/core/install_check.py snapshot "D:\Apps\Blender\Blender Foundation\Blender 5.3" out\engine3d\install.json --hash
+```
+
+Worker, with `scripts/` on `sys.path`:
+`with WorkerClient() as worker: worker.submit("ping", timeout=30)`.
+
+## Status
+
+M1 complete on 2026-11-28, not yet committed. Verified then: 92 engine tests (91 pass,
+1 skipped: no symlink privilege), a real worker ping, recovery after a killed worker and
+after a timeout, and an identical SHA-256 comparison of the Blender install before and
+after. Plan and research: `out/engine3d-phase0/` (git-ignored). Next: M2 (scene).
+
+Known limitations:
+- The install check records files and links only; a new or removed empty folder is missed.
+- A real Blender crash during a job and a hung Blender were not provoked (a killed idle
+  worker, a zero timeout and fake workers were).
+- The worker accepts no job parameters yet; M2 must extend `_REQUEST_KEYS` and the protocol.
+- Worker logs and result files under `out/engine3d/` are never cleaned up.
+- `engine3d/blender/` carries GPL-3.0-or-later headers; no licence text file is included.
