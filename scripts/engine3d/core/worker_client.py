@@ -4,6 +4,7 @@ Usage::
 
     with WorkerClient() as worker:
         result = worker.submit("ping", timeout=30)
+        result = worker.submit("build", {"spec_path": str(path)})
 
 ``submit`` always returns a result object (see scripts/docs/ENGINE3D.md). Errors
 made by this client have ``error.type`` equal to one of ``bad_request`` (not
@@ -136,6 +137,22 @@ def _error_result(job_id, op, error_type, message, total=0.0, warnings=None):
         "warnings": list(warnings or []),
         "error": {"type": error_type, "message": message},
     }
+
+
+def _params_problem(params):
+    """Why ``params`` cannot be sent, or ``None``."""
+    if params is None:
+        return None
+    if not isinstance(params, dict) or not all(isinstance(k, str) for k in params):
+        return "params must be an object with string keys"
+    reserved = sorted({"job_id", "op", "result_path"} & set(params))
+    if reserved:
+        return f"params must not set {reserved}"
+    try:
+        json.dumps(params, allow_nan=False)
+    except (TypeError, ValueError, RecursionError) as exc:
+        return f"params are not valid JSON: {exc}"
+    return None
 
 
 def _result_problem(result, job_id, op):
@@ -310,9 +327,11 @@ class WorkerClient:
             f"{self._session}-{self._sequence:06d}.json"
         )
 
-    def submit(self, op, *, job_id=None, timeout=None, result_path=None):
+    def submit(self, op, params=None, *, job_id=None, timeout=None,
+               result_path=None):
         """Run one job and return its result object.
 
+        ``params`` holds the keys of that operation (such as ``spec_path``).
         ``timeout`` (seconds) covers this job, not a restart that precedes it;
         a restart is limited by ``startup_timeout``. ``result_path`` must be a
         new absolute path inside the output root.
@@ -330,6 +349,9 @@ class WorkerClient:
                 )
         if op == "shutdown":
             return _error_result(job_id, op, "bad_request", "use stop() to shut down")
+        problem = _params_problem(params)
+        if problem is not None:
+            return _error_result(job_id, op, "bad_request", problem)
         if result_path is None:
             path = self._new_result_path()
         else:
@@ -353,7 +375,7 @@ class WorkerClient:
             if failure is not None:
                 return _error_result(job_id, op, "start_failed", failure["error"]["message"])
             warnings.append(f"worker restarted (previous exit code {previous})")
-        result = self._exchange(job_id, op, path, timeout)
+        result = self._exchange(job_id, op, path, timeout, params)
         result["warnings"] = warnings + result["warnings"]
         return result
 
@@ -363,7 +385,7 @@ class WorkerClient:
         while data:
             data = data[stream.write(data):]
 
-    def _exchange(self, job_id, op, path, timeout):
+    def _exchange(self, job_id, op, path, timeout, params=None):
         """Send one request and wait for its result file or for a failure."""
         started = time.perf_counter()
 
@@ -382,7 +404,8 @@ class WorkerClient:
         try:
             try:
                 self._write_line(json.dumps(
-                    {"job_id": job_id, "op": op, "result_path": str(path)}
+                    {**(params or {}), "job_id": job_id, "op": op,
+                     "result_path": str(path)}
                 ))
             except OSError:
                 pass  # the child is gone; the loop below reports how it ended
