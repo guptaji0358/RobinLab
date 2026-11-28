@@ -141,7 +141,7 @@ Worker, with `scripts/` on `sys.path`:
 
 ## Status
 
-M1 complete on 2026-11-28, not yet committed. Verified then: 92 engine tests (91 pass,
+M1 complete on 2026-11-28. Verified then: 92 engine tests (91 pass,
 1 skipped: no symlink privilege), a real worker ping, recovery after a killed worker and
 after a timeout, and an identical SHA-256 comparison of the Blender install before and
 after. Plan and research: `out/engine3d-phase0/` (git-ignored). Next: M2 (scene).
