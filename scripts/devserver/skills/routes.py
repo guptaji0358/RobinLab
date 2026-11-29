@@ -3,11 +3,10 @@
 import re
 import urllib.parse
 
-from devserver.core.config import SKILLS_FOLDER
 from devserver.hf.stream import open_file_stream
 from devserver.hf.listing import get_listing
 from devserver.web.responses import send_json
-from devserver.skills.ids import skill_id
+from devserver.skills.ids import skill_folder_name, skill_id
 from devserver.skills.store import get_skills
 
 
@@ -27,14 +26,18 @@ def serve_skill(h, parsed: urllib.parse.SplitResult) -> None:
         send_json(h, {"error": "bad_request"}, 400)
         return
     try:
-        entry = next(
-            (e for e in get_listing(h.token)["files"]  # type: ignore[union-attr]
-             if e["folder"] == SKILLS_FOLDER and e["name"].lower().endswith(".md") and skill_id(e["name"]) == sid),
+        match = next(
+            (
+                (e, folder_name)
+                for e in get_listing(h.token)["files"]  # type: ignore[union-attr]
+                if (folder_name := skill_folder_name(e)) and skill_id(folder_name) == sid
+            ),
             None,
         )
-        if entry is None:
+        if match is None:
             send_json(h, {"error": "not_found"}, 404)
             return
+        entry, folder_name = match
         conn, resp = open_file_stream(h.token, entry["path"])
         try:
             if resp.status != 200:
@@ -51,7 +54,7 @@ def serve_skill(h, parsed: urllib.parse.SplitResult) -> None:
     h.send_header("Cache-Control", "no-store")
     h.send_header("X-Content-Type-Options", "nosniff")
     if query.get("download"):
-        safe = re.sub(r"[^\w. -]", "_", entry["name"])
+        safe = re.sub(r"[^\w. -]", "_", f"{folder_name}.md")
         h.send_header("Content-Disposition", f'attachment; filename="{safe}"')
     h.end_headers()
     if h.command != "HEAD":

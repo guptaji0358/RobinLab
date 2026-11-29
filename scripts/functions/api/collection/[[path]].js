@@ -54,8 +54,8 @@ const THUMB_CACHE_SECONDS = 31_536_000;
 // collection itself, so the grid and its folder counts stay about real files.
 const THUMB_PREFIX = "_thumbs/";
 
-// Bucket folder holding the Claude skill files (.md) listed on /skills.
-const SKILLS_FOLDER = "Claude Skills";
+// Bucket folder holding the skill subfolders (`<skill>/SKILL.md`) listed on /skills.
+const SKILLS_FOLDER = "Ai/Skills";
 
 // Tiny blurred placeholders + aspect ratios, written by `scripts/tools/make_thumbs.py`
 // as { "<path>": [width, height, "<base64 webp>"] }. Read once per listing refresh.
@@ -799,6 +799,19 @@ function parseFrontMatter(text) {
   return { meta, body: text.slice(match[0].length) };
 }
 
+const SKILL_FILENAME = "SKILL.md";
+
+/** Return the skill subfolder name if `entry` is `<SKILLS_FOLDER>/<skill>/SKILL.md`, else null. */
+function skillFolderName(entry) {
+  const prefix = `${SKILLS_FOLDER}/`;
+  const folder = entry.folder || "";
+  if (!folder.startsWith(prefix)) return null;
+  const subfolder = folder.slice(prefix.length);
+  if (!subfolder || subfolder.includes("/")) return null;
+  if ((entry.name || "").toLowerCase() !== SKILL_FILENAME.toLowerCase()) return null;
+  return subfolder;
+}
+
 const skillId = (name) =>
   name.replace(/\.md$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -808,7 +821,7 @@ const stripMarkdown = (text) => text.replace(/[`*_]/g, "").trim();
  * Reduce one skill file to what the page shows: a title, the description, and
  * its section outline. The full text is served separately by handleSkill.
  */
-function summariseSkill(entry, text) {
+function summariseSkill(entry, text, folderName = skillFolderName(entry)) {
   const { meta, body } = parseFrontMatter(text.replace(/\r\n/g, "\n"));
   let title = "";
   const sections = [];
@@ -821,11 +834,11 @@ function summariseSkill(entry, text) {
     const h2 = line.match(/^##\s+(.+)/);
     if (h2 && sections.length < 12) sections.push(stripMarkdown(h2[1]));
   }
-  const fallback = entry.name.replace(/\.md$/i, "");
+  const skillNameRaw = folderName || entry.name.replace(/\.md$/i, "");
   return {
-    id: skillId(entry.name),
-    title: title || meta.name || fallback,
-    skillName: meta.name || fallback,
+    id: skillId(skillNameRaw),
+    title: title || meta.name || skillNameRaw,
+    skillName: meta.name || skillNameRaw,
     description: meta.description || "",
     sections,
     size: entry.size,
@@ -840,12 +853,16 @@ async function getSkills(token) {
   if (skillsCache.items && now - skillsCache.at < LISTING_TTL_MS) return skillsCache.items;
 
   const { files } = await getListing(token);
-  const skillFiles = files.filter((file) => file.folder === SKILLS_FOLDER && /\.md$/i.test(file.name));
+  const skillFiles = [];
+  for (const file of files) {
+    const folderName = skillFolderName(file);
+    if (folderName) skillFiles.push({ file, folderName });
+  }
   const items = await Promise.all(
-    skillFiles.map(async (file) => {
+    skillFiles.map(async ({ file, folderName }) => {
       const res = await fetchBucketObject(token, file.path);
       if (!res.ok) throw new Error(`Skill fetch failed (HTTP ${res.status})`);
-      return summariseSkill(file, await res.text());
+      return summariseSkill(file, await res.text(), folderName);
     }),
   );
   items.sort((a, b) => a.title.localeCompare(b.title));
@@ -877,7 +894,16 @@ async function handleSkill(env, url) {
   if (!/^[a-z0-9-]{1,100}$/.test(id)) return json({ error: "bad_request" }, 400);
   try {
     const { files } = await getListing(env.HF_TOKEN);
-    const file = files.find((f) => f.folder === SKILLS_FOLDER && /\.md$/i.test(f.name) && skillId(f.name) === id);
+    let file = null;
+    let folderName = null;
+    for (const f of files) {
+      const name = skillFolderName(f);
+      if (name && skillId(name) === id) {
+        file = f;
+        folderName = name;
+        break;
+      }
+    }
     if (!file) return json({ error: "not_found" }, 404);
     const res = await fetchBucketObject(env.HF_TOKEN, file.path);
     if (!res.ok) throw new Error(`Skill fetch failed (HTTP ${res.status})`);
@@ -887,7 +913,7 @@ async function handleSkill(env, url) {
       "Cache-Control": `public, max-age=0, s-maxage=${LISTING_EDGE_SECONDS}`,
     };
     if (url.searchParams.get("download")) {
-      headers["Content-Disposition"] = `attachment; filename="${file.name.replace(/[^\w. -]/g, "_")}"`;
+      headers["Content-Disposition"] = `attachment; filename="${`${folderName}.md`.replace(/[^\w. -]/g, "_")}"`;
     }
     return new Response(await res.text(), { status: 200, headers });
   } catch (err) {

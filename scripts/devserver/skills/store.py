@@ -1,11 +1,12 @@
-"""Cached list of skills read from the bucket's `Claude Skills/` folder."""
+"""Cached list of skills read from the bucket's `Ai/Skills/` folder."""
 
 import time
 
 from devserver.core.caches import skills_cache
-from devserver.core.config import LISTING_TTL_S, SKILLS_FOLDER
+from devserver.core.config import LISTING_TTL_S
 from devserver.hf.stream import open_file_stream
 from devserver.hf.listing import get_listing
+from devserver.skills.ids import skill_folder_name
 from devserver.skills.summary import summarise_skill
 
 
@@ -16,13 +17,14 @@ def get_skills(token: str) -> list[dict]:
 
     items = []
     for entry in get_listing(token)["files"]:  # type: ignore[union-attr]
-        if entry["folder"] != SKILLS_FOLDER or not entry["name"].lower().endswith(".md"):
+        folder_name = skill_folder_name(entry)
+        if not folder_name:
             continue
         conn, resp = open_file_stream(token, entry["path"])
         try:
             if resp.status != 200:
                 raise RuntimeError(f"Skill fetch failed (HTTP {resp.status})")
-            items.append(summarise_skill(entry, resp.read().decode("utf-8", "replace")))
+            items.append(summarise_skill(entry, resp.read().decode("utf-8", "replace"), folder_name))
         finally:
             conn.close()
     items.sort(key=lambda item: item["title"].lower())
