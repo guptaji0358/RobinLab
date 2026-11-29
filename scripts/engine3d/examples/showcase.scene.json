@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "name": "showcase",
+  "materials": [
+    {"id": "floor-mat", "base_color": [0.12, 0.13, 0.15], "metallic": 0, "roughness": 0.8},
+    {"id": "gold", "base_color": [1.0, 0.76, 0.33], "metallic": 1.0, "roughness": 0.25},
+    {"id": "default_grey"}
+  ],
+  "objects": [
+    {"id": "floor", "primitive": "plane", "size": 20, "material": "floor-mat"},
+    {"id": "rig", "primitive": "empty", "location": [0, 0, 1]},
+    {"id": "block", "primitive": "cube", "size": 1.5, "parent": "rig",
+     "location": [-3, 0, 0], "rotation": [0, 0, 0.5], "scale": [1, 1, 1.2],
+     "material": "gold",
+     "modifiers": [
+       {"type": "bevel", "width": 0.08, "segments": 3},
+       {"type": "subdivision", "levels": 1}
+     ]},
+    {"id": "ball", "primitive": "uv_sphere", "parent": "rig", "location": [-1, 0, 0],
+     "size": 1.4, "smooth": true, "material": "gold"},
+    {"id": "gem", "primitive": "ico_sphere", "parent": "rig", "location": [1, 0, 0],
+     "size": 1.2, "material": "default_grey",
+     "modifiers": [{"type": "bevel", "width": 0.03}]},
+    {"id": "post", "primitive": "cylinder", "location": [3, 0, 1], "size": 1},
+    {"id": "tip", "primitive": "cone", "parent": "post", "location": [0, 0, 1.2], "size": 1},
+    {"id": "ring", "primitive": "torus", "location": [0, -2, 0.5], "smooth": true},
+    {"id": "head", "primitive": "monkey", "parent": "rig", "location": [0, 1.5, 0.5],
+     "smooth": true, "modifiers": [{"type": "subdivision", "levels": 2}]}
+  ],
+  "lights": [
+    {"id": "sun", "type": "sun", "energy": 2, "rotation": [0.7, 0.2, 0]},
+    {"id": "fill", "type": "point", "energy": 150, "color": [0.55, 0.7, 1.0],
+     "location": [-4, -3, 3]},
+    {"id": "key", "type": "spot", "energy": 600, "location": [4, -4, 6],
+     "rotation": [0.75, 0, 0.75], "spot_angle": 0.9},
+    {"id": "soft", "type": "area", "energy": 80, "location": [0, 3, 4],
+     "rotation": [-0.7, 0, 0], "size": 3}
+  ],
+  "camera": {"location": [0, -12, 6], "rotation": [1.15, 0, 0], "lens_mm": 55},
+  "render": {"engine": "cycles", "width": 1280, "height": 720, "samples": 64,
+             "denoise": true, "seed": 7}
+}

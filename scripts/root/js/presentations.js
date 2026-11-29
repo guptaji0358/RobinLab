@@ -1,18 +1,11 @@
 /**
- * Presentations page — .pptx decks from the RobinLab bucket.
+ * Presentations page — native .pptx slide previews & real-time playback.
  *
- * Rendering is delegated to **Microsoft Office Web Viewer**
- * (`view.officeapps.live.com`), the same hosted viewer Microsoft provides for
- * PowerPoint files on the web. Microsoft's servers download the deck themselves,
- * so the file has to be reachable at a public URL — which is why decks are
- * exposed on the clean `/decks/<name>.pptx` route (see
- * `functions/decks/[[path]].js`) instead of the token-guarded bucket endpoint.
- *
- * The Hugging Face token still never reaches the browser: `/decks/*` streams the
- * bytes server-side, exactly like the Collection proxy.
- *
- * Only `.pptx` files listed in the bucket appear here; images stay on
- * `/collection`.
+ * Fetches .pptx files from the same-origin `/decks/<name>.pptx` route, parses
+ * them client-side via `PPTXRenderer`, plays the complete presentation inside
+ * each preview card, and provides a synchronized full viewer with an
+ * all-slides filmstrip, original <p:timing> animations, and <p:transition>
+ * effects.
  */
 (() => {
   "use strict";
@@ -20,9 +13,6 @@
   const LIST_ENDPOINT = "/api/collection/files";
   const PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
   const DECK_PREFIX = "presentations/";
-
-  // `embed.aspx` renders inside an iframe; `view.aspx` is the full-page viewer.
-  const OFFICE_EMBED = "https://view.officeapps.live.com/op/embed.aspx";
   const OFFICE_VIEW = "https://view.officeapps.live.com/op/view.aspx";
 
   const el = {
@@ -31,21 +21,36 @@
     state: document.getElementById("pr-state"),
     year: document.getElementById("year"),
     viewer: document.getElementById("deck-viewer"),
+    panel: document.getElementById("deck-panel"),
     name: document.getElementById("deck-name"),
     sub: document.getElementById("deck-sub"),
     open: document.getElementById("deck-open"),
     download: document.getElementById("deck-download"),
     share: document.getElementById("deck-share"),
-    stage: document.getElementById("deck-stage"),
-    loading: document.getElementById("deck-loading"),
-    hint: document.getElementById("deck-nav-hint"),
-    hintText: document.getElementById("deck-nav-text"),
     close: document.getElementById("deck-close"),
+    filmstrip: document.getElementById("deck-filmstrip"),
+    stage: document.getElementById("deck-stage"),
+    slideHost: document.getElementById("deck-slide-host"),
+    loading: document.getElementById("deck-loading"),
+    prev: document.getElementById("deck-prev"),
+    play: document.getElementById("deck-play"),
+    playLabel: document.getElementById("deck-play-label"),
+    next: document.getElementById("deck-next"),
+    counter: document.getElementById("deck-counter"),
+    fullscreen: document.getElementById("deck-fullscreen"),
+    fsLabel: document.getElementById("deck-fs-label"),
   };
 
   let decks = [];
   let lastFocused = null;
-  let slowTimer = null;
+  let currentDeck = null;
+  let currentParsed = null;
+  let viewerPlayer = null;
+  let shareLabelTimer = null;
+
+  const parsedCache = new Map();
+  const pendingParses = new Map();
+  const cardPlayers = new Set();
 
   /* ------------------------------------------------------------------ */
   /* Helpers                                                             */
@@ -75,22 +80,14 @@
     return (file.contentType || "") === PPTX_TYPE || /\.pptx$/i.test(file.name || "");
   }
 
-  /** Public path Microsoft can fetch, e.g. /decks/NumberSystem.pptx */
   function deckPath(file) {
     const relative = file.path.startsWith(DECK_PREFIX) ? file.path.slice(DECK_PREFIX.length) : file.name;
     return `/decks/${relative.split("/").map(encodeURIComponent).join("/")}`;
   }
 
-  function absoluteDeckUrl(file) {
-    return new URL(deckPath(file), window.location.href).href;
-  }
-
-  /**
-   * Office Web Viewer URL. `src` must be fully percent-encoded — otherwise an
-   * `&` inside it would be read as a parameter of embed.aspx itself.
-   */
   function officeUrl(base, file) {
-    return `${base}?src=${encodeURIComponent(absoluteDeckUrl(file))}&action=embedview&wdAllowInteractivity=False`;
+    const abs = new URL(deckPath(file), window.location.href).href;
+    return `${base}?src=${encodeURIComponent(abs)}&action=embedview&wdAllowInteractivity=False`;
   }
 
   function showState(kind, title, detail) {
@@ -117,8 +114,92 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Grid                                                                */
+  /* Deck Fetching & Parsing Cache                                       */
   /* ------------------------------------------------------------------ */
+
+  async function loadParsedDeck(file) {
+    if (parsedCache.has(file.path)) return parsedCache.get(file.path);
+    if (pendingParses.has(file.path)) return pendingParses.get(file.path);
+
+    const promise = (async () => {
+      const res = await fetch(deckPath(file));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const parsed = await window.PPTXRenderer.parseDeck(buf);
+      parsedCache.set(file.path, parsed);
+      return parsed;
+    })();
+
+    pendingParses.set(file.path, promise);
+    try {
+      return await promise;
+    } finally {
+      pendingParses.delete(file.path);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Grid & Live Playable Card Previews                                  */
+  /* ------------------------------------------------------------------ */
+
+  function syncCardPlayback() {
+    const viewerOpen = !el.viewer.hidden;
+    for (const entry of cardPlayers) {
+      if (viewerOpen || !entry.visible) entry.player.pause();
+      else entry.player.play();
+    }
+  }
+
+  async function hydrateCardPreview(file, card, art, previewHost, badge) {
+    try {
+      const parsed = await loadParsedDeck(file);
+      if (!parsed.slides.length || !card.isConnected) return;
+
+      art.style.aspectRatio = `${parsed.width} / ${parsed.height}`;
+      art.classList.add("has-preview");
+
+      const entry = { visible: true, player: null };
+      const player = window.PPTXRenderer.createPlayer(parsed, previewHost, {
+        loop: true,
+        previewMode: true,
+        speed: 2.5,
+        dwellMs: 1400,
+        postAnimDwellMs: 850,
+        animDwellMs: 160,
+        maxAnimDurMs: 420,
+        maxAnimDelayMs: 160,
+        onStateChange: ({ slideIdx, totalSlides }) => {
+          badge.textContent = `${slideIdx + 1} / ${totalSlides}`;
+        },
+      });
+      entry.player = player;
+      cardPlayers.add(entry);
+
+      await player.showSlide(0, { withTransition: false, prepareAnimations: true });
+      if (!card.isConnected) {
+        player.destroy();
+        cardPlayers.delete(entry);
+        return;
+      }
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entry.visible = entries.some((e) => e.isIntersecting);
+            syncCardPlayback();
+          },
+          { threshold: 0.15 },
+        );
+        io.observe(card);
+        entry.io = io;
+      } else if (el.viewer.hidden) {
+        player.play();
+      }
+    } catch (err) {
+      art.classList.add("preview-fallback");
+      console.warn(`Could not render preview for ${file.name}:`, err);
+    }
+  }
 
   function buildCard(file) {
     const card = document.createElement("button");
@@ -129,6 +210,9 @@
     const art = document.createElement("span");
     art.className = "pr-card-art";
 
+    const previewHost = document.createElement("span");
+    previewHost.className = "pr-card-preview";
+
     const ext = document.createElement("span");
     ext.className = "pr-card-ext";
     ext.textContent = "PPTX";
@@ -137,7 +221,7 @@
     open.className = "pr-card-open";
     open.textContent = "Open deck";
 
-    art.append(ext, open);
+    art.append(previewHost, ext, open);
 
     const body = document.createElement("span");
     body.className = "pr-card-body";
@@ -153,10 +237,31 @@
     body.append(title, meta);
     card.append(art, body);
     card.addEventListener("click", () => openDeck(file));
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            hydrateCardPreview(file, card, art, previewHost, open);
+          }
+        },
+        { rootMargin: "160px" },
+      );
+      io.observe(card);
+    } else {
+      hydrateCardPreview(file, card, art, previewHost, open);
+    }
+
     return card;
   }
 
   function render() {
+    for (const entry of cardPlayers) {
+      if (entry.io) entry.io.disconnect();
+      entry.player.destroy();
+    }
+    cardPlayers.clear();
     el.grid.textContent = "";
 
     if (!decks.length) {
@@ -179,171 +284,190 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Viewer                                                              */
+  /* Viewer & Real-Time Playback                                         */
   /* ------------------------------------------------------------------ */
 
-  /* ------------------------------------------------------------------ */
-  /* Navigation hint                                                     */
-  /* The slides run in Microsoft's cross-origin iframe, so this page      */
-  /* cannot drive it: the hint only teaches the gesture, and dismisses    */
-  /* once the visitor interacts (SPACE here, or a tap/click that moves    */
-  /* focus into the frame).                                               */
-  /* ------------------------------------------------------------------ */
+  function updateControlsUI(state) {
+    const total = state ? state.totalSlides : 0;
+    const idx = state ? state.slideIdx : 0;
+    const animStep = state ? state.animStep : 0;
+    const totalAnims = state ? state.totalAnimSteps : 0;
+    const playing = state ? state.isPlaying : false;
 
-  const HINT_TEXT = { touch: "Tap to navigate slides", keyboard: "Press SPACE to navigate slides" };
-  const coarseQuery = window.matchMedia("(pointer: coarse)");
-  let inputMode = coarseQuery.matches ? "touch" : "keyboard";
-  let hintActive = false;
-  let hintTimer = null;
+    el.counter.textContent = total ? `${idx + 1} / ${total}` : "0 / 0";
+    el.prev.disabled = !total || idx <= 0;
+    el.next.disabled = !total || (idx >= total - 1 && animStep >= totalAnims);
 
-  function paintHint() {
-    el.hint.dataset.mode = inputMode;
-    el.hintText.textContent = HINT_TEXT[inputMode];
+    const playSvg = el.play.querySelector(".ic-play-svg");
+    const pauseSvg = el.play.querySelector(".ic-pause-svg");
+    if (playSvg) playSvg.hidden = playing;
+    if (pauseSvg) pauseSvg.hidden = !playing;
+    el.playLabel.textContent = playing ? "Pause" : "Play";
+    el.play.setAttribute("aria-label", playing ? "Pause presentation" : "Play presentation");
+
+    for (const item of el.filmstrip.querySelectorAll(".deck-thumb")) {
+      const active = Number(item.dataset.index) === idx;
+      item.classList.toggle("is-active", active);
+      if (active) item.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
 
-  function setInputMode(mode) {
-    if (mode === inputMode) return;
-    inputMode = mode;
-    if (hintActive) paintHint();
+  function togglePlay() {
+    if (!viewerPlayer) return;
+    if (viewerPlayer.isPlaying) viewerPlayer.pause();
+    else viewerPlayer.play();
   }
 
-  function showHint() {
-    hintActive = true;
-    paintHint();
-    el.hint.classList.remove("is-leaving");
-    el.hint.hidden = false;
-    clearTimeout(hintTimer);
-    hintTimer = setTimeout(dismissHint, 12000); // safety net: taps inside the frame can be invisible to us
+  async function buildFilmstrip(parsed) {
+    el.filmstrip.textContent = "";
+    const frag = document.createDocumentFragment();
+    const hosts = [];
+
+    for (let i = 0; i < parsed.slides.length; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "deck-thumb";
+      btn.dataset.index = String(i);
+      btn.title = `Slide ${i + 1}`;
+
+      const num = document.createElement("span");
+      num.className = "deck-thumb-num";
+      num.textContent = String(i + 1);
+
+      const box = document.createElement("span");
+      box.className = "deck-thumb-box";
+      box.style.aspectRatio = `${parsed.width} / ${parsed.height}`;
+
+      btn.append(num, box);
+      btn.addEventListener("click", () => {
+        if (!viewerPlayer) return;
+        viewerPlayer.pause();
+        viewerPlayer.showSlide(i, { withTransition: false, prepareAnimations: true });
+      });
+
+      frag.appendChild(btn);
+      hosts.push(box);
+    }
+
+    el.filmstrip.appendChild(frag);
+
+    for (let i = 0; i < hosts.length; i++) {
+      if (currentParsed !== parsed) return;
+      await window.PPTXRenderer.renderSlide(parsed, i, hosts[i]);
+    }
   }
 
-  function dismissHint() {
-    clearTimeout(hintTimer);
-    if (!hintActive) return;
-    hintActive = false;
-    el.hint.classList.add("is-leaving");
-    setTimeout(() => {
-      if (!hintActive) el.hint.hidden = true;
-    }, 350);
-  }
+  async function openDeck(file) {
+    if (viewerPlayer) {
+      viewerPlayer.destroy();
+      viewerPlayer = null;
+    }
 
-  // Hybrid devices: follow whichever input was used last.
-  coarseQuery.addEventListener("change", (e) => setInputMode(e.matches ? "touch" : "keyboard"));
-  document.addEventListener(
-    "pointerdown",
-    (e) => setInputMode(e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : "keyboard"),
-    { passive: true },
-  );
-  // A tap/click inside the cross-origin frame moves focus into it: that is the only signal we get.
-  window.addEventListener("blur", () => {
-    if (hintActive && document.activeElement && document.activeElement.classList.contains("deck-frame")) dismissHint();
-  });
-
-  function openDeck(file) {
     currentDeck = file;
+    currentParsed = null;
     lastFocused = document.activeElement;
 
     el.viewer.hidden = false;
     document.body.classList.add("deck-open");
+    syncCardPlayback();
 
     el.name.textContent = deckTitle(file);
     el.name.title = file.path;
     el.sub.textContent = [formatBytes(file.size), uploadedLabel(file)].filter(Boolean).join(" · ");
     el.open.href = officeUrl(OFFICE_VIEW, file);
-
-    // Direct .pptx download from the public deck route. `download` forces a save
-    // (same origin) and names the file after the deck, even though the viewer
-    // gets an inline response.
     el.download.href = deckPath(file);
     el.download.setAttribute("download", file.name);
 
-    hintActive = false;
-    clearTimeout(hintTimer);
-    el.hint.hidden = true;
+    el.filmstrip.textContent = "";
+    el.slideHost.textContent = "";
+    el.loading.hidden = false;
+    const detailEl = el.loading.querySelector(".deck-state-detail");
+    if (detailEl) detailEl.textContent = "Parsing slides and media from the deck.";
+    updateControlsUI(null);
 
-    // Drop any previous deck and restore the loading text.
-    for (const old of el.stage.querySelectorAll("iframe")) old.remove();
-    if (el.loading) {
-      el.loading.hidden = false;
-      const detail = el.loading.querySelector(".deck-state-detail");
-      if (detail) detail.textContent = "Microsoft is fetching and rendering the deck.";
-    }
+    el.panel.tabIndex = -1;
+    el.panel.focus({ preventScroll: true });
 
-    const frame = document.createElement("iframe");
-    frame.className = "deck-frame";
-    frame.title = `${deckTitle(file)} — Microsoft PowerPoint viewer`;
-    frame.allowFullscreen = true;
-    frame.src = officeUrl(OFFICE_EMBED, file);
+    try {
+      const parsed = await loadParsedDeck(file);
+      if (currentDeck !== file || el.viewer.hidden) return;
+      currentParsed = parsed;
+      el.loading.hidden = true;
 
-    // The viewer runs on Microsoft's origin, so a failed file fetch cannot be
-    // detected from here. Hide the overlay once the viewer shell loads, and
-    // offer the full-page viewer if it is taking unusually long.
-    frame.addEventListener(
-      "load",
-      () => {
-        if (el.loading) el.loading.hidden = true;
-        showHint();
-        if (slowTimer) {
-          clearTimeout(slowTimer);
-          slowTimer = null;
-        }
-      },
-      { once: true },
-    );
-
-    el.stage.appendChild(frame);
-
-    if (slowTimer) clearTimeout(slowTimer);
-    slowTimer = setTimeout(() => {
-      if (!el.loading || el.loading.hidden) return;
-      const detail = el.loading.querySelector(".deck-state-detail");
-      if (detail) {
-        detail.textContent =
-          "Still waiting on Microsoft. If the slides never appear, use “Open full view” above — the deck itself opens fine.";
+      if (!parsed.slides.length) {
+        el.loading.hidden = false;
+        if (detailEl) detailEl.textContent = "This presentation has no slides.";
+        return;
       }
-    }, 15000);
 
-    // Focus the panel, not a button: SPACE on a focused button would click it (e.g. close the deck).
-    const panel = el.viewer.querySelector(".deck-panel");
-    panel.tabIndex = -1;
-    panel.focus({ preventScroll: true });
+      el.sub.textContent = [
+        `${parsed.slides.length} ${parsed.slides.length === 1 ? "slide" : "slides"}`,
+        formatBytes(file.size),
+        uploadedLabel(file),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+
+      viewerPlayer = window.PPTXRenderer.createPlayer(parsed, el.slideHost, {
+        loop: false,
+        dwellMs: 4000,
+        animDwellMs: 1200,
+        onStateChange: updateControlsUI,
+      });
+
+      await viewerPlayer.showSlide(0, { withTransition: false, prepareAnimations: true });
+      buildFilmstrip(parsed);
+    } catch (err) {
+      console.error(err);
+      if (currentDeck !== file || el.viewer.hidden) return;
+      el.loading.hidden = false;
+      if (detailEl) {
+        detailEl.textContent =
+          "Could not parse this deck locally. You can still use “Open full view” or “Download .pptx” above.";
+      }
+    }
   }
 
   function closeDeck() {
     if (el.viewer.hidden) return;
+    if (document.fullscreenElement === el.panel) {
+      document.exitFullscreen().catch(() => {});
+    }
+    if (viewerPlayer) {
+      viewerPlayer.destroy();
+      viewerPlayer = null;
+    }
+    currentDeck = null;
+    currentParsed = null;
 
     el.viewer.hidden = true;
     document.body.classList.remove("deck-open");
-    hintActive = false;
-    clearTimeout(hintTimer);
-    el.hint.hidden = true;
-
-    // Clearing src stops the viewer and releases its network activity.
-    for (const frame of el.stage.querySelectorAll("iframe")) {
-      frame.src = "about:blank";
-      frame.remove();
-    }
-
-    if (slowTimer) {
-      clearTimeout(slowTimer);
-      slowTimer = null;
-    }
-
+    el.filmstrip.textContent = "";
+    el.slideHost.textContent = "";
     el.open.href = "#";
     el.download.href = "#";
     el.download.removeAttribute("download");
+    syncCardPlayback();
     if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus({ preventScroll: true });
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Events                                                              */
-  /* ------------------------------------------------------------------ */
+  function toggleFullscreen() {
+    if (document.fullscreenElement === el.panel) {
+      document.exitFullscreen().catch(() => {});
+    } else if (el.panel.requestFullscreen) {
+      el.panel.requestFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener("fullscreenchange", () => {
+    const isFs = document.fullscreenElement === el.panel;
+    el.panel.classList.toggle("is-fullscreen", isFs);
+    el.fsLabel.textContent = isFs ? "Exit fullscreen" : "Fullscreen";
+  });
 
   /* ------------------------------------------------------------------ */
   /* Share link (valid 90 days, signed on the server)                     */
   /* ------------------------------------------------------------------ */
-
-  let currentDeck = null;
-  let shareLabelTimer = null;
 
   function flashShare(text) {
     el.share.textContent = text;
@@ -387,7 +511,6 @@
     }
   }
 
-  /** Open the deck named by `?share=<token>`, or tell the visitor the link is dead. */
   async function openSharedDeck() {
     const token = new URLSearchParams(window.location.search).get("share");
     if (!token) return;
@@ -408,25 +531,52 @@
     }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Events                                                              */
+  /* ------------------------------------------------------------------ */
+
   el.share.addEventListener("click", shareDeck);
   el.close.addEventListener("click", closeDeck);
+  el.prev.addEventListener("click", () => viewerPlayer && viewerPlayer.stepBackward());
+  el.next.addEventListener("click", () => {
+    if (!viewerPlayer) return;
+    viewerPlayer.pause();
+    viewerPlayer.stepForward();
+  });
+  el.play.addEventListener("click", togglePlay);
+  el.fullscreen.addEventListener("click", toggleFullscreen);
+  el.slideHost.addEventListener("click", () => {
+    if (!viewerPlayer) return;
+    viewerPlayer.pause();
+    viewerPlayer.stepForward();
+  });
   el.viewer.addEventListener("click", (event) => {
     if (event.target.hasAttribute("data-close")) closeDeck();
   });
 
   document.addEventListener("keydown", (event) => {
     if (el.viewer.hidden) return;
-    if (event.key === "Escape") closeDeck();
-    else if (event.key === " " || event.code === "Space") {
-      setInputMode("keyboard");
-      // Stop the page scrolling. Hand focus to the slides so the viewer's own
-      // SPACE handling takes over from the next press (we cannot forward it).
-      if (!event.target.closest("a, button, input, textarea, select")) {
+    if (event.target.closest("input, textarea, select")) return;
+
+    if (event.key === "Escape") {
+      if (document.fullscreenElement !== el.panel) closeDeck();
+    } else if (event.key === " " || event.code === "Space") {
+      if (!event.target.closest("a, button")) {
         event.preventDefault();
-        dismissHint();
-        const frame = el.stage.querySelector("iframe");
-        if (frame) frame.focus({ preventScroll: true });
+        togglePlay();
       }
+    } else if (event.key === "ArrowRight" || event.key === "PageDown") {
+      event.preventDefault();
+      if (viewerPlayer) {
+        viewerPlayer.pause();
+        viewerPlayer.stepForward();
+      }
+    } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+      event.preventDefault();
+      if (viewerPlayer) viewerPlayer.stepBackward();
+    } else if (event.key === "f" || event.key === "F") {
+      event.preventDefault();
+      toggleFullscreen();
     }
   });
 

@@ -3,10 +3,10 @@
 import re
 
 from devserver.skills.frontmatter import parse_front_matter, strip_markdown
-from devserver.skills.ids import skill_id
+from devserver.skills.ids import skill_folder_name, skill_id
 
 
-def summarise_skill(entry: dict, text: str) -> dict:
+def summarise_skill(entry: dict, text: str, folder_name: str | None = None) -> dict:
     """Title, description and section outline only; full text comes from /skill."""
     meta, body = parse_front_matter(text.replace("\r\n", "\n"))
     title = ""
@@ -23,11 +23,11 @@ def summarise_skill(entry: dict, text: str) -> dict:
         h2 = re.match(r"^##\s+(.+)", line)
         if h2 and len(sections) < 12:
             sections.append(strip_markdown(h2.group(1)))
-    fallback = re.sub(r"\.md$", "", entry["name"], flags=re.I)
+    skill_name_raw = folder_name or skill_folder_name(entry) or re.sub(r"\.md$", "", entry["name"], flags=re.I)
     return {
-        "id": skill_id(entry["name"]),
-        "title": title or meta.get("name") or fallback,
-        "skillName": meta.get("name") or fallback,
+        "id": skill_id(skill_name_raw),
+        "title": title or meta.get("name") or skill_name_raw,
+        "skillName": meta.get("name") or skill_name_raw,
         "description": meta.get("description", ""),
         "sections": sections,
         "size": entry["size"],

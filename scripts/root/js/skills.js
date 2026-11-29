@@ -1,5 +1,5 @@
 /**
- * Skills page — Claude skills stored in the bucket's "Claude Skills/" folder.
+ * Skills page — Claude skills stored as `<skill>/SKILL.md` under the bucket's "Ai/Skills/" folder.
  *
  * `/api/collection/skills` returns each skill's title, description and section
  * outline. The full text is fetched from `/api/collection/skill?id=…` only when
@@ -140,7 +140,7 @@
       el.grid.textContent = "";
       if (!skills.length) {
         el.stats.textContent = "";
-        showState("empty", "No skills yet.", 'Add .md skill files to the "Claude Skills" folder in the bucket.');
+        showState("empty", "No skills yet.", 'Add skill folders containing SKILL.md to the "Ai/Skills" folder in the bucket.');
         return;
       }
 

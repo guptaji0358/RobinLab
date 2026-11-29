@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "name": "minimal",
+  "objects": [
+    {"id": "cube", "primitive": "cube"}
+  ],
+  "camera": {"location": [0, -8, 4], "rotation": [1.1, 0, 0]},
+  "render": {"engine": "eevee", "width": 640, "height": 360, "samples": 16}
+}

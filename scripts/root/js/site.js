@@ -34,7 +34,12 @@
       var url = resolve(item.url);
       var a = el('a', 'nav-link', { href: local(url) });
       if (item.icon) a.appendChild(icon(item.icon, 'nav-ic'));
-      a.appendChild(document.createTextNode(item.label));
+      if (item.iconOnly) {
+        a.setAttribute('aria-label', item.label);
+        a.setAttribute('title', item.label);
+      } else {
+        a.appendChild(document.createTextNode(item.label));
+      }
       if (url.split('#')[0] === path && url.indexOf('#') < 0 && path !== '/') a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
     });
