@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "name": "bench-primitive",
+ "materials": [
+  {
+   "id": "floor",
+   "base_color": [
+    0.2,
+    0.2,
+    0.22
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8
+  },
+  {
+   "id": "paint",
+   "base_color": [
+    0.1,
+    0.35,
+    0.7
+   ],
+   "metallic": 0.0,
+   "roughness": 0.4
+  }
+ ],
+ "objects": [
+  {
+   "id": "floor",
+   "primitive": "plane",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": 14,
+   "material": "floor"
+  },
+  {
+   "id": "p0",
+   "primitive": "cube",
+   "location": [
+    -3.75,
+    0.0,
+    0.6
+   ],
+   "size": 1.1,
+   "material": "paint"
+  },
+  {
+   "id": "p1",
+   "primitive": "uv_sphere",
+   "location": [
+    -2.25,
+    0.0,
+    0.6
+   ],
+   "size": 1.1,
+   "material": "paint"
+  },
+  {
+   "id": "p2",
+   "primitive": "ico_sphere",
+   "location": [
+    -0.75,
+    0.0,
+    0.6
+   ],
+   "size": 1.1,
+   "material": "paint"
+  },
+  {
+   "id": "p3",
+   "primitive": "cylinder",
+   "location": [
+    0.75,
+    0.0,
+    0.6
+   ],
+   "size": 1.1,
+   "material": "paint"
+  },
+  {
+   "id": "p4",
+   "primitive": "cone",
+   "location": [
+    2.25,
+    0.0,
+    0.6
+   ],
+   "size": 1.1,
+   "material": "paint"
+  },
+  {
+   "id": "p5",
+   "primitive": "torus",
+   "location": [
+    3.75,
+    0.0,
+    0.6
+   ],
+   "size": 1.1,
+   "material": "paint"
+  }
+ ],
+ "lights": [
+  {
+   "id": "sun",
+   "type": "sun",
+   "energy": 3,
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.7,
+    0.3,
+    0.0
+   ]
+  }
+ ],
+ "camera": {
+  "location": [
+   0.0,
+   -13.0,
+   5.0
+  ],
+  "rotation": [
+   1.2583,
+   0.0,
+   0.0
+  ],
+  "lens_mm": 50
+ },
+ "render": {
+  "engine": "eevee",
+  "width": 960,
+  "height": 540,
+  "samples": 32
+ }
+}

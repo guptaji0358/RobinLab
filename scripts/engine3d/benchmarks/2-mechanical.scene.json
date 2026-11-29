@@ -1,0 +1,1968 @@
+{
+ "schema_version": 1,
+ "name": "bench-mechanical",
+ "materials": [
+  {
+   "id": "plate",
+   "base_color": [
+    0.08,
+    0.09,
+    0.1
+   ],
+   "metallic": 0.8,
+   "roughness": 0.55
+  },
+  {
+   "id": "steel",
+   "base_color": [
+    0.55,
+    0.57,
+    0.6
+   ],
+   "metallic": 1.0,
+   "roughness": 0.3
+  },
+  {
+   "id": "brass",
+   "base_color": [
+    0.9,
+    0.65,
+    0.25
+   ],
+   "metallic": 1.0,
+   "roughness": 0.25
+  },
+  {
+   "id": "dark",
+   "base_color": [
+    0.03,
+    0.03,
+    0.035
+   ],
+   "metallic": 1.0,
+   "roughness": 0.45
+  }
+ ],
+ "objects": [
+  {
+   "id": "base",
+   "primitive": "cube",
+   "location": [
+    0.0,
+    0.0,
+    -0.15
+   ],
+   "size": 1,
+   "material": "plate",
+   "scale": [
+    8.0,
+    4.0,
+    0.3
+   ],
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a",
+   "primitive": "empty",
+   "location": [
+    -2.2,
+    0.0,
+    0.35
+   ]
+  },
+  {
+   "id": "gear-a-disc",
+   "primitive": "cylinder",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": 2.7,
+   "parent": "gear-a",
+   "scale": [
+    1.0,
+    1.0,
+    0.12963
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-rim",
+   "primitive": "torus",
+   "location": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "parent": "gear-a",
+   "size": 2.0250000000000004,
+   "smooth": true,
+   "material": "brass"
+  },
+  {
+   "id": "gear-a-hub",
+   "primitive": "cylinder",
+   "location": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "parent": "gear-a",
+   "size": 0.45,
+   "material": "brass",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth0",
+   "primitive": "cube",
+   "location": [
+    1.45,
+    0.0,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth1",
+   "primitive": "cube",
+   "location": [
+    1.37903,
+    0.44807,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    0.31416
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth2",
+   "primitive": "cube",
+   "location": [
+    1.17307,
+    0.85229,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    0.62832
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth3",
+   "primitive": "cube",
+   "location": [
+    0.85229,
+    1.17307,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    0.94248
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth4",
+   "primitive": "cube",
+   "location": [
+    0.44807,
+    1.37903,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    1.25664
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth5",
+   "primitive": "cube",
+   "location": [
+    0.0,
+    1.45,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    1.5708
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth6",
+   "primitive": "cube",
+   "location": [
+    -0.44807,
+    1.37903,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    1.88496
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth7",
+   "primitive": "cube",
+   "location": [
+    -0.85229,
+    1.17307,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    2.19911
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth8",
+   "primitive": "cube",
+   "location": [
+    -1.17307,
+    0.85229,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    2.51327
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth9",
+   "primitive": "cube",
+   "location": [
+    -1.37903,
+    0.44807,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    2.82743
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth10",
+   "primitive": "cube",
+   "location": [
+    -1.45,
+    0.0,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    3.14159
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth11",
+   "primitive": "cube",
+   "location": [
+    -1.37903,
+    -0.44807,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    3.45575
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth12",
+   "primitive": "cube",
+   "location": [
+    -1.17307,
+    -0.85229,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    3.76991
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth13",
+   "primitive": "cube",
+   "location": [
+    -0.85229,
+    -1.17307,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    4.08407
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth14",
+   "primitive": "cube",
+   "location": [
+    -0.44807,
+    -1.37903,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    4.39823
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth15",
+   "primitive": "cube",
+   "location": [
+    -0.0,
+    -1.45,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    4.71239
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth16",
+   "primitive": "cube",
+   "location": [
+    0.44807,
+    -1.37903,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    5.02655
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth17",
+   "primitive": "cube",
+   "location": [
+    0.85229,
+    -1.17307,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    5.34071
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth18",
+   "primitive": "cube",
+   "location": [
+    1.17307,
+    -0.85229,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    5.65487
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-tooth19",
+   "primitive": "cube",
+   "location": [
+    1.37903,
+    -0.44807,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-a",
+   "rotation": [
+    0.0,
+    0.0,
+    5.96903
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-bolt0",
+   "primitive": "cylinder",
+   "location": [
+    0.6075,
+    0.0,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-a",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-bolt1",
+   "primitive": "cylinder",
+   "location": [
+    0.30375,
+    0.52611,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-a",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-bolt2",
+   "primitive": "cylinder",
+   "location": [
+    -0.30375,
+    0.52611,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-a",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-bolt3",
+   "primitive": "cylinder",
+   "location": [
+    -0.6075,
+    0.0,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-a",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-bolt4",
+   "primitive": "cylinder",
+   "location": [
+    -0.30375,
+    -0.52611,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-a",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-a-bolt5",
+   "primitive": "cylinder",
+   "location": [
+    0.30375,
+    -0.52611,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-a",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b",
+   "primitive": "empty",
+   "location": [
+    0.35,
+    0.0,
+    0.35
+   ]
+  },
+  {
+   "id": "gear-b-disc",
+   "primitive": "cylinder",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": 2.0,
+   "parent": "gear-b",
+   "scale": [
+    1.0,
+    1.0,
+    0.175
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-rim",
+   "primitive": "torus",
+   "location": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "parent": "gear-b",
+   "size": 1.5,
+   "smooth": true,
+   "material": "brass"
+  },
+  {
+   "id": "gear-b-hub",
+   "primitive": "cylinder",
+   "location": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "parent": "gear-b",
+   "size": 0.45,
+   "material": "brass",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth0",
+   "primitive": "cube",
+   "location": [
+    1.1,
+    0.0,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth1",
+   "primitive": "cube",
+   "location": [
+    0.99107,
+    0.47727,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    0.4488
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth2",
+   "primitive": "cube",
+   "location": [
+    0.68584,
+    0.86001,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    0.8976
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth3",
+   "primitive": "cube",
+   "location": [
+    0.24477,
+    1.07242,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    1.3464
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth4",
+   "primitive": "cube",
+   "location": [
+    -0.24477,
+    1.07242,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    1.7952
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth5",
+   "primitive": "cube",
+   "location": [
+    -0.68584,
+    0.86001,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    2.24399
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth6",
+   "primitive": "cube",
+   "location": [
+    -0.99107,
+    0.47727,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    2.69279
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth7",
+   "primitive": "cube",
+   "location": [
+    -1.1,
+    0.0,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    3.14159
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth8",
+   "primitive": "cube",
+   "location": [
+    -0.99107,
+    -0.47727,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    3.59039
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth9",
+   "primitive": "cube",
+   "location": [
+    -0.68584,
+    -0.86001,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    4.03919
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth10",
+   "primitive": "cube",
+   "location": [
+    -0.24477,
+    -1.07242,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    4.48799
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth11",
+   "primitive": "cube",
+   "location": [
+    0.24477,
+    -1.07242,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    4.93679
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth12",
+   "primitive": "cube",
+   "location": [
+    0.68584,
+    -0.86001,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    5.38559
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-tooth13",
+   "primitive": "cube",
+   "location": [
+    0.99107,
+    -0.47727,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-b",
+   "rotation": [
+    0.0,
+    0.0,
+    5.83439
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-bolt0",
+   "primitive": "cylinder",
+   "location": [
+    0.45,
+    0.0,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-b",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-bolt1",
+   "primitive": "cylinder",
+   "location": [
+    0.225,
+    0.38971,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-b",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-bolt2",
+   "primitive": "cylinder",
+   "location": [
+    -0.225,
+    0.38971,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-b",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-bolt3",
+   "primitive": "cylinder",
+   "location": [
+    -0.45,
+    0.0,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-b",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-bolt4",
+   "primitive": "cylinder",
+   "location": [
+    -0.225,
+    -0.38971,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-b",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-b-bolt5",
+   "primitive": "cylinder",
+   "location": [
+    0.225,
+    -0.38971,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-b",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c",
+   "primitive": "empty",
+   "location": [
+    2.35,
+    0.0,
+    0.35
+   ]
+  },
+  {
+   "id": "gear-c-disc",
+   "primitive": "cylinder",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": 1.6,
+   "parent": "gear-c",
+   "scale": [
+    1.0,
+    1.0,
+    0.21875
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-rim",
+   "primitive": "torus",
+   "location": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "parent": "gear-c",
+   "size": 1.2000000000000002,
+   "smooth": true,
+   "material": "brass"
+  },
+  {
+   "id": "gear-c-hub",
+   "primitive": "cylinder",
+   "location": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "parent": "gear-c",
+   "size": 0.45,
+   "material": "brass",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth0",
+   "primitive": "cube",
+   "location": [
+    0.9,
+    0.0,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth1",
+   "primitive": "cube",
+   "location": [
+    0.75713,
+    0.48658,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    0.5712
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth2",
+   "primitive": "cube",
+   "location": [
+    0.37387,
+    0.81867,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    1.1424
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth3",
+   "primitive": "cube",
+   "location": [
+    -0.12808,
+    0.89084,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    1.7136
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth4",
+   "primitive": "cube",
+   "location": [
+    -0.58937,
+    0.68017,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    2.28479
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth5",
+   "primitive": "cube",
+   "location": [
+    -0.86354,
+    0.25356,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    2.85599
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth6",
+   "primitive": "cube",
+   "location": [
+    -0.86354,
+    -0.25356,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    3.42719
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth7",
+   "primitive": "cube",
+   "location": [
+    -0.58937,
+    -0.68017,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    3.99839
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth8",
+   "primitive": "cube",
+   "location": [
+    -0.12808,
+    -0.89084,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    4.56959
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth9",
+   "primitive": "cube",
+   "location": [
+    0.37387,
+    -0.81867,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    5.14079
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-tooth10",
+   "primitive": "cube",
+   "location": [
+    0.75713,
+    -0.48658,
+    0.0
+   ],
+   "size": 1,
+   "parent": "gear-c",
+   "rotation": [
+    0.0,
+    0.0,
+    5.71199
+   ],
+   "scale": [
+    0.3,
+    0.2,
+    0.34
+   ],
+   "material": "steel",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-bolt0",
+   "primitive": "cylinder",
+   "location": [
+    0.36,
+    0.0,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-c",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-bolt1",
+   "primitive": "cylinder",
+   "location": [
+    0.18,
+    0.31177,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-c",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-bolt2",
+   "primitive": "cylinder",
+   "location": [
+    -0.18,
+    0.31177,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-c",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-bolt3",
+   "primitive": "cylinder",
+   "location": [
+    -0.36,
+    0.0,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-c",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-bolt4",
+   "primitive": "cylinder",
+   "location": [
+    -0.18,
+    -0.31177,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-c",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  },
+  {
+   "id": "gear-c-bolt5",
+   "primitive": "cylinder",
+   "location": [
+    0.18,
+    -0.31177,
+    0.22
+   ],
+   "size": 0.16,
+   "parent": "gear-c",
+   "material": "dark",
+   "modifiers": [
+    {
+     "type": "bevel",
+     "width": 0.02,
+     "segments": 2
+    }
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "id": "key",
+   "type": "area",
+   "energy": 250,
+   "location": [
+    -3.0,
+    -3.0,
+    4.0
+   ],
+   "rotation": [
+    0.75,
+    -0.6,
+    0.0
+   ],
+   "size": 3.0
+  },
+  {
+   "id": "rim",
+   "type": "area",
+   "energy": 150,
+   "location": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rotation": [
+    -0.8,
+    0.6,
+    0.0
+   ],
+   "size": 2.0
+  }
+ ],
+ "camera": {
+  "location": [
+   0.0,
+   -11.0,
+   8.0
+  ],
+  "rotation": [
+   0.99123,
+   0.0,
+   0.0
+  ],
+  "lens_mm": 55
+ },
+ "render": {
+  "engine": "cycles",
+  "width": 640,
+  "height": 360,
+  "samples": 32,
+  "denoise": true,
+  "seed": 1
+ }
+}

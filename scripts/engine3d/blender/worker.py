@@ -196,10 +196,14 @@ def _texture_records(textures):
             for name, record in textures.items()}
 
 
+def _warn_unlit(spec, warnings):
+    if not spec["lights"] and "world" not in spec:
+        warnings.append("the scene has no lights")
+
+
 def _op_build(request, warnings, _output_root):
     result, textures = _load(request, warnings)
-    if not result.spec["lights"]:
-        warnings.append("the scene has no lights")
+    _warn_unlit(result.spec, warnings)
     return {
         "spec_hash": result.spec_hash,
         "textures": _texture_records(textures),
@@ -260,8 +264,7 @@ def _op_render(request, warnings, output_root):
     target = _output_path(request, output_root, ".png")
     started = time.perf_counter()
     result, textures = _load(request, warnings)
-    if not result.spec["lights"]:
-        warnings.append("the scene has no lights")
+    _warn_unlit(result.spec, warnings)
     settings = result.spec["render"]
     render.configure(settings)
     build_seconds = time.perf_counter() - started
@@ -299,6 +302,8 @@ def _op_export(request, warnings, output_root):
     lights = [item["id"] for item in result.spec["lights"]]
     if lights:
         warnings.append("lights are not exported: " + ", ".join(lights))
+    if "world" in result.spec:
+        warnings.append("the world (HDRI) is not exported")
     used = {item.get("material") for item in result.spec["objects"]}
     unused = [m["id"] for m in result.spec["materials"] if m["id"] not in used]
     if unused:
