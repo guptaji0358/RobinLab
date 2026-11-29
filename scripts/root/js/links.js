@@ -36,7 +36,7 @@ window.RL_LINKS = {
     { label: 'Certificates',  url: 'pages.certificates',  icon: 'ic-award' },
     { label: 'Presentations', url: 'pages.presentations', icon: 'ic-presentation' },
     { label: 'Music',         url: 'pages.music',         icon: 'ic-music' },
-    { label: 'Claude Skills', url: 'pages.skills',        icon: 'ic-ai' },
+    { label: 'AI',            url: 'pages.skills',        icon: 'ic-ai', iconOnly: true },
     { label: 'About',         url: 'pages.about',         icon: 'ic-user' },
     { label: 'Contact',       url: 'pages.contact',       icon: 'ic-mail' }
   ],
