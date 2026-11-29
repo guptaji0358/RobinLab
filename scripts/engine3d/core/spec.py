@@ -52,6 +52,8 @@ class ValidationResult:
     spec: "dict | None" = None
     spec_hash: "str | None" = None
     unreadable: bool = False  # the file could not be read at all
+    # File records of the named assets, set by a caller that checks them.
+    assets: dict = field(default_factory=dict)
 
 
 class _Object(dict):
@@ -277,15 +279,30 @@ class _Checker:
                 for slot in TEXTURE_SLOTS if slot in value}
 
     def texture_path(self, value, path):
-        if (isinstance(value, str) and len(value) <= MAX_TEXTURE_PATH
-                and value.lower().endswith((".png", ".jpg", ".jpeg"))
-                and all(_SEGMENT.fullmatch(part) and not _DEVICE.fullmatch(part)
-                        for part in value.split("/"))):
+        if _is_asset_path(value, (".png", ".jpg", ".jpeg")):
             return value
         self.error(path, "must be a relative .png, .jpg or .jpeg path inside the "
                          "spec folder, using / and only letters, digits, space, "
                          "'.', '_' and '-'")
         return None
+
+    def hdri_path(self, value, path):
+        if _is_asset_path(value, (".hdr",)):
+            return value
+        self.error(path, "must be a relative .hdr path inside the spec folder, "
+                         "using / and only letters, digits, space, '.', '_' "
+                         "and '-'")
+        return None
+
+    def world(self, value, path):
+        if not self.mapping(value, path, ("hdri", "strength", "rotation")):
+            return None
+        return {
+            "hdri": self.get(value, "hdri", path, self.hdri_path),
+            "strength": self.get(value, "strength", path,
+                                 self.number(minimum=0, maximum=1000), 1.0),
+            "rotation": self.get(value, "rotation", path, self.number(), 0.0),
+        }
 
     def modifier(self, value, path):
         if not isinstance(value, dict):
@@ -408,7 +425,7 @@ class _Checker:
 
     def document(self, value):
         keys = ("schema_version", "name", "materials", "objects", "lights",
-                "camera", "render")
+                "camera", "render", "world")
         if not self.mapping(value, "$", keys):
             return None
         result = {
@@ -424,6 +441,8 @@ class _Checker:
             "camera": self.get(value, "camera", "$", self.camera),
             "render": self.get(value, "render", "$", self.render),
         }
+        if "world" in value:  # stays absent otherwise: older hashes hold
+            result["world"] = self.world(value["world"], "$.world")
         self.references(value)
         return result
 
@@ -483,6 +502,22 @@ class _Checker:
 
 def _is_id(value):
     return isinstance(value, str) and _ID.fullmatch(value) is not None
+
+
+def _is_asset_path(value, extensions):
+    return (isinstance(value, str) and len(value) <= MAX_TEXTURE_PATH
+            and value.lower().endswith(extensions)
+            and all(_SEGMENT.fullmatch(part) and not _DEVICE.fullmatch(part)
+                    for part in value.split("/")))
+
+
+def asset_paths(normalised):
+    """Every file a normalised spec names, as written in the spec."""
+    paths = [relative for material in normalised["materials"]
+             for relative in material.get("textures", {}).values()]
+    if "world" in normalised:
+        paths.append(normalised["world"]["hdri"])
+    return paths
 
 
 def spec_hash(normalised):

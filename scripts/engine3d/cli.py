@@ -2,9 +2,14 @@
 
     python scripts/engine3d/cli.py validate <spec.json> [--json]
     python scripts/engine3d/cli.py build <spec.json> [--json] [--timeout S]
-    python scripts/engine3d/cli.py render <spec.json> [--output F.png] [...]
-    python scripts/engine3d/cli.py export <spec.json> [--output F.glb]
-                                          [--no-draco] [...]
+    python scripts/engine3d/cli.py render <spec.json>... [--output F.png]
+                                          [--no-cache] [...]
+    python scripts/engine3d/cli.py export <spec.json>... [--output F.glb]
+                                          [--no-draco] [--no-cache] [...]
+    python scripts/engine3d/cli.py bench (--label NAME [...] | --compare A B)
+
+Several specs share one Blender process; --output needs exactly one spec, and
+--json then prints one object per line. The exit code is the highest of them.
 
 validate: exit code 0 valid, 1 invalid spec or texture, 2 usage error or
 unreadable file. build, render, export: 0 done, 1 invalid spec or texture, or
@@ -15,6 +20,7 @@ worker could not start.
 import argparse
 import json
 import os
+import re
 import sys
 
 _SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,11 +29,12 @@ sys.pycache_prefix = sys.pycache_prefix or os.path.join(
     os.path.dirname(_SCRIPTS), "out", "engine3d", "pycache")
 sys.path.insert(0, _SCRIPTS)
 
-from engine3d.core import deliver  # noqa: E402
+from engine3d.core import bench  # noqa: E402
 from engine3d.core.assets import check_textures  # noqa: E402
+from engine3d.core.jobs import Maker  # noqa: E402
 from engine3d.core.spec import validate_file  # noqa: E402
 from engine3d.core.worker_client import (  # noqa: E402
-    WorkerClient, WorkerStartError, resolve_blender)
+    DEFAULT_OUTPUT_ROOT, WorkerClient, WorkerStartError)
 
 
 def _parser():
@@ -51,18 +58,75 @@ def _parser():
             ("render", ".png", 3600.0, "render a still image (PNG)"),
             ("export", ".glb", 600.0, "export a checked GLB model")):
         command = commands.add_parser(name, help=text, allow_abbrev=False)
-        command.add_argument("spec", help="path to a scene spec JSON file")
+        command.add_argument("specs", nargs="+", metavar="spec",
+                             help="paths to scene spec JSON files")
+        command.add_argument("--no-cache", action="store_true",
+                             help="neither reuse nor store an output")
         command.add_argument("--output", help=f"where to write the {extension}")
         command.add_argument("--json", action="store_true",
                              help="print the whole job result as JSON")
         command.add_argument(
             "--timeout", type=_seconds, default=timeout,
-            help=f"seconds allowed for the job (default {timeout:g})")
+            help=f"seconds allowed for each job (default {timeout:g})")
         command.set_defaults(extension=extension)
         if name == "export":
             command.add_argument("--no-draco", action="store_true",
                                  help="do not compress the meshes")
+    measure = commands.add_parser(
+        "bench", help="time the benchmark scenes", allow_abbrev=False)
+    action = measure.add_mutually_exclusive_group(required=True)
+    action.add_argument("--label", type=_label,
+                        help="measure and save under this name")
+    action.add_argument("--compare", nargs=2, type=_label,
+                        metavar=("BEFORE", "AFTER"),
+                        help="compare two saved measurements")
+    measure.add_argument("--runs", type=_count, default=5,
+                         help="counted rounds (default 5)")
+    measure.add_argument("--warmup", type=int, choices=range(0, 6), default=1,
+                         help="rounds left out first (default 1)")
+    measure.add_argument("--mode", choices=sorted(bench.MODES), default="cold",
+                         help="what to measure (default cold)")
+    measure.add_argument("specs", nargs="*",
+                         help="scene specs (default: the five benchmarks)")
     return parser
+
+
+def _label(text):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", text):
+        raise argparse.ArgumentTypeError(
+            "use 1 to 64 letters, digits, '_' or '-'")
+    return text
+
+
+def _count(text):
+    value = int(text)
+    if not 1 <= value <= 100:
+        raise argparse.ArgumentTypeError("must be from 1 to 100")
+    return value
+
+
+def _bench(args):
+    root = DEFAULT_OUTPUT_ROOT
+    if args.compare:
+        try:
+            before, after = (bench.load(root, name) for name in args.compare)
+        except (OSError, ValueError) as exc:
+            print(f"error: cannot read a measurement: {exc}", file=sys.stderr)
+            return 2
+        compare = (bench.batch_comparison if after.get("mode") == "batch"
+                   else bench.comparison)
+        print(compare(before, after))
+        return 0
+    if (root / "bench" / f"{args.label}.json").exists():
+        print(f"error: {args.label} was already measured; choose another label",
+              file=sys.stderr)
+        return 2
+    target, result = bench.run(
+        root, args.label, args.runs, args.warmup, args.specs, args.mode,
+        report=lambda line: print(line, flush=True))
+    print(bench.table(result))
+    print(f"saved: {target}")
+    return 1 if any(s["exit_code"] != 0 for s in result["samples"]) else 0
 
 
 def _seconds(text):
@@ -77,7 +141,7 @@ def _check(path):
     result = validate_file(path)
     if result.valid:
         folder = os.path.dirname(os.path.abspath(path))
-        _, errors = check_textures(result.spec, folder)
+        result.assets, errors = check_textures(result.spec, folder)
         if errors:
             result.valid, result.errors, result.spec_hash = False, errors, None
     return result
@@ -110,67 +174,65 @@ def _build(args):
     return code
 
 
-def _refuse(args, kind, message):
+def _refused(args, kind, message, extra=None):
     if args.json:
-        print(json.dumps({"status": "error", "outputs": {},
+        print(json.dumps({**(extra or {}), "status": "error", "outputs": {},
                           "error": {"type": kind, "message": message}}))
     else:
         print(f"error: {kind}: {message}", file=sys.stderr)
-    return 2
 
 
-def _make(args, check):
-    """Run a ``render`` or ``export`` job for an already validated spec."""
-    spec_path = os.path.abspath(args.spec)
-    if args.output:
-        folder = os.path.dirname(spec_path)
-        inputs = [spec_path, *(
-            os.path.join(folder, relative)
-            for material in check.spec["materials"]
-            for relative in material.get("textures", {}).values())]
-        problem = deliver.output_problem(
-            args.output, args.extension, inputs, resolve_blender().parent)
-        if problem:
-            return _refuse(args, "bad_output", problem)
-    params = {"spec_path": spec_path}
-    tag = ""
-    if args.command == "export":
-        params["draco"] = not args.no_draco
-        tag = "-plain" if args.no_draco else ""
-    try:
-        with WorkerClient() as worker:
-            params["output_path"] = str(deliver.default_path(
-                worker.output_root, check.spec, check.spec_hash,
-                args.extension, tag))
-            job = worker.submit(args.command, params, timeout=args.timeout)
-    except WorkerStartError as exc:
-        job, code = exc.result, 2
-    else:
-        code = 0 if job["status"] == "ok" else 1
-    if code == 0 and args.output:
-        output = job["outputs"]["output"]
-        try:
-            deliver.copy_atomic(output["path"], args.output)
-        except OSError as exc:
-            return _refuse(args, "bad_output",
-                           f"could not copy to {args.output}: {exc}; the file "
-                           f"is at {output['path']}")
-        output["path"] = os.path.abspath(args.output)
+def _invalid(args, path, check):
+    """Report a spec that cannot be used by ``build``, ``render`` or ``export``."""
+    kind = "unreadable" if check.unreadable else "invalid_spec"
+    message = "; ".join(f"{e.path}: {e.message}" for e in check.errors[:20])
     if args.json:
-        print(json.dumps(job))
+        _refused(args, kind, message, {"spec": path})
+    elif check.unreadable:
+        print(f"error: {path}: {check.errors[0].message}", file=sys.stderr)
+    else:
+        print(f"invalid: {path}: {len(check.errors)} error(s)")
+        print("\n".join(f"  {e.path}: {e.message}" for e in check.errors))
+    return 2 if check.unreadable else 1
+
+
+def _report(args, path, job, code):
+    if args.json:
+        print(json.dumps({**job, "spec": path}), flush=True)
     elif code == 0:
         output = job["outputs"]["output"]
         seconds = job["outputs"]["seconds"]
-        print(f"{args.command}ed: {output['path']}")
+        reused = " (from the cache)" if job["cache"] == "hit" else ""
+        print(f"{args.command}ed: {output['path']}{reused}")
         print(f"spec_hash: {job['outputs']['spec_hash']}")
-        print(f"bytes: {output['bytes']}, " + ", ".join(
-            f"{name} seconds: {value:.2f}" for name, value in seconds.items()))
+        print(", ".join([f"bytes: {output['bytes']}"] + [
+            f"{name} seconds: {value:.2f}" for name, value in seconds.items()]))
         for warning in job["warnings"]:
-            print(f"warning: {warning}")
+            print(f"warning: {warning}", flush=True)
     else:
         error = job["error"]
-        print(f"error: {error['type']}: {error['message']}", file=sys.stderr)
-    return code
+        print(f"error: {path}: {error['type']}: {error['message']}",
+              file=sys.stderr, flush=True)
+
+
+def _make(args):
+    """Run ``render`` or ``export`` for each spec; a failure stops only its own."""
+    if args.output and len(args.specs) > 1:
+        _refused(args, "bad_output", "--output needs exactly one spec")
+        return 2
+    worst = 0
+    with Maker(args.command, args.extension, timeout=args.timeout,
+               draco=not getattr(args, "no_draco", False),
+               use_cache=not args.no_cache) as maker:
+        for path in args.specs:
+            check = _check(path)
+            if check.valid:
+                job, code = maker.make(path, check, args.output)
+                _report(args, path, job, code)
+            else:
+                code = _invalid(args, path, check)
+            worst = max(worst, code)
+    return worst
 
 
 def main(argv=None):
@@ -179,18 +241,15 @@ def main(argv=None):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
     args = _parser().parse_args(argv)
+    if args.command == "bench":
+        return _bench(args)
+    if args.command in ("render", "export"):
+        return _make(args)
     result = _check(args.spec)
+    if args.command == "build":
+        return _build(args) if result.valid else _invalid(args, args.spec, result)
     code = 2 if result.unreadable else 0 if result.valid else 1
-    if args.command == "build" and result.valid:
-        return _build(args)
-    if args.command in ("render", "export") and result.valid:
-        return _make(args, result)
-    if args.command != "validate" and args.json:
-        kind = "unreadable" if result.unreadable else "invalid_spec"
-        message = "; ".join(f"{e.path}: {e.message}" for e in result.errors[:20])
-        print(json.dumps({"status": "error", "outputs": {},
-                          "error": {"type": kind, "message": message}}))
-    elif args.json:
+    if args.json:
         print(json.dumps({
             "valid": result.valid,
             "errors": [error.as_dict() for error in result.errors],

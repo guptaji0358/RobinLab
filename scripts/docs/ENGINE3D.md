@@ -2,18 +2,19 @@
 
 Offline rendering on this machine; the website receives finished files. Done: M1
 (scene spec v1, `validate`, headless worker, unchanged-install check), M2 (scene
-building: geometry, materials, image textures, lights, camera) and M3 (EEVEE and
-Cycles stills, checked GLB export). Benchmarks, caching and the web viewer are later
-milestones.
+building: geometry, materials, image textures, lights, camera), M3 (EEVEE and
+Cycles stills, checked GLB export) and M4 (benchmarks, HDRI, output cache, several
+specs per Blender process). The web viewer is a later milestone.
 
 ## Layout
 
 | Path (under `scripts/`) | Role | May import `bpy` |
 | --- | --- | --- |
-| `engine3d/core/` | spec validation, worker client, install check | no |
+| `engine3d/core/` | spec validation, worker client, jobs, output cache, benchmarks, install check | no |
 | `engine3d/blender/` | code that runs inside Blender (GPL-3.0-or-later) | yes |
 | `engine3d/cli.py` | command line entry point | no |
 | `engine3d/examples/` | valid example specs | - |
+| `engine3d/benchmarks/` | five benchmark scenes and the script that writes them | no |
 | `tests/engine3d/` | `unittest` tests | no (they may start Blender as a subprocess) |
 | `../out/engine3d/` | runtime output, git-ignored | - |
 
@@ -42,6 +43,7 @@ Top level (* = required):
 | `lights` | array, max 64 | |
 | `camera`* | object | |
 | `render`* | object | |
+| `world` | object | HDRI lighting and background |
 
 **Material:** `id`*; `base_color` color (default `[0.8,0.8,0.8]`); `metallic` 0..1
 (default 0); `roughness` 0..1 (default 0.5); `textures` object (optional).
@@ -75,6 +77,10 @@ max 16 (not allowed on `empty`).
 `samples`* integer 1..4096; `denoise` boolean (default false, `cycles` only);
 `seed` integer 0..2147483647 (default 0).
 
+**World** (optional): `hdri`* path of a `.hdr` file (same path rules as textures);
+`strength` 0..1000 (default 1); `rotation` radians about Z (default 0). Without the
+key the spec hash is the same as before the world existed.
+
 Object ids, light ids and material ids must each be unique; object and light ids also
 must not collide with each other.
 
@@ -105,13 +111,18 @@ the file hashes.
 `roughness` are greyscale images; `normal` is a tangent-space map, OpenGL convention).
 Colour numbers in the spec are linear RGB.
 
+**HDRI:** a Radiance RGBE file (`#?RADIANCE` or `#?RGBE`,
+`FORMAT=32-bit_rle_rgbe`, size line `-Y height +X width`), run-length encoded or
+flat, with every row present. The same size and total limits as textures apply, and
+the file counts towards the totals. It is read as linear colour.
+
 ## Scene building
 
 | Primitive | Meaning of `size` (s) | Mesh before modifiers |
 | --- | --- | --- |
 | `cube` | edge s | 6 faces |
 | `plane` | edge s, in XY | 1 face |
-| `uv_sphere` | diameter s | 32 segments, 16 rings |
+| `uv_sphere` | diameter s | 32 segments, 16 rings; faces and edges are re-ordered so exports repeat |
 | `ico_sphere` | circumscribed diameter s | 2 subdivisions, 80 faces |
 | `cylinder` | diameter s, height s | 32 segments, capped |
 | `cone` | base diameter s, height s | 32 segments, capped |
@@ -123,12 +134,13 @@ Every mesh has a UV layer `UVMap`. `rotation` is Euler XYZ. A child's transform 
 relative to its parent. Modifiers apply in array order. Datablock names equal the spec
 ids; the camera object is `Camera`. Each build starts from an empty file. A build
 applies only `width` and `height` from `render`; the `render` job applies the rest.
-There is no world (black background). Nothing is saved to a `.blend` file.
+Without `world` the background is black; with it the HDRI lights the scene and
+fills the background. Nothing is saved to a `.blend` file.
 
 ## Rendering
 
 ```
-python scripts/engine3d/cli.py render <spec.json> [--output F.png] [--json] [--timeout S]
+python scripts/engine3d/cli.py render <spec.json>... [--output F.png] [--no-cache] [--json] [--timeout S]
 ```
 
 Writes an 8-bit RGB PNG with Blender's default AgX view transform. Default timeout
@@ -148,7 +160,7 @@ Cycles images of one scene differ; neither is a preview guarantee for the other.
 ## GLB export
 
 ```
-python scripts/engine3d/cli.py export <spec.json> [--output F.glb] [--no-draco] [--json] [--timeout S]
+python scripts/engine3d/cli.py export <spec.json>... [--output F.glb] [--no-draco] [--no-cache] [--json] [--timeout S]
 ```
 
 Default timeout 600 s; default file `out/engine3d/exports/<name>-<hash12>.glb`
@@ -156,8 +168,9 @@ Default timeout 600 s; default file `out/engine3d/exports/<name>-<hash12>.glb`
 
 - Contents: objects (names are the spec ids), hierarchy, modifiers applied, materials,
   textures and the camera. Z-up becomes Y-up.
-- **No lights** (glTF has no area lights; the web page lights the model itself). The
-  omitted ids are listed as a warning, as are materials no object uses.
+- **No lights** (glTF has no area lights; the web page lights the model itself) and
+  no world. Omitted light ids, an omitted world and materials no object uses are
+  listed as warnings.
 - A mesh without a material gets `_default` (grey 0.8, roughness 0.5, non-metal),
   because glTF's own default is white metal.
 - Meshes are Draco compressed unless `--no-draco`; a viewer then needs a Draco decoder.
@@ -183,6 +196,38 @@ moved to the target only after it passes its check, so a failed job leaves an ea
 file as it was. `--output` may point elsewhere: the host copies the finished file
 there. It must have the right extension, must not be the spec or one of its textures
 and must not lie inside the Blender folder. Other existing files are overwritten.
+
+## Several specs
+
+`render` and `export` accept several specs and run them in one Blender process, which
+starts only if some spec is not in the cache. `--timeout` applies to each job. A spec
+that fails is reported and the others still run; the exit code is the highest one.
+`--output` needs exactly one spec. `--json` prints one object per line, each with
+`spec` (the path as given). If Blender cannot start, it is not tried again for the
+remaining specs.
+
+A shared process does not always give the same bytes as a fresh one. In the M4
+benchmarks two of the five renders sometimes differed by at most 1 of 255 in a few
+pixels (31 and 1 of 518,400). The cause was not identified.
+
+## Output cache
+
+`render` and `export` keep each successful output in `out/engine3d/cache/` and reuse
+it while the key is unchanged. The key is a SHA-256 over: operation, spec hash,
+SHA-256 of every file the spec names, `draco` (export), the source of
+`engine3d/core/` and `engine3d/blender/`, and the Blender executable's path, size and
+modification time. `--json` results carry `cache`: `hit`, `miss` or `off`
+(`--no-cache`, or no Blender executable).
+
+- A hit starts no Blender; its `outputs.seconds` is empty and `outputs.made_in_s`
+  holds the original times.
+- Not stored: failed jobs, and jobs during which a named file, the engine source or
+  Blender changed (a warning says so).
+- An entry whose output no longer matches its SHA-256 is ignored with a warning and
+  made again.
+- **Not in the key:** graphics driver (EEVEE), operating system, other files of the
+  Blender install. Use `--no-cache` after changing those.
+- Nothing removes old entries; deleting the folder is safe.
 
 ## `validate` command
 
@@ -260,6 +305,32 @@ modification time, optionally SHA-256) and compares two records, listing added,
 removed and changed files. It only reads the checked folder and refuses to write its
 record inside it. Exit code `0` identical, `1` differences, `2` usage or read error.
 
+## Benchmarks
+
+```
+python scripts/engine3d/cli.py bench --label NAME [--mode cold|cached|batch] [--runs 5] [--warmup 1] [spec...]
+python scripts/engine3d/cli.py bench --compare BEFORE AFTER
+```
+
+One sample is the wall time of one `cli.py` process. `cold` runs one command per
+scene and operation without the cache, `cached` the same with it (the warm-up round
+fills it), `batch` one command per operation for all scenes without the cache. Each
+sample records CPU load (over the second before it), free memory, peak memory, build
+and render seconds and a hash of the output (PNG: header and pixels only). Scenes
+take turns within a round. Results: `out/engine3d/bench/NAME.json`. A label cannot be
+reused. Comparing with a `batch` result adds up the one-per-scene times of each round.
+
+| Scene (`engine3d/benchmarks/`) | Render settings | What it stresses |
+| --- | --- | --- |
+| `1-primitive` | EEVEE 960x540, 32 samples | smallest useful scene |
+| `2-mechanical` | Cycles 640x360, 32, denoise | many parented objects with bevels |
+| `3-product` | Cycles 960x540, 64, denoise | textures, metal, soft lights |
+| `4-organic` | Cycles 640x360, 32, denoise | high subdivision levels |
+| `5-environment` | EEVEE 960x540, 64 | nine lights and an HDRI |
+
+`make_scenes.py` writes the scenes and their self-made images; changing a scene makes
+older numbers incomparable.
+
 ## Running (from the repository root, PowerShell)
 
 ```powershell
@@ -269,6 +340,7 @@ python scripts/engine3d/cli.py validate scripts/engine3d/examples/showcase.scene
 python scripts/engine3d/cli.py build scripts/engine3d/examples/textured.scene.json
 python scripts/engine3d/cli.py render scripts/engine3d/examples/showcase.scene.json
 python scripts/engine3d/cli.py export scripts/engine3d/examples/textured.scene.json
+python scripts/engine3d/cli.py bench --label cold-1
 python scripts/engine3d/core/install_check.py snapshot "D:\Apps\Blender\Blender Foundation\Blender 5.3" out\engine3d\install.json --hash
 ```
 
@@ -286,20 +358,64 @@ manual EEVEE still of the textured example looked correct (not an automated test
 1000-object scene (482,000 vertices) built in 11 s with 274 MB peak; the SHA-256
 comparison of the Blender install before and after was identical.
 
+M4 complete on 2026-11-29. Verified: 179 engine tests (178 pass, 1 skipped as
+above); the Blender install still matches the M3 SHA-256 record. Measurements on this
+machine only, median of 5 counted runs after 1 warm-up, no failed runs. Baseline
+(code before the cache) against the cache and batch code, seconds:
+
+| Case | Baseline | No cache | Cache hit |
+| --- | --- | --- | --- |
+| primitive render | 3.27 | 3.18 | 0.37 |
+| primitive export | 1.29 | 1.33 | 0.38 |
+| mechanical render | 5.37 | 4.55 | 0.38 |
+| mechanical export | 1.58 | 1.55 | 0.38 |
+| product render | 29.66 | 28.21 | 0.42 |
+| product export | 1.76 | 1.42 | 0.45 |
+| organic render | 6.94 | 6.40 | 0.41 |
+| organic export | 2.77 | 2.63 | 0.38 |
+| environment render | 5.83 | 5.59 | 0.41 |
+| environment export | 1.48 | 1.35 | 0.40 |
+
+| All five scenes | One process each (sum) | One shared process |
+| --- | --- | --- |
+| render, baseline code | 50.88 | - |
+| render, M4 code | 49.47 | 48.37 |
+| export, baseline code | 8.96 | - |
+| export, M4 code | 8.69 | 3.82 |
+
+- A cache hit is 3.4 to 71 times faster than the baseline; it helps only when
+  nothing in the key changed. A first render is not faster.
+- A shared process makes exports 2.3 times faster. For renders the gain is within the
+  run-to-run noise, and peak memory rose from at most 1,613 MiB to 2,276 MiB.
+- "No cache" against baseline (up to 1.2 times) is noise: the code that builds and
+  renders did not get faster. Single samples varied by up to 2 times.
+- Rendered pixels were identical between baseline and M4 with one process per scene.
+- No 20 times figure is claimed for iteration in general.
+- After these measurements a fix made `uv_sphere` exports repeatable (Blender 5.3.0
+  returned its faces and edges in a different order in each process). Its effect on
+  the timings was not measured.
+
 M3 complete on 2026-11-29. Verified: 154 engine tests (153 pass, 1 skipped as above),
 including renders in both engines with pixel checks (colour, texture orientation,
 OpenGL normal-map direction, Cycles repeatability) and exports with the packed
 metallic-roughness pixels; all three examples render and export; the exported files,
 Draco included, import back into Blender 5.3.0; the Blender install still matches the
-M2 SHA-256 record. Plan and research: `out/engine3d-phase0/` (git-ignored). Next: M4
-(benchmark scenes, then optimisation).
+M2 SHA-256 record. Plan and research: `out/engine3d-phase0/` (git-ignored). Next: M5
+(web viewer).
 
 Known limitations:
 - Exports were not opened in any viewer other than Blender, and not run through the
   Khronos glTF validator. Web appearance (lighting, tone mapping) is an M5 question.
 - Rendered-image tests check small controlled scenes, not whole-image references.
-- No output cache: every render and export starts again, in a new Blender process per
-  command line call.
+- The cache key misses the graphics driver, operating system and Blender files other
+  than the executable; the cache is never cleaned up.
+- Each command line call that misses the cache starts a new Blender process. There
+  is no background service or job queue.
+- GLB files of the product benchmark can still differ in bytes from run to run.
+  Without Draco the difference is in the last bit of some texture coordinates
+  (about 6e-8) on its bevelled, textured cylinders. With Draco one compressed mesh
+  sometimes differed; that mesh data was not decoded. The cause was not confirmed.
+- Benchmarks ran on one machine; peak memory is that of the Blender worker.
 - A render that exceeds its timeout loses all progress.
 - No polygon budget: high subdivision levels on many objects can exhaust memory; only
   the job timeout bounds a build.

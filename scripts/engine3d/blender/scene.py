@@ -57,6 +57,31 @@ def _torus(bm, size):
                 loop[layer].uv = (a / rows, b / columns)
 
 
+def _in_fixed_order(source):
+    """A copy of ``source`` whose faces and edges follow its vertex order.
+
+    Blender 5.3.0 returns the faces and edges of ``create_uvsphere`` in a
+    different order, and some edges the other way round, in each process. That
+    changes the bytes of a GLB. Its vertex order does not change.
+    """
+    source.verts.index_update()
+    uv = source.loops.layers.uv.active
+    faces = sorted(
+        (([loop.vert.index for loop in face.loops],
+          [loop[uv].uv.copy() for loop in face.loops])
+         for face in source.faces), key=lambda item: item[0])
+    result = bmesh.new()
+    layer = result.loops.layers.uv.new("UVMap")
+    vertices = [result.verts.new(vertex.co) for vertex in source.verts]
+    for corners, coordinates in faces:
+        # Each new face creates its missing edges, so their order is fixed too.
+        face = result.faces.new([vertices[index] for index in corners])
+        for loop, value in zip(face.loops, coordinates):
+            loop[layer].uv = value
+    source.free()
+    return result
+
+
 def _mesh(name, primitive, size):
     bm = bmesh.new()
     try:
@@ -70,6 +95,7 @@ def _mesh(name, primitive, size):
         elif primitive == "uv_sphere":
             bmesh.ops.create_uvsphere(bm, u_segments=_SEGMENTS, v_segments=_RINGS,
                                       radius=half, calc_uvs=True)
+            bm = _in_fixed_order(bm)
         elif primitive == "ico_sphere":
             bmesh.ops.create_icosphere(bm, subdivisions=_ICO_SUBDIVISIONS,
                                        radius=half, calc_uvs=True)
@@ -110,14 +136,18 @@ def _modifier(target, index, spec):
 # -- materials --------------------------------------------------------------
 
 def _image(record, relative, is_color, cache):
-    """Load one image per (file, colour space) and make sure it decodes."""
+    """Load one image per (file, colour space) and make sure it decodes.
+
+    ``is_color`` None leaves the colour space Blender chooses (linear for HDR).
+    """
     key = (record["path"], is_color)
     if key not in cache:
         try:
             image = bpy.data.images.load(record["path"], check_existing=False)
         except RuntimeError as exc:
             raise BuildError(f"cannot load texture {relative!r}: {exc}") from None
-        image.colorspace_settings.name = "sRGB" if is_color else "Non-Color"
+        if is_color is not None:
+            image.colorspace_settings.name = "sRGB" if is_color else "Non-Color"
         width, height = image.size  # reading the size makes Blender decode
         if (width, height) != (record["width"], record["height"]) or not image.has_data:
             raise BuildError(f"texture {relative!r} could not be decoded")
@@ -155,6 +185,31 @@ def _material(spec, textures, cache):
             source = normal.outputs["Normal"]
         tree.links.new(source, shader.inputs[inputs[slot]])
     return material
+
+
+# -- world ------------------------------------------------------------------
+
+def _world(scene, spec, textures, cache):
+    """Light the scene, and fill its background, with an HDRI."""
+    world = bpy.data.worlds.new(scene.name)
+    if world.node_tree is None:
+        world.use_nodes = True
+    tree = world.node_tree
+    tree.nodes.clear()
+    coordinates = tree.nodes.new("ShaderNodeTexCoord")
+    mapping = tree.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (0.0, 0.0, spec["rotation"])
+    image = tree.nodes.new("ShaderNodeTexEnvironment")
+    # None keeps the linear colour space that Blender gives an HDR file.
+    image.image = _image(textures[spec["hdri"]], spec["hdri"], None, cache)
+    background = tree.nodes.new("ShaderNodeBackground")
+    background.inputs["Strength"].default_value = spec["strength"]
+    output = tree.nodes.new("ShaderNodeOutputWorld")
+    tree.links.new(coordinates.outputs["Generated"], mapping.inputs["Vector"])
+    tree.links.new(mapping.outputs["Vector"], image.inputs["Vector"])
+    tree.links.new(image.outputs["Color"], background.inputs["Color"])
+    tree.links.new(background.outputs["Background"], output.inputs["Surface"])
+    scene.world = world
 
 
 # -- scene ------------------------------------------------------------------
@@ -223,6 +278,9 @@ def build(spec, textures):
     target = _link(scene, CAMERA_NAME, camera)
     _place(target, spec["camera"])
     scene.camera = target
+    if "world" in spec:
+        _world(scene, spec["world"], textures, images)
+
     # Frame shape only; the other render settings belong to rendering (M3).
     scene.render.resolution_x = spec["render"]["width"]
     scene.render.resolution_y = spec["render"]["height"]
@@ -312,6 +370,19 @@ def _describe_object(target, graph):
     return result
 
 
+def _describe_world(world):
+    nodes = {node.type: node for node in world.node_tree.nodes}
+    image = nodes["TEX_ENVIRONMENT"].image
+    return {
+        "file": image.filepath,
+        "size": list(image.size),
+        "color_space": image.colorspace_settings.name,
+        "strength": round(
+            nodes["BACKGROUND"].inputs["Strength"].default_value, 6),
+        "rotation": round(nodes["MAPPING"].inputs["Rotation"].default_value[2], 6),
+    }
+
+
 def describe():
     """Read the built scene back from Blender (not from the spec)."""
     scene = bpy.context.scene
@@ -331,7 +402,7 @@ def describe():
                 entry["spot_angle"] = round(light.spot_size, 6)
             lights.append(entry)
     camera = scene.camera
-    return {
+    result = {
         "name": scene.name,
         "objects": objects,
         "materials": [_describe_material(m) for m in
@@ -348,3 +419,6 @@ def describe():
             "faces": sum(item.get("faces", 0) for item in objects),
         },
     }
+    if scene.world is not None:
+        result["world"] = _describe_world(scene.world)
+    return result

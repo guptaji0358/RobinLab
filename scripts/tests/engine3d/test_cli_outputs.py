@@ -32,12 +32,12 @@ class OutputCommandTests(unittest.TestCase):
             with self.subTest(command=command):
                 target = self.folder / "out folder" / f"a.{extension}"
                 done = self.run_cli(
-                    command, path, "--output", target, "--json")
+                    command, path, "--output", target, "--no-cache", "--json")
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
                 job = json.loads(done.stdout)
                 self.assertEqual(job["outputs"]["output"]["path"], str(target))
                 self.assertEqual(target.read_bytes()[:4], magic)
-        done = self.run_cli("export", path, "--no-draco")
+        done = self.run_cli("export", path, "--no-draco", "--no-cache")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("-plain.glb", done.stdout)
 
@@ -46,7 +46,7 @@ class OutputCommandTests(unittest.TestCase):
         target = self.folder / "a.png"
         done = self.run_cli(
             "render", EXAMPLES / "showcase.scene.json", "--output", target,
-            "--timeout", "0.2", "--json")
+            "--timeout", "0.2", "--no-cache", "--json")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(json.loads(done.stdout)["error"]["type"], "timeout")
         self.assertFalse(target.exists())
