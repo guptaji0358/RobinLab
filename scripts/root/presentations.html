@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Presentations — RobinLab</title>
+<title>Decks — RobinLab</title>
 <meta name="description" content="Slide decks from the RobinLab vault, rendered by Microsoft Office Web Viewer.">
 <meta name="author" content="Robin Gupta">
 <meta name="publisher" content="Robin Gupta Studios">
@@ -37,7 +37,7 @@
 <link rel="canonical" href="https://roveuth.com/presentations">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RobinLab">
-<meta property="og:title" content="Presentations — RobinLab">
+<meta property="og:title" content="Decks — RobinLab">
 <meta property="og:description" content="Slide decks from the RobinLab vault, rendered by Microsoft Office Web Viewer.">
 <meta property="og:url" content="https://roveuth.com/presentations">
 <meta property="og:image" content="https://roveuth.com/assets/og/robinlab-og.jpg">
@@ -47,7 +47,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="RobinLab — software built and maintained by Robin Gupta Studios">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Presentations — RobinLab">
+<meta name="twitter:title" content="Decks — RobinLab">
 <meta name="twitter:description" content="Slide decks from the RobinLab vault, rendered by Microsoft Office Web Viewer.">
 <meta name="twitter:image" content="https://roveuth.com/assets/og/robinlab-og.jpg">
 <meta name="twitter:image:alt" content="RobinLab — software built and maintained by Robin Gupta Studios">
@@ -72,7 +72,7 @@
       <span class="brand-mark">RL</span>
       <span class="brand-name">RobinLab</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="/projects">Projects</a><a class="nav-link" href="/collection">Collection</a><a class="nav-link" href="/logos">Logos</a><a class="nav-link" href="/certificates">Certificates</a><a class="nav-link" href="/presentations">Presentations</a><a class="nav-link" href="/music">Music</a><a class="nav-link" href="/skills">AI</a><a class="nav-link" href="/#about">About</a><a class="nav-link" href="/#contact">Contact</a></nav>
+    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="/projects">Projects</a><a class="nav-link" href="/collection">Collection</a><a class="nav-link" href="/logos">Logos</a><a class="nav-link" href="/certificates">Certificates</a><a class="nav-link" href="/presentations">Decks</a><a class="nav-link" href="/music">Music</a><a class="nav-link" href="/skills">AI</a><a class="nav-link" href="/#about">About</a><a class="nav-link" href="/#contact">Contact</a></nav>
   </div>
 </header>
 
@@ -80,7 +80,7 @@
 
   <section class="pr-hero container">
     <p class="eyebrow">robinvault</p>
-    <h1>Presentations</h1>
+    <h1>Decks</h1>
     <p class="hero-sub">
       Slide decks from the vault, opened with Microsoft Office Web Viewer. Pick a
       deck to read it full screen, or download the .pptx and keep it.
@@ -119,11 +119,11 @@
   </div>
 </footer>
 
-<!-- Deck viewer: an iframe around Microsoft's hosted viewer. -->
+<!-- Deck viewer: real-time native .pptx slide player + filmstrip. -->
 <div class="deck-viewer" id="deck-viewer" hidden>
   <div class="deck-backdrop" data-close></div>
 
-  <div class="deck-panel" role="dialog" aria-modal="true" aria-label="Presentation viewer">
+  <div class="deck-panel" id="deck-panel" role="dialog" aria-modal="true" aria-label="Presentation viewer">
     <header class="deck-bar">
       <div class="deck-heading">
         <span class="deck-name" id="deck-name"></span>
@@ -144,31 +144,49 @@
       </div>
     </header>
 
-    <div class="deck-stage" id="deck-stage">
-      <div class="deck-state" id="deck-loading">
-        <p class="deck-state-title">Loading presentation…</p>
-        <p class="deck-state-detail">Microsoft is fetching and rendering the deck.</p>
-      </div>
+    <div class="deck-workspace">
+      <aside class="deck-filmstrip" id="deck-filmstrip" aria-label="Slides"></aside>
 
-      <!-- Navigation hint: js/presentations.js picks touch or keyboard. Never intercepts input. -->
-      <div class="deck-nav-hint" id="deck-nav-hint" role="status" aria-live="polite" hidden>
-        <span class="nav-hint-visual nav-hint-touch" aria-hidden="true">
-          <svg class="nav-hint-finger" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.7-2.3L4 15.5a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/></svg>
-        </span>
-        <span class="nav-hint-visual nav-hint-key" aria-hidden="true"><kbd>SPACE</kbd></span>
-        <span class="nav-hint-text" id="deck-nav-text"></span>
+      <div class="deck-stage" id="deck-stage">
+        <div class="deck-slide-host" id="deck-slide-host"></div>
+
+        <div class="deck-state" id="deck-loading">
+          <p class="deck-state-title">Loading presentation…</p>
+          <p class="deck-state-detail">Parsing slides and media from the deck.</p>
+        </div>
       </div>
     </div>
 
     <footer class="deck-foot">
-      <span>Microsoft Office Web Viewer</span>
-      <span class="deck-hint">Esc to close</span>
+      <div class="deck-controls" role="group" aria-label="Playback controls">
+        <button class="deck-ctrl-btn" id="deck-prev" type="button" aria-label="Previous slide" title="Previous slide (Left arrow)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="deck-ctrl-btn deck-ctrl-play" id="deck-play" type="button" aria-label="Play presentation" title="Play / Pause (Space)">
+          <svg class="ic-play-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg class="ic-pause-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="deck-play-label">Play</span>
+        </button>
+        <button class="deck-ctrl-btn" id="deck-next" type="button" aria-label="Next slide" title="Next slide (Right arrow)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <span class="deck-counter" id="deck-counter" aria-live="polite">0 / 0</span>
+      </div>
+
+      <div class="deck-foot-right">
+        <button class="deck-ctrl-btn" id="deck-fullscreen" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span id="deck-fs-label">Fullscreen</span>
+        </button>
+        <span class="deck-hint">Esc to close</span>
+      </div>
     </footer>
   </div>
 </div>
 
 <script src="js/names.js"></script>
-<script src="js/presentations.js?v=navhint"></script>
+<script src="js/pptx-renderer.js"></script>
+<script src="js/presentations.js?v=player"></script>
 <script src="js/links.js"></script>
 <script src="js/site.js"></script>
 <script src="js/fx.js"></script>
