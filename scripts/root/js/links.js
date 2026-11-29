@@ -34,7 +34,7 @@ window.RL_LINKS = {
     { label: 'Collection',    url: 'pages.collection',    icon: 'ic-image-thin' },
     { label: 'Logos',         url: 'pages.logos',         icon: 'ic-logos' },
     { label: 'Certificates',  url: 'pages.certificates',  icon: 'ic-award' },
-    { label: 'Presentations', url: 'pages.presentations', icon: 'ic-presentation' },
+    { label: 'Decks',         url: 'pages.presentations', icon: 'ic-presentation' },
     { label: 'Music',         url: 'pages.music',         icon: 'ic-music' },
     { label: 'AI',            url: 'pages.skills',        icon: 'ic-ai', iconOnly: true },
     { label: 'About',         url: 'pages.about',         icon: 'ic-user' },
