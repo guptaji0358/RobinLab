@@ -18,8 +18,8 @@ THUMB_PREFIX = "_thumbs/"
 # Tiny blurred placeholders + aspect ratios written by `scripts/tools/make_thumbs.py`.
 LQIP_PATH = THUMB_PREFIX + "_lqip.json"
 
-# Bucket folder holding the Claude skill files (.md) listed on /skills.
-SKILLS_FOLDER = "Claude Skills"
+# Bucket folder holding the skill subfolders (`<skill>/SKILL.md`) listed on /skills.
+SKILLS_FOLDER = "Ai/Skills"
 
 BACKDROP_SCENES = ("sakura", "starfield", "aurora", "fireflies", "wallpaper")
 WALLPAPER_FOLDER = "wallpapers"
