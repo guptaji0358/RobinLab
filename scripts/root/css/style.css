@@ -62,7 +62,8 @@ body::before {
 /* The vault is a media grid, not a column of text. Let it fill the screen
    instead of the 1080px reading width, so wide monitors don't get two large
    empty gutters. */
-.col-page .container {
+.col-page .container,
+.pr-page .container {
   max-width: 100%;
 }
 
@@ -1873,7 +1874,7 @@ body.lb-open { overflow: hidden; }
 
 .pr-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -2226,6 +2227,7 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 @media (max-width: 1024px) {
   .hero { padding: 88px 24px 72px; }
   .col-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+  .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 820px) {
