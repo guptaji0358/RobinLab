@@ -10,51 +10,14 @@
   <link rel="icon" type="image/svg+xml" href="Assets/logo/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
 
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Motiva — Live video wallpapers for Windows">
+  <meta property="og:description" content="Play videos and GIFs as a live desktop wallpaper on Windows.">
+  <meta property="og:image" content="Assets/other/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
-<!-- seo:start -->
-<link rel="canonical" href="https://roveuth.com/projects/Motiva/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="RobinLab">
-<meta property="og:title" content="Motiva — Live video wallpapers for Windows">
-<meta property="og:description" content="Motiva is a native Windows application that plays videos and GIFs as a live desktop wallpaper, behind your desktop icons.">
-<meta property="og:url" content="https://roveuth.com/projects/Motiva/">
-<meta property="og:image" content="https://roveuth.com/projects/Motiva/Assets/other/og-image.png">
-<meta property="og:image:secure_url" content="https://roveuth.com/projects/Motiva/Assets/other/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Motiva — live video wallpapers for Windows">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Motiva — Live video wallpapers for Windows">
-<meta name="twitter:description" content="Motiva is a native Windows application that plays videos and GIFs as a live desktop wallpaper, behind your desktop icons.">
-<meta name="twitter:image" content="https://roveuth.com/projects/Motiva/Assets/other/og-image.png">
-<meta name="twitter:image:alt" content="Motiva — live video wallpapers for Windows">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Motiva",
-  "description": "Motiva is a native Windows application that plays videos and GIFs as a live desktop wallpaper, behind your desktop icons.",
-  "url": "https://roveuth.com/projects/Motiva/",
-  "applicationCategory": "DesktopEnhancementApplication",
-  "operatingSystem": "Windows",
-  "author": {
-    "@type": "Person",
-    "name": "Robin Gupta"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "@id": "https://roveuth.com/#organization",
-    "name": "Robin Gupta Studios",
-    "url": "https://roveuth.com/",
-    "logo": "https://roveuth.com/assets/brand/robinlab-logo.png"
-  },
-  "sameAs": "https://github.com/guptaji0358/Motiva"
-}
-</script>
-<!-- seo:end -->
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -69,13 +32,13 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Primary">
         <ul>
-          <li><a href="/projects" class="back-link">&larr; All Projects</a></li>
           <li><a href="#features">Features</a></li>
           <li><a href="#how-it-works">How It Works</a></li>
           <li><a href="#screenshots">Screenshots</a></li>
           <li><a href="#windows">Windows</a></li>
+          <li><a href="#why">Why Motiva</a></li>
           <li><a href="#download">Download</a></li>
-          <li><a href="https://github.com/guptaji0358/Motiva" rel="noopener" target="_blank" class="nav-external" data-github>GitHub<img src="Assets/icons/actions/external.svg" alt="" width="14" height="14"></a></li>
+          <li><a href="https://github.com/guptaji0358/Motiva" rel="noopener" target="_blank" class="nav-external" data-github>GitHub<img src="Assets/icons/external.svg" alt="" width="14" height="14"></a></li>
         </ul>
         <a class="btn btn-primary btn-sm nav-cta" href="#download" data-download>Download</a>
       </nav>
@@ -98,18 +61,20 @@
           <p class="eyebrow" data-anim="hero" style="--d:0ms">Windows video wallpaper</p>
           <h1 id="hero-title" data-anim="hero" style="--d:80ms">Bring <span class="grad-text">motion</span> to your&nbsp;desktop.</h1>
           <p class="lead" data-anim="hero" style="--d:160ms">
-            Motiva is a native Windows application that plays videos and GIFs as a live wallpaper,
+            Motiva is a native Windows application that plays videos, GIFs and image playlists as a live wallpaper,
             behind your desktop icons — no browser, no fake fullscreen window.
           </p>
           <div class="hero-actions" data-anim="hero" style="--d:240ms">
             <a class="btn btn-primary btn-lg" href="#download" data-download>
-              <img src="Assets/icons/actions/download.svg" alt="" width="20" height="20"><span>Download for Windows</span>
+              <img src="Assets/icons/download.svg" alt="" width="20" height="20"><span>Download for Windows</span>
             </a>
             <a class="btn btn-ghost btn-lg" href="#features">Learn more</a>
           </div>
           <ul class="hero-facts" data-anim="hero" style="--d:320ms" aria-label="Key facts">
             <li>Native C++ / Qt&nbsp;6</li>
-            <li>Video &amp; GIF</li>
+            <li>Video, GIF &amp; images</li>
+            <li>Browser extension</li>
+            <li>Version 2.0</li>
             <li>Per-user install</li>
           </ul>
         </div>
@@ -130,9 +95,9 @@
             <div class="desktop-taskbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           </div>
           <figure class="float-window">
-            <img src="Assets/screenshots/main-darkaurora.webp" width="1084" height="888"
-                 alt="The Motiva main window showing a preview of a video, the Play, Open Video and Remove Video buttons and the Set as Wallpaper button.">
-            <figcaption>Motiva window (real screenshot)</figcaption>
+            <img src="Assets/screenshots/v2-main-darkaurora.svg" width="1100" height="720"
+                 alt="Illustration of the Motiva 2.0 main window with a media preview, playback buttons and the Set as Wallpaper button.">
+            <figcaption>Motiva 2.0 main window (illustration)</figcaption>
           </figure>
           <span class="badge-illustration">Desktop is an illustration</span>
         </div>
@@ -145,44 +110,65 @@
         <header class="section-head reveal">
           <p class="eyebrow">Features</p>
           <h2 id="features-title">Everything Motiva does today</h2>
-          <p class="section-lead">A focused set of features, all built into the current version.</p>
+          <p class="section-lead">Everything below ships in Motiva 2.0.</p>
         </header>
 
         <ul class="feature-grid">
-          <li class="card reveal"><img class="icon" src="Assets/icons/media/video.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/video.svg" alt="" width="44" height="44">
             <h3>Video wallpapers</h3>
             <p>Play a video continuously behind your desktop icons, and pause, mute or loop it from Motiva.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/media/gif.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/gif.svg" alt="" width="44" height="44">
             <h3>GIF support</h3>
             <p>Use an animated GIF as your wallpaper exactly like a video file.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/features/formats.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/formats.svg" alt="" width="44" height="44">
             <h3>Multiple media formats</h3>
-            <p>MP4, MKV, MOV, AVI, WMV, OGV and GIF. Video formats depend on the media backend Motiva ships with.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/features/drag-drop.svg" alt="" width="44" height="44">
+            <p>MP4, MKV, MOV, AVI, WMV, OGV, GIF and still images. Video formats depend on the media backend Motiva ships with.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/folder.svg" alt="" width="44" height="44">
+            <h3>Playlists</h3>
+            <p>Image, video and mixed playlists that rotate on unlock, at Windows start or on an interval, or advance when a video ends.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/sparkle.svg" alt="" width="44" height="44">
+            <h3>Categories &amp; Wallpaper Flow</h3>
+            <p>Group a playlist into nested categories, then reorder it visually in the Flow editor with undo, redo and zoom.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/search.svg" alt="" width="44" height="44">
+            <h3>Find missing files</h3>
+            <p>Moved or renamed a file? <em>Find All at Once</em> searches your drives in a single pass and relinks what it finds.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/recovery.svg" alt="" width="44" height="44">
+            <h3>Optional local backup</h3>
+            <p>Off by default. Turn it on to keep a local copy of your media, and clean up cache or data from one window.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/drag-drop.svg" alt="" width="44" height="44">
             <h3>Drag &amp; drop</h3>
             <p>Drop a local video or GIF onto the window, or use <em>Open Video</em> to browse for one.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/actions/link.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/link.svg" alt="" width="44" height="44">
             <h3>Load from a URL</h3>
             <p>Paste a direct http(s) link to a video file — or press <kbd>Ctrl</kbd>+<kbd>V</kbd> in the window.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/files/explorer.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/explorer.svg" alt="" width="44" height="44">
             <h3>File Explorer integration</h3>
-            <p>Optionally add <em>Set as background</em> to the right-click menu of supported media files.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/features/battery.svg" alt="" width="44" height="44">
+            <p>An optional <em>Motiva</em> right-click menu: set as wallpaper, add a whole selection or a folder of images to your last-used or any playlist, or start a new one.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/link.svg" alt="" width="44" height="44">
+            <h3>Browser extension</h3>
+            <p>In Chrome, Edge or Brave, right-click or hover a web image or video to set it as wallpaper, add it to a playlist or save it locally.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/download.svg" alt="" width="44" height="44">
+            <h3>Cloud, read-only</h3>
+            <p>Browse Google Drive, OneDrive or Dropbox and download pictures and videos into your playlists. Motiva never uploads or syncs.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/sparkle.svg" alt="" width="44" height="44">
+            <h3>ChatGPT enhance prompt</h3>
+            <p>One click copies a ready-made prompt for upscaling and repairing a low-quality picture in ChatGPT.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/battery.svg" alt="" width="44" height="44">
             <h3>Battery control</h3>
             <p>A <em>Show video on battery</em> setting lets you choose whether the video keeps playing on battery power.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/features/themes.svg" alt="" width="44" height="44">
-            <h3>Four themes</h3>
-            <p>Dark Aurora, Light Aurora, Dark Onyx and Light Onyx — switch any time in Settings.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/features/recovery.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/themes.svg" alt="" width="44" height="44">
+            <h3>Four themes + editor</h3>
+            <p>Dark Aurora, Light Aurora, Dark Onyx and Light Onyx — then tune any color in the built-in theme editor, with automatic contrast fixes.</p></li>
+          <li class="card reveal"><img class="icon" src="Assets/icons/recovery.svg" alt="" width="44" height="44">
             <h3>Explorer recovery</h3>
             <p>If Windows Explorer restarts, Motiva re-attaches the wallpaper on its own.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/media/wallpaper.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/wallpaper.svg" alt="" width="44" height="44">
             <h3>Plays well with Windows</h3>
             <p>Pick a normal picture with <em>Set as desktop background</em> and Motiva steps aside, staying ready in the background.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/media/monitor.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/monitor.svg" alt="" width="44" height="44">
             <h3>Monitors &amp; scaling</h3>
             <p>Use all monitors, the primary one, or a specific one — with Fill, Fit, Stretch or Original scaling.</p></li>
-          <li class="card reveal"><img class="icon" src="Assets/icons/actions/search.svg" alt="" width="44" height="44">
+          <li class="card reveal"><img class="icon" src="Assets/icons/search.svg" alt="" width="44" height="44">
             <h3>Search &amp; startup</h3>
             <p>Add Motiva to the Start Menu so Windows Search finds it, and optionally start it with Windows.</p></li>
         </ul>
@@ -199,22 +185,22 @@
 
         <ol class="flow" aria-label="Steps">
           <li class="flow-step reveal" style="--i:0">
-            <span class="flow-node"><img src="Assets/icons/files/folder.svg" alt="" width="40" height="40"></span>
+            <span class="flow-node"><img src="Assets/icons/folder.svg" alt="" width="40" height="40"></span>
             <h3>Choose media</h3>
-            <p>Drag a video or GIF in, open one, or paste a link.</p>
+            <p>Drag a video or GIF in, open one, paste a link, or send one from your browser or Explorer.</p>
           </li>
           <li class="flow-step reveal" style="--i:1">
-            <span class="flow-node"><img src="Assets/icons/actions/eye.svg" alt="" width="40" height="40"></span>
+            <span class="flow-node"><img src="Assets/icons/eye.svg" alt="" width="40" height="40"></span>
             <h3>Preview</h3>
             <p>Motiva plays it in its own window first, with play and pause controls.</p>
           </li>
           <li class="flow-step reveal" style="--i:2">
-            <span class="flow-node"><img src="Assets/icons/media/wallpaper.svg" alt="" width="40" height="40"></span>
+            <span class="flow-node"><img src="Assets/icons/wallpaper.svg" alt="" width="40" height="40"></span>
             <h3>Set as Wallpaper</h3>
             <p>One click puts it behind your desktop icons. Remove Wallpaper reverses it.</p>
           </li>
           <li class="flow-step reveal" style="--i:3">
-            <span class="flow-node"><img src="Assets/icons/media/sparkle.svg" alt="" width="40" height="40"></span>
+            <span class="flow-node"><img src="Assets/icons/sparkle.svg" alt="" width="40" height="40"></span>
             <h3>Enjoy</h3>
             <p>Motiva lives in the system tray while your desktop moves.</p>
           </li>
@@ -226,9 +212,9 @@
     <section class="section" id="screenshots" aria-labelledby="shots-title">
       <div class="container">
         <header class="section-head reveal">
-          <p class="eyebrow">Demo &amp; screenshots</p>
+          <p class="eyebrow">Interface</p>
           <h2 id="shots-title">See Motiva in action</h2>
-          <p class="section-lead">Real screenshots of the app. They show a sample aurora GIF that was generated for these captures — your own media appears in its place.</p>
+          <p class="section-lead">Animated illustrations of the Motiva 2.0 interface, drawn with sample artwork. The real app shows your own media in its place.</p>
         </header>
 
         <div class="shots reveal" data-tabs>
@@ -237,29 +223,44 @@
             <button role="tab" id="tab-light-aurora" aria-controls="panel-light-aurora" aria-selected="false" tabindex="-1" type="button">Light Aurora<small>Main window</small></button>
             <button role="tab" id="tab-dark-onyx" aria-controls="panel-dark-onyx" aria-selected="false" tabindex="-1" type="button">Dark Onyx<small>Main window</small></button>
             <button role="tab" id="tab-light-onyx" aria-controls="panel-light-onyx" aria-selected="false" tabindex="-1" type="button">Light Onyx<small>Main window</small></button>
+            <button role="tab" id="tab-playlists" aria-controls="panel-playlists" aria-selected="false" tabindex="-1" type="button">Playlists<small>Categories &amp; cards</small></button>
+            <button role="tab" id="tab-flow" aria-controls="panel-flow" aria-selected="false" tabindex="-1" type="button">Wallpaper Flow<small>Reorder visually</small></button>
+            <button role="tab" id="tab-themes" aria-controls="panel-themes" aria-selected="false" tabindex="-1" type="button">Themes<small>Built-in + editor</small></button>
             <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" type="button">Settings<small>Playback, power, integration</small></button>
             <button role="tab" id="tab-explorer" aria-controls="panel-explorer" aria-selected="false" tabindex="-1" type="button">Explorer menu<small>Illustration</small></button>
           </div>
 
           <div class="shot-stage">
             <figure class="shot-panel" role="tabpanel" id="panel-dark-aurora" aria-labelledby="tab-dark-aurora" tabindex="0">
-              <div class="window-frame"><img src="Assets/screenshots/main-darkaurora.webp" width="1084" height="888" loading="lazy" alt="Motiva in the Dark Aurora theme: video preview, playback buttons and the Set as Wallpaper button."></div>
+              <div class="window-frame"><img src="Assets/screenshots/v2-main-darkaurora.svg" width="1100" height="720" alt="Illustration of the main window in the Dark Aurora theme."></div>
               <figcaption>Dark Aurora — the default look.</figcaption>
             </figure>
             <figure class="shot-panel" role="tabpanel" id="panel-light-aurora" aria-labelledby="tab-light-aurora" tabindex="0" hidden>
-              <div class="window-frame"><img src="Assets/screenshots/main-lightaurora.webp" width="1084" height="888" loading="lazy" alt="Motiva in the Light Aurora theme with a light interface."></div>
+              <div class="window-frame"><img src="Assets/screenshots/v2-main-lightaurora.svg" width="1100" height="720" loading="lazy" alt="Illustration of the main window in the Light Aurora theme."></div>
               <figcaption>Light Aurora.</figcaption>
             </figure>
             <figure class="shot-panel" role="tabpanel" id="panel-dark-onyx" aria-labelledby="tab-dark-onyx" tabindex="0" hidden>
-              <div class="window-frame"><img src="Assets/screenshots/main-darkonyx.webp" width="1084" height="888" loading="lazy" alt="Motiva in the Dark Onyx theme with a black interface and a green accent."></div>
-              <figcaption>Dark Onyx.</figcaption>
+              <div class="window-frame"><img src="Assets/screenshots/v2-main-darkonyx.svg" width="1100" height="720" loading="lazy" alt="Illustration of the main window in the Dark Onyx theme."></div>
+              <figcaption>Dark Onyx — sharp corners, black surfaces, green accent.</figcaption>
             </figure>
             <figure class="shot-panel" role="tabpanel" id="panel-light-onyx" aria-labelledby="tab-light-onyx" tabindex="0" hidden>
-              <div class="window-frame"><img src="Assets/screenshots/main-lightonyx.webp" width="1084" height="888" loading="lazy" alt="Motiva in the Light Onyx theme."></div>
+              <div class="window-frame"><img src="Assets/screenshots/v2-main-lightonyx.svg" width="1100" height="720" loading="lazy" alt="Illustration of the main window in the Light Onyx theme."></div>
               <figcaption>Light Onyx.</figcaption>
             </figure>
+            <figure class="shot-panel" role="tabpanel" id="panel-playlists" aria-labelledby="tab-playlists" tabindex="0" hidden>
+              <div class="window-frame"><img src="Assets/screenshots/v2-playlists.svg" width="1100" height="720" loading="lazy" alt="Illustration of the Playlists window with a playlist list, category chips and a grid of media cards."></div>
+              <figcaption>Playlists — image, video and mixed playlists with nested categories.</figcaption>
+            </figure>
+            <figure class="shot-panel" role="tabpanel" id="panel-flow" aria-labelledby="tab-flow" tabindex="0" hidden>
+              <div class="window-frame"><img src="Assets/screenshots/v2-flow.svg" width="1100" height="720" loading="lazy" alt="Illustration of the Wallpaper Flow editor showing numbered media nodes joined by arrows."></div>
+              <figcaption>Wallpaper Flow — drag nodes to reorder a playlist, with undo and redo.</figcaption>
+            </figure>
+            <figure class="shot-panel" role="tabpanel" id="panel-themes" aria-labelledby="tab-themes" tabindex="0" hidden>
+              <div class="window-frame"><img src="Assets/screenshots/v2-themes.svg" width="1100" height="720" loading="lazy" alt="Illustration of the four Motiva themes beside the theme editor."></div>
+              <figcaption>Four themes and a theme editor with accent presets and contrast fixes.</figcaption>
+            </figure>
             <figure class="shot-panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
-              <div class="window-frame"><img src="Assets/screenshots/settings-darkaurora.png" width="1109" height="538" loading="lazy" alt="The Motiva Settings window: scaling, monitor, volume, mute and loop, start with Windows, show video on battery, theme, and the Windows Integration options."></div>
+              <div class="window-frame"><img src="Assets/screenshots/v2-settings.svg" width="1100" height="720" loading="lazy" alt="Illustration of the Settings window with a sidebar and playback options."></div>
               <figcaption>Settings — display, playback, power and Windows integration.</figcaption>
             </figure>
             <figure class="shot-panel" role="tabpanel" id="panel-explorer" aria-labelledby="tab-explorer" tabindex="0" hidden>
@@ -283,7 +284,7 @@
                   </g>
                 </svg>
               </div>
-              <figcaption>Illustration of the optional right-click entry (enable it in Settings ▸ Windows Integration). On Windows 11 it appears under <em>Show more options</em>.</figcaption>
+              <figcaption>Illustration of the optional right-click entry (enable it in Settings ▸ Integration). It also offers Add to your last-used playlist and Create New Playlist. On Windows 11 it appears under <em>Show more options</em>.</figcaption>
             </figure>
           </div>
         </div>
@@ -301,30 +302,49 @@
 
         <div class="integration-grid">
           <article class="card reveal">
-            <img class="icon" src="Assets/icons/features/native.svg" alt="" width="44" height="44">
+            <img class="icon" src="Assets/icons/native.svg" alt="" width="44" height="44">
             <h3>Behind your icons</h3>
             <p>The wallpaper is attached to the Windows desktop layer, beneath your desktop icons. It is not a topmost or fullscreen window, so the taskbar and your apps stay on top.</p>
           </article>
           <article class="card reveal">
-            <img class="icon" src="Assets/icons/media/video.svg" alt="" width="44" height="44">
+            <img class="icon" src="Assets/icons/video.svg" alt="" width="44" height="44">
             <h3>DirectComposition &amp; Direct3D 11</h3>
-            <p>Frames are decoded with Qt Multimedia and presented through DirectComposition using Direct3D 11.</p>
+            <p>Frames are decoded with Qt Multimedia and presented through DirectComposition using Direct3D 11. The app's own interface is GPU-drawn with OpenGL.</p>
           </article>
           <article class="card reveal">
-            <img class="icon" src="Assets/icons/features/recovery.svg" alt="" width="44" height="44">
+            <img class="icon" src="Assets/icons/recovery.svg" alt="" width="44" height="44">
             <h3>Recovers on its own</h3>
             <p>Motiva detects Explorer restarts and re-attaches, and hands the desktop back when you choose a regular Windows wallpaper.</p>
           </article>
         </div>
 
         <aside class="notice reveal" aria-labelledby="power-title">
-          <img class="icon" src="Assets/icons/actions/warning.svg" alt="" width="40" height="40">
+          <img class="icon" src="Assets/icons/warning.svg" alt="" width="40" height="40">
           <div>
             <h3 id="power-title">Power &amp; battery usage</h3>
             <p>Animated and video wallpapers can use noticeably more CPU/GPU power than a static wallpaper, depending on the media, resolution, frame rate and hardware. On battery this can reduce runtime.
               Use the <strong>Show video on battery</strong> setting to control whether the video stays visible on battery power.</p>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- ============================== Why I made Motiva ============================== -->
+    <section class="section" id="why" aria-labelledby="why-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">The story</p>
+          <h2 id="why-title">Why I made Motiva</h2>
+        </header>
+
+        <div class="why reveal">
+          <p class="why-lead">I wanted my desktop to feel alive without making my PC feel slow.</p>
+          <p>Live wallpapers on Windows usually mean a heavy app, a browser engine running in the background, or a video window faking its way to fullscreen and covering your icons and taskbar. I wanted the real thing: a video that sits genuinely <em>behind</em> the desktop icons, where a wallpaper belongs.</p>
+          <p>So I built Motiva as a native Windows application. It attaches to the actual desktop layer, draws through DirectComposition and Direct3D 11, steps aside when you pick a normal wallpaper, and recovers by itself when Explorer restarts.</p>
+          <p>It started as a single video playing behind the icons. Over time it grew into what you see in version 2.0: playlists, categories, a visual Flow editor, themes you can edit and tools to find missing files. Everything stays on your own PC — no account, no telemetry, no tracking. Cloud browsing and the browser extension are optional, and the cloud is strictly read-only.</p>
+          <p>I made Motiva for people who like a desktop that moves, and who want it to stay simple, fast and respectful of their machine. I built it with Claude as my pair-programmer, and I'm still improving it.</p>
+          <p class="why-sign">— Robin Gupta</p>
+        </div>
       </div>
     </section>
 
@@ -336,10 +356,10 @@
             <img class="download-logo" src="Assets/logo/motiva-logo.svg" alt="" width="72" height="72">
             <p class="eyebrow">For users</p>
             <h2 id="dl-title">Download for Windows</h2>
-            <p class="section-lead">Get the latest Motiva release for Windows. Version <strong>1.0.0</strong></p>
+            <p class="section-lead">Get the latest Motiva release for Windows. Version <strong>2.0.0</strong></p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="#download" rel="noopener" data-download-main>
-                <img src="Assets/icons/actions/download.svg" alt="" width="20" height="20"><span>Download for Windows</span>
+                <img src="Assets/icons/download.svg" alt="" width="20" height="20"><span>Download for Windows</span>
               </a>
             </div>
             <p class="fine">Served from the official GitHub Releases page.</p>
@@ -363,14 +383,14 @@
         </div>
 
         <div class="source-card reveal">
-          <img src="Assets/icons/files/code.svg" alt="" width="40" height="40">
+          <img src="Assets/icons/code.svg" alt="" width="40" height="40">
           <div class="source-text">
             <p class="eyebrow">For developers</p>
             <h3>Download Source Code</h3>
             <p>Explore, modify, and extend Motiva from the source.</p>
           </div>
           <a class="btn btn-ghost btn-lg" href="https://github.com/guptaji0358/Motiva" rel="noopener" target="_blank" data-github>
-            <img src="Assets/icons/files/code.svg" alt="" width="20" height="20"><span>View Source Code</span>
+            <img src="Assets/icons/code.svg" alt="" width="20" height="20"><span>View Source Code</span>
           </a>
         </div>
       </div>
@@ -385,7 +405,6 @@
           <img src="Assets/logo/motiva-logo.svg" alt="" width="30" height="30"><span class="brand-name">Motiva</span>
         </a>
         <p>Live video wallpapers for Windows.<br>Developed by Robin Gupta Studios.</p>
-        <p>More from RobinLab: <a href="/projects/Pywix/">PyWix</a> · <a href="/projects/CodeLens/">CodeLens</a> · <a href="/projects/Contact%20Book/">Contact Book</a> · <a href="/projects">All projects</a></p>
         <p class="built-with"><span>Built with Claude</span><img src="Assets/other/claude.png" alt="Claude" width="18" height="18"></p>
       </div>
       <nav aria-label="Footer">
@@ -394,6 +413,7 @@
           <li><a href="#how-it-works">How It Works</a></li>
           <li><a href="#screenshots">Screenshots</a></li>
           <li><a href="#windows">Windows</a></li>
+          <li><a href="#why">Why Motiva</a></li>
           <li><a href="#download">Download</a></li>
           <li><a href="https://github.com/guptaji0358/Motiva" rel="noopener" target="_blank" data-github>GitHub</a></li>
         </ul>
