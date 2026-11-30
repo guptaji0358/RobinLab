@@ -1,8 +1,8 @@
 /* Clean surface edges — subtle borders and realistic elevation shadows. */
 
 :root {
-  --edge: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --edge-hover: 0 8px 24px -8px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --edge-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 24px -8px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25);
   --edge-focus: 0 0 0 2px rgba(91, 141, 239, 0.35);
   --edge-active: inset 0 1px 4px rgba(0, 0, 0, 0.35);
   --edge-selected: 0 0 0 1px rgba(91, 141, 239, 0.45);
