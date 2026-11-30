@@ -117,7 +117,7 @@
         p.vx += (qx / qd * 40 - qy / qd * 70) * qk; p.vy += (qy / qd * 40 + qx / qd * 70) * qk;
       }
       p.vx *= .965; p.vy = p.vy * .965 + .012 * dt * 60; p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
-      ctx.fillStyle = 'hsla(' + (p.h | 0) + ',95%,66%,' + (p.life * .8).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(148,163,184,' + (p.life * .35).toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (.4 + p.life), 0, 6.283); ctx.fill();
     }
     drawWeb(dt);
@@ -149,11 +149,11 @@
       a = nodes[i];
       for (j = i + 1; j < nodes.length; j++) {
         b = nodes[j]; dx = a.x - b.x; dy = a.y - b.y; dd = Math.sqrt(dx * dx + dy * dy);
-        if (dd < L) { ctx.strokeStyle = 'hsla(215,90%,68%,' + ((1 - dd / L) * .3 * web.a).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        if (dd < L) { ctx.strokeStyle = 'rgba(148,163,184,' + ((1 - dd / L) * .16 * web.a).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
       }
       dx = a.x - P.x; dy = a.y - P.y; dd = Math.sqrt(dx * dx + dy * dy);
-      if (P.seen && dd < C) { ctx.strokeStyle = 'hsla(185,95%,70%,' + ((1 - dd / C) * .55 * web.a).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(P.x, P.y); ctx.stroke(); }
-      ctx.fillStyle = 'hsla(200,95%,75%,' + (.5 * web.a).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(a.x, a.y, 2, 0, 6.283); ctx.fill();
+      if (P.seen && dd < C) { ctx.strokeStyle = 'rgba(91,141,239,' + ((1 - dd / C) * .25 * web.a).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(P.x, P.y); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(148,163,184,' + (.28 * web.a).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(a.x, a.y, 1.8, 0, 6.283); ctx.fill();
     }
   }
 
@@ -164,11 +164,11 @@
     if (well.a < .02) return;
     well.rot += dt * 4;
     var g = ctx.createRadialGradient(P.x, P.y, 2, P.x, P.y, 70);
-    g.addColorStop(0, 'rgba(0,0,0,' + (.55 * well.a).toFixed(3) + ')');
-    g.addColorStop(.55, 'hsla(265,90%,60%,' + (.18 * well.a).toFixed(3) + ')');
+    g.addColorStop(0, 'rgba(0,0,0,' + (.45 * well.a).toFixed(3) + ')');
+    g.addColorStop(.55, 'rgba(91,141,239,' + (.12 * well.a).toFixed(3) + ')');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P.x, P.y, 70, 0, 6.283); ctx.fill();
-    ctx.lineWidth = 2.2; ctx.strokeStyle = 'hsla(190,95%,72%,' + (.7 * well.a).toFixed(3) + ')';
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(148,163,184,' + (.35 * well.a).toFixed(3) + ')';
     ctx.beginPath(); ctx.arc(P.x, P.y, 26 + 4 * Math.sin(well.rot * 2), well.rot, well.rot + 4.2); ctx.stroke();
     if (Math.random() < .6 && parts.length < MAX_PARTS) {
       var a = Math.random() * 6.283, r = 70 + Math.random() * 60;
