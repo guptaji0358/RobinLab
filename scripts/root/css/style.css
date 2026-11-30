@@ -221,6 +221,7 @@ a { color: inherit; text-decoration: none; }
 .btn {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   padding: 11px 20px;
   border-radius: 8px;
   font-size: 14px;
@@ -2090,6 +2091,7 @@ body.deck-open { overflow: hidden; }
 a.deck-open {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 7px 12px;
   border-radius: 7px;
   border: 1px solid var(--border);
@@ -2657,7 +2659,7 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 .sk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .sk-chips li { padding: 3px 9px; border-radius: 6px; background: #0e1116; border: 1px solid var(--border); font-size: 12px; color: var(--text); }
 .sk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.sk-copy { padding: 7px 14px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; }
+.sk-copy { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; }
 .sk-copy:hover:not(:disabled) { border-color: #4a5463; }
 .sk-copy.is-done { color: #6fcf97; border-color: #6fcf97; }
 .sk-drag-hint { font-size: 11px; color: var(--text-muted); }
@@ -2678,6 +2680,7 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 /* Icons are separate files in assets/icons/, tinted via mask. */
 .ic-arrow-right{-webkit-mask-image:url(../assets/icons/navigation/arrow-right.svg);mask-image:url(../assets/icons/navigation/arrow-right.svg)}
 .ic-bar-chart-thin{-webkit-mask-image:url(../assets/icons/features/bar-chart-thin.svg);mask-image:url(../assets/icons/features/bar-chart-thin.svg)}
+.ic-check{-webkit-mask-image:url(../assets/icons/status/check.svg);mask-image:url(../assets/icons/status/check.svg)}
 .ic-checklist{-webkit-mask-image:url(../assets/icons/status/checklist.svg);mask-image:url(../assets/icons/status/checklist.svg)}
 .ic-chevron-left{-webkit-mask-image:url(../assets/icons/navigation/chevron-left.svg);mask-image:url(../assets/icons/navigation/chevron-left.svg)}
 .ic-chevron-right{-webkit-mask-image:url(../assets/icons/navigation/chevron-right.svg);mask-image:url(../assets/icons/navigation/chevron-right.svg)}
@@ -2688,6 +2691,7 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 .ic-copy{-webkit-mask-image:url(../assets/icons/actions/copy.svg);mask-image:url(../assets/icons/actions/copy.svg)}
 .ic-download{-webkit-mask-image:url(../assets/icons/actions/download.svg);mask-image:url(../assets/icons/actions/download.svg)}
 .ic-download-tray{-webkit-mask-image:url(../assets/icons/actions/download-tray.svg);mask-image:url(../assets/icons/actions/download-tray.svg)}
+.ic-external-link{-webkit-mask-image:url(../assets/icons/actions/external-link.svg);mask-image:url(../assets/icons/actions/external-link.svg)}
 .ic-git-branch-thin{-webkit-mask-image:url(../assets/icons/dev/git-branch-thin.svg);mask-image:url(../assets/icons/dev/git-branch-thin.svg)}
 .ic-github{-webkit-mask-image:url(../assets/icons/brands/github.svg);mask-image:url(../assets/icons/brands/github.svg)}
 .ic-globe-thin{-webkit-mask-image:url(../assets/icons/features/globe-thin.svg);mask-image:url(../assets/icons/features/globe-thin.svg)}
@@ -2701,8 +2705,10 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 .ic-linkedin{-webkit-mask-image:url(../assets/icons/brands/linkedin.svg);mask-image:url(../assets/icons/brands/linkedin.svg)}
 .ic-lock{-webkit-mask-image:url(../assets/icons/status/lock.svg);mask-image:url(../assets/icons/status/lock.svg)}
 .ic-mic{-webkit-mask-image:url(../assets/icons/media/mic.svg);mask-image:url(../assets/icons/media/mic.svg)}
+.ic-minus{-webkit-mask-image:url(../assets/icons/actions/minus.svg);mask-image:url(../assets/icons/actions/minus.svg)}
 .ic-monitor{-webkit-mask-image:url(../assets/icons/features/monitor.svg);mask-image:url(../assets/icons/features/monitor.svg)}
 .ic-monitor-thin{-webkit-mask-image:url(../assets/icons/features/monitor-thin.svg);mask-image:url(../assets/icons/features/monitor-thin.svg)}
+.ic-play{-webkit-mask-image:url(../assets/icons/media/play.svg);mask-image:url(../assets/icons/media/play.svg)}
 .ic-plus{-webkit-mask-image:url(../assets/icons/actions/plus.svg);mask-image:url(../assets/icons/actions/plus.svg)}
 .ic-rocket-thin{-webkit-mask-image:url(../assets/icons/features/rocket-thin.svg);mask-image:url(../assets/icons/features/rocket-thin.svg)}
 .ic-search{-webkit-mask-image:url(../assets/icons/actions/search.svg);mask-image:url(../assets/icons/actions/search.svg)}

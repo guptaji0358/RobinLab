@@ -122,11 +122,12 @@
     btn.append(icon('play'), 'Play');
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Play ' + t.title);
+    btn.title = 'Play ' + t.title;
 
     var controls = el('div', 'mu-controls');
-    var prev = el('button', 'mu-btn'); prev.append(icon('prev')); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous');
-    var play = el('button', 'mu-btn mu-btn-main'); play.append(icon('play')); play.type = 'button'; play.setAttribute('aria-label', 'Play');
-    var next = el('button', 'mu-btn'); next.append(icon('next')); next.type = 'button'; next.setAttribute('aria-label', 'Next');
+    var prev = el('button', 'mu-btn'); prev.append(icon('prev')); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous'); prev.title = 'Previous track';
+    var play = el('button', 'mu-btn mu-btn-main'); play.append(icon('play')); play.type = 'button'; play.setAttribute('aria-label', 'Play'); play.title = 'Play / Pause';
+    var next = el('button', 'mu-btn'); next.append(icon('next')); next.type = 'button'; next.setAttribute('aria-label', 'Next'); next.title = 'Next track';
     var cur = el('span', 'mu-time', '0:00');
     var seek = el('input', 'mu-seek');
     seek.type = 'range'; seek.min = 0; seek.max = 0; seek.step = 'any'; seek.value = 0;
