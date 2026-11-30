@@ -13,6 +13,7 @@ off, `grep -n` the function name (cheap) rather than reading the whole file.
 | change an `/api/collection/*` route          | `backend-map.md`             |
 | run, deploy, add a project, set secrets      | `workflows.md`               |
 | spend fewer tokens/credits on this repo      | `token-saving.md`            |
+| skills & LIAS automations (lazy-load router) | `.claude/CLAUDE.md` / `AGENTS.md` |
 | bucket / API contract / thumbnails (long)    | `scripts/docs/COLLECTION.md` (only if the above is not enough) |
 
 ## 10-line mental model

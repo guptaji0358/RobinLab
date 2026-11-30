@@ -7,6 +7,21 @@ package manager and no build step.
 **Agents: read `.claude/memory/INDEX.md` first** — file/function maps and
 token-saving rules. Don't scan the tree or open big files whole.
 
+## Skills & Automations (Lazy-Load Only When Triggered)
+
+**Do NOT load all skills, automations, or memory files at once.** Match the user's request against the table below and load/run **only** the matching item on demand:
+
+| When the request involves… | Load / Run (on demand only) |
+| --- | --- |
+| Auditing/replacing text buttons with icons, tooltips, `aria-label` | Read `.claude/Skills/button-icon-transformation/SKILL.md` |
+| Rating, testing, or reviewing the Code-Lens MCP server | Read `.claude/Skills/rate-codelens/SKILL.md` |
+| Creating, spawning, or coordinating sub-agents / multi-agent teams | Read `.claude/Skills/sub-agent-creator/SKILL.md` |
+| Extending, fixing, or configuring LIAS itself | Read `.claude/Skills/lias-local-intelligence-automation/SKILL.md` |
+| Checking Python/Git/Node/Wrangler environment health | Run `python .claude/lias/cli.py run env-check` |
+| Counting repo files, languages, or lines of code | Run `python .claude/lias/cli.py run source-file-stats` |
+| Staging, committing, and pushing specific paths | Run `python .claude/lias/cli.py run git-commit-push` (only when asked) |
+| Any deterministic check or project-knowledge lookup | Run `python .claude/lias/cli.py route "<request>"` first |
+
 ## Layout
 
 ```
