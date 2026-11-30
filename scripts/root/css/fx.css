@@ -249,6 +249,8 @@ main { counter-reset: fxsec; }
   content: "0" counter(fxsec) " / ";
   font-family: var(--fx-mono); font-size: 0.55em; font-weight: 500;
   letter-spacing: 0.1em; vertical-align: 0.3em; margin-right: 6px;
+  color: var(--accent-warm);
+  -webkit-text-fill-color: var(--accent-warm);
 }
 .section-heading :is(h1, h2)::after {
   content: "";
@@ -267,17 +269,17 @@ main { counter-reset: fxsec; }
   display: flex; flex-direction: column; justify-content: center; gap: 22px;
   overflow: hidden;
 }
-.fx-h-pin > .section-heading { margin: 0; padding: 0 max(var(--gutter), calc((100vw - 1320px) / 2)); }
+.fx-h-pin > .section-heading { margin: 0; padding: 0 var(--gutter); }
 .fx-h .project-grid {
   display: flex; align-items: stretch; gap: 22px;
   width: max-content;
-  padding: 18px max(var(--gutter), calc((100vw - 1320px) / 2)) 26px;
+  padding: 18px var(--gutter) 26px;
   will-change: transform;
 }
 .fx-h .project-card { width: 350px; flex: none; }
 .fx-h .project-card-placeholder { width: 280px; }
 .fx-h-bar {
-  margin: 0 max(var(--gutter), calc((100vw - 1320px) / 2));
+  margin: 0 var(--gutter);
   display: flex; align-items: center; gap: 14px;
   font-family: var(--fx-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--text-muted);
@@ -357,10 +359,9 @@ body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
   font-family: var(--fx-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--text-muted);
 }
 
-/* ---------- backdrop: keep very subtle so text stays crisp ---------- */
-#fx-bg { opacity: 0.22; }
+/* ---------- backdrop: keep very subtle so dot-grid and text stay crisp ---------- */
+#fx-bg { opacity: 0.12; }
 .fx-orbs { display: none; }
-body::before { display: none; }
 
 /* ---------- collection: scene switcher button ---------- */
 .fx-scene-btn {
