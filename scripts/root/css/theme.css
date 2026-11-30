@@ -31,7 +31,7 @@ html { scrollbar-color: #334155 transparent; scrollbar-width: thin; }
   color: var(--text);
 }
 
-.eyebrow { letter-spacing: 0.14em; color: var(--accent); }
+.eyebrow { letter-spacing: 0.14em; color: var(--accent-warm); }
 
 /* Primary buttons: solid restrained accent with crisp specular edge */
 .btn-primary {
@@ -94,10 +94,24 @@ html { scrollbar-color: #334155 transparent; scrollbar-width: thin; }
 .project-card:not(.project-card-placeholder) {
   background: var(--surface);
 }
+.project-card:not(.project-card-placeholder)::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 20px; right: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
 .project-card:not(.project-card-placeholder):hover {
   border-color: rgba(255, 255, 255, 0.2);
   background: var(--surface-hover);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--edge-specular), var(--shadow-lg);
+}
+.project-card:not(.project-card-placeholder):hover::before {
+  opacity: 0.85;
 }
 /* subtle corner emblem */
 .project-card:not(.project-card-placeholder) .project-watermark {
