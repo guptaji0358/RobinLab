@@ -56,14 +56,9 @@ body::before {
   padding: 0 var(--gutter);
 }
 
-/* The home page is a project showcase, so it should use the wider canvas on
-   desktop screens instead of looking like a narrow reading column. */
-.home-page .container { max-width: 1440px; }
-.home-page .hero { max-width: 920px; }
-
-/* The vault is a media grid, not a column of text. Let it fill the screen
-   instead of the 1080px reading width, so wide monitors don't get two large
-   empty gutters. */
+/* Showcase, vault and deck pages fill the screen across landscape displays
+   instead of a narrow 1080px reading column, matching the deck and collection layouts. */
+.home-page .container,
 .col-page .container,
 .pr-page .container,
 .sk-page .container {
