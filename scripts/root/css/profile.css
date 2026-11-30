@@ -123,7 +123,7 @@ a.pf-tile:hover {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-warm);
 }
 .pf-tile .pf-go { margin-top: auto; padding-top: 8px; color: var(--accent); font-size: 0.85rem; }
 
@@ -154,8 +154,8 @@ a.pf-tile:hover {
   left: -23px; top: 6px;
   width: 9px; height: 9px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--accent-warm);
+  box-shadow: 0 0 0 3px var(--accent-warm-soft);
 }
 .pf-timeline strong { color: var(--text); display: block; font-weight: 600; }
 
