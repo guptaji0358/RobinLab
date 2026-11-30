@@ -1,8 +1,8 @@
-/* Surface overrides for text cards — keeps clean borders and restrained elevation. */
+/* Surface overrides for text cards — keeps clean borders, specular top edge, and restrained elevation. */
 body :is(.project-card, .about-block, .about-signoff, .col-pitch, .sk-card, .sk-steps li, .pf-hero, .pf-tile, .pf-status) {
   border: 1px solid var(--border);
   background-color: var(--surface, rgba(17, 20, 28, 0.86));
-  box-shadow: var(--edge, 0 1px 2px rgba(0, 0, 0, 0.28));
+  box-shadow: var(--edge, inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.28));
 }
 body :is(.project-card, .about-block, .about-signoff, .col-pitch, .sk-card, .sk-steps li, .pf-hero, .pf-tile, .pf-status):not(.project-card-placeholder):hover {
   border-color: rgba(255, 255, 255, 0.18);
