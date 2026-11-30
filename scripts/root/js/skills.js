@@ -84,8 +84,14 @@
     const copy = document.createElement("button");
     copy.type = "button";
     copy.className = "sk-copy";
-    copy.textContent = "Copy skill";
-    copy.addEventListener("click", () => copySkill(skill, copy));
+    copy.title = "Copy skill markdown to clipboard";
+    const copyIcon = document.createElement("span");
+    copyIcon.className = "ic ic-copy icon icon-sm";
+    copyIcon.setAttribute("aria-hidden", "true");
+    const copyLabel = document.createElement("span");
+    copyLabel.textContent = "Copy skill";
+    copy.append(copyIcon, copyLabel);
+    copy.addEventListener("click", () => copySkill(skill, copy, copyIcon, copyLabel));
 
     const hint = document.createElement("span");
     hint.className = "sk-drag-hint";
@@ -108,20 +114,22 @@
     return card;
   }
 
-  async function copySkill(skill, button) {
-    const label = button.textContent;
+  async function copySkill(skill, button, iconEl, labelEl) {
+    const label = labelEl.textContent;
     button.disabled = true;
     try {
       const res = await fetch(`${SKILL_ENDPOINT}?id=${encodeURIComponent(skill.id)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await navigator.clipboard.writeText(await res.text());
-      button.textContent = "Copied";
+      iconEl.className = "ic ic-check icon icon-sm";
+      labelEl.textContent = "Copied";
       button.classList.add("is-done");
     } catch {
-      button.textContent = "Copy failed";
+      labelEl.textContent = "Copy failed";
     }
     setTimeout(() => {
-      button.textContent = label;
+      iconEl.className = "ic ic-copy icon icon-sm";
+      labelEl.textContent = label;
       button.classList.remove("is-done");
       button.disabled = false;
     }, 1800);

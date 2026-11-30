@@ -470,10 +470,11 @@
   /* ------------------------------------------------------------------ */
 
   function flashShare(text) {
-    el.share.textContent = text;
+    const label = el.share.querySelector("#deck-share-label") || el.share;
+    label.textContent = text;
     if (shareLabelTimer) clearTimeout(shareLabelTimer);
     shareLabelTimer = setTimeout(() => {
-      el.share.textContent = "Share link";
+      label.textContent = "Share link";
     }, 4000);
   }
 

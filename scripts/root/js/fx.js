@@ -174,7 +174,15 @@
     c.style.transition = 'opacity .9s ease'; c.style.opacity = '.85';
     var btn = d.createElement('button');
     btn.type = 'button'; btn.className = 'fx-scene-btn';
-    function label() { btn.textContent = '✨ ' + NAMES[cur] + ' →'; btn.title = 'Change background scene'; }
+    var btnSp = d.createElement('span'); btnSp.className = 'ic ic-sparkles-thin icon icon-sm'; btnSp.setAttribute('aria-hidden', 'true');
+    var btnTxt = d.createElement('span');
+    var btnAr = d.createElement('span'); btnAr.className = 'ic ic-arrow-right icon icon-sm'; btnAr.setAttribute('aria-hidden', 'true');
+    btn.appendChild(btnSp); btn.appendChild(btnTxt); btn.appendChild(btnAr);
+    function label() {
+      btnTxt.textContent = NAMES[cur];
+      btn.title = 'Change background scene';
+      btn.setAttribute('aria-label', 'Background scene: ' + NAMES[cur] + '. Click to change');
+    }
     function apply(v) {
       // The wallpaper scene downloads a multi-megabyte original and keeps it decoded; on phones
       // and low-memory devices it competes with the grid, so use an animated scene there.

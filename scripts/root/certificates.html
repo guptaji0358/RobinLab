@@ -121,18 +121,22 @@
   <div class="lightbox-backdrop" data-close></div>
 
   <div class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Artwork viewer">
-    <button class="lb-close" id="lb-close" type="button" aria-label="Close viewer">
+    <button class="lb-close" id="lb-close" type="button" aria-label="Close viewer" title="Close viewer (Esc)">
       <span class="ic ic-close icon" aria-hidden="true"></span>
     </button>
 
     <div class="lb-zoom" id="lb-zoom" role="group" aria-label="Zoom">
-      <button type="button" id="lb-zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <button type="button" id="lb-zoom-out" aria-label="Zoom out" title="Zoom out (−)">
+        <span class="ic ic-minus icon icon-sm" aria-hidden="true"></span>
+      </button>
       <button type="button" id="lb-zoom-reset" class="lb-zoom-level" aria-label="Reset zoom" title="Reset (0)">100%</button>
-      <button type="button" id="lb-zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button type="button" id="lb-zoom-in" aria-label="Zoom in" title="Zoom in (+)">
+        <span class="ic ic-plus icon icon-sm" aria-hidden="true"></span>
+      </button>
     </div>
 
     <div class="lb-viewport">
-      <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous artwork">
+      <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous certificate" title="Previous certificate (←)">
         <span class="ic ic-chevron-left icon" aria-hidden="true"></span>
       </button>
 
@@ -140,7 +144,7 @@
         <img id="lb-img" alt="" draggable="false">
       </figure>
 
-      <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next artwork">
+      <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next certificate" title="Next certificate (→)">
         <span class="ic ic-chevron-right icon" aria-hidden="true"></span>
       </button>
     </div>
@@ -162,7 +166,10 @@
           <span class="ic ic-info icon icon-sm" aria-hidden="true"></span>
           Details
         </button>
-        <a class="lb-share lb-watch" id="lb-watch" href="#" target="_blank" rel="noopener noreferrer" hidden title="Watch this anime on Crunchyroll">▶ Watch</a>
+        <a class="lb-share lb-watch" id="lb-watch" href="#" target="_blank" rel="noopener noreferrer" hidden title="Watch this anime on Crunchyroll">
+          <span class="ic ic-play icon icon-sm" aria-hidden="true"></span>
+          Watch
+        </a>
         <button class="lb-share" id="lb-share" type="button" title="Copy a link that works for 30 minutes">
           <span class="ic ic-share icon icon-sm" aria-hidden="true"></span>
           Share
