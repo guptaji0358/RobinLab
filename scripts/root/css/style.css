@@ -6,6 +6,8 @@
   --text-muted: #94a3b8;
   --accent: #5b8def;
   --accent-soft: rgba(91, 141, 239, 0.12);
+  --accent-warm: #d9a05b;
+  --accent-warm-soft: rgba(217, 160, 91, 0.12);
   --radius: 14px;
   --max-width: 1080px;
   --gutter: 24px;
