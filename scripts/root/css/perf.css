@@ -28,9 +28,9 @@
   .col-card.is-loaded .col-card-media img { clip-path: none; transition: opacity 0.3s ease-out; }
   .lb-stage img.is-preview { filter: none; }
 
-  /* Five stacked 90px shadows on every card is expensive to raster; keep one. */
+  /* Keep a single lightweight shadow on mobile cards. */
   .col-card, .col-card:hover, .col-packcard, .lg-card, .pr-card {
-    box-shadow: 0 0 14px 1px rgba(110, 168, 255, 0.14);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
   p, li, .about-intro { text-shadow: none; }
 }

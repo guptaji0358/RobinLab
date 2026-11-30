@@ -48,8 +48,8 @@
 
 .lg-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(118, 168, 255, 0.5);
-  box-shadow: var(--glow);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: var(--shadow-md, 0 8px 24px -8px rgba(0, 0, 0, 0.45));
 }
 
 /* Preview: one large tile per logo, on a neutral surface that keeps both
