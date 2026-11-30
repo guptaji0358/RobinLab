@@ -198,7 +198,10 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.15;
   letter-spacing: -0.04em;
   text-wrap: balance;
-  color: var(--text);
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   margin: 0 0 20px;
 }
 
@@ -444,7 +447,7 @@ a { color: inherit; text-decoration: none; }
 
 /* About — long-form, split into bordered blocks so it stays readable */
 
-.about-intro { max-width: 760px; }
+.about-intro { max-width: min(980px, 100%); }
 
 .about-intro p {
   margin: 0 0 16px;
