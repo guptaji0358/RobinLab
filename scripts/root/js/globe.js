@@ -80,7 +80,7 @@
         var s = DATA.sun(loc.lat, loc.lon, now), t = function (x) { return fmt0(x, tz); };
         o += s ? row('Sunrise', t(s.rise)) + row('Sunset', t(s.set)) : row('Sun', 'No sunrise/sunset today');
         if (loc.precise) o += '<div class="rl-g-note">From your device GPS. Not sent anywhere.</div>';
-        else o += '<button type="button" class="rl-g-btn" data-precise' + (this.busy ? ' disabled' : '') + '>Use precise location</button>' +
+        else o += '<button type="button" class="rl-g-btn" title="Request precise browser location" data-precise' + (this.busy ? ' disabled' : '') + '><span class="ic ic-globe-thin icon icon-sm" aria-hidden="true"></span>Use precise location</button>' +
           '<div class="rl-g-note">' + (this.note || 'Asks your browser. Stays on this device.') + '</div>';
       } else o += '<div class="rl-g-note">' + (loc.precise ? '' : 'Approximate, from your time zone. ') + 'Click or tap the marker for more</div>';
     }
