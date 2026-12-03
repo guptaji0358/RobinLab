@@ -265,18 +265,16 @@
       var n = Math.ceil(W / FS);
       while (cols.length < n) cols.push({ y: Math.random() * H / FS, s: .5 + Math.random() * .9, h: Math.random() });
       cols.length = n;
-      ctx.fillStyle = '#04060f'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#090b10'; ctx.fillRect(0, 0, W, H);
     }
     function draw(dt) {
       // fade previous frame -> trails
-      ctx.fillStyle = 'rgba(4,6,15,.09)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(9,11,16,.12)'; ctx.fillRect(0, 0, W, H);
       ctx.font = FS + 'px "JetBrains Mono", Consolas, monospace';
-      var hue0 = (performance.now() / 40) % 360;
       for (var i = 0; i < cols.length; i++) {
         var col = cols[i], x = i * FS, y = col.y * FS;
         var dx = x - mouse.x, dy = y - mouse.y, near = mouse.seen && dx * dx + dy * dy < 32000;
-        // head glyph bright, tint cycles through cyan/violet/green
-        ctx.fillStyle = near ? '#ffffff' : 'hsla(' + ((hue0 + i * 3) % 360 | 0) + ',95%,72%,.95)';
+        ctx.fillStyle = near ? 'rgba(91,141,239,.65)' : 'rgba(148,163,184,.35)';
         ctx.fillText(glyph(), x, y);
         col.y += col.s * dt * (near ? 2.2 : 1);
         if (y > H && Math.random() > .96) { col.y = Math.random() * -20; col.s = .5 + Math.random() * .9; }

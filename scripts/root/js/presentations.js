@@ -33,10 +33,13 @@
     slideHost: document.getElementById("deck-slide-host"),
     loading: document.getElementById("deck-loading"),
     prev: document.getElementById("deck-prev"),
+    first: document.getElementById("deck-first"),
     play: document.getElementById("deck-play"),
     playLabel: document.getElementById("deck-play-label"),
     next: document.getElementById("deck-next"),
+    last: document.getElementById("deck-last"),
     counter: document.getElementById("deck-counter"),
+    toggleFilmstrip: document.getElementById("deck-toggle-filmstrip"),
     fullscreen: document.getElementById("deck-fullscreen"),
     fsLabel: document.getElementById("deck-fs-label"),
   };
@@ -202,15 +205,16 @@
   }
 
   function buildCard(file) {
-    const card = document.createElement("button");
-    card.type = "button";
+    const card = document.createElement("article");
     card.className = "pr-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
     card.title = `Open ${deckTitle(file)}`;
 
-    const art = document.createElement("span");
+    const art = document.createElement("div");
     art.className = "pr-card-art";
 
-    const previewHost = document.createElement("span");
+    const previewHost = document.createElement("div");
     previewHost.className = "pr-card-preview";
 
     const ext = document.createElement("span");
@@ -223,7 +227,7 @@
 
     art.append(previewHost, ext, open);
 
-    const body = document.createElement("span");
+    const body = document.createElement("div");
     body.className = "pr-card-body";
 
     const title = document.createElement("span");
@@ -234,9 +238,57 @@
     meta.className = "pr-card-meta";
     meta.textContent = [formatBytes(file.size), uploadedLabel(file)].filter(Boolean).join(" · ");
 
-    body.append(title, meta);
+    const actions = document.createElement("div");
+    actions.className = "pr-card-actions";
+
+    const downloadBtn = document.createElement("a");
+    downloadBtn.className = "pr-card-btn";
+    downloadBtn.href = deckPath(file);
+    downloadBtn.download = file.name;
+    downloadBtn.title = "Download .pptx";
+    const downloadIcon = document.createElement("span");
+    downloadIcon.className = "ic ic-download-tray icon icon-sm";
+    downloadIcon.setAttribute("aria-hidden", "true");
+    downloadBtn.append(downloadIcon, document.createTextNode("Download"));
+
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "pr-card-btn";
+    shareBtn.title = "Copy a 90-day share link";
+    const shareIcon = document.createElement("span");
+    shareIcon.className = "ic ic-share icon icon-sm";
+    shareIcon.setAttribute("aria-hidden", "true");
+    const shareLabel = document.createElement("span");
+    shareLabel.textContent = "Share";
+    shareBtn.append(shareIcon, shareLabel);
+    shareBtn.addEventListener("click", () => shareFile(file, shareBtn, shareLabel));
+
+    const fullViewBtn = document.createElement("a");
+    fullViewBtn.className = "pr-card-btn";
+    fullViewBtn.href = officeUrl(OFFICE_VIEW, file);
+    fullViewBtn.target = "_blank";
+    fullViewBtn.rel = "noopener";
+    fullViewBtn.title = "Open full view in new tab";
+    const fullViewIcon = document.createElement("span");
+    fullViewIcon.className = "ic ic-external-link icon icon-sm";
+    fullViewIcon.setAttribute("aria-hidden", "true");
+    fullViewBtn.append(fullViewIcon, document.createTextNode("Full view"));
+
+    actions.append(downloadBtn, shareBtn, fullViewBtn);
+    body.append(title, meta, actions);
     card.append(art, body);
-    card.addEventListener("click", () => openDeck(file));
+
+    card.addEventListener("click", (event) => {
+      if (event.target.closest(".pr-card-actions")) return;
+      openDeck(file);
+    });
+    card.addEventListener("keydown", (event) => {
+      if (event.target !== card) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openDeck(file);
+      }
+    });
 
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver(
@@ -295,8 +347,10 @@
     const playing = state ? state.isPlaying : false;
 
     el.counter.textContent = total ? `${idx + 1} / ${total}` : "0 / 0";
+    if (el.first) el.first.disabled = !total || idx <= 0;
     el.prev.disabled = !total || idx <= 0;
     el.next.disabled = !total || (idx >= total - 1 && animStep >= totalAnims);
+    if (el.last) el.last.disabled = !total || idx >= total - 1;
 
     const playSvg = el.play.querySelector(".ic-play-svg");
     const pauseSvg = el.play.querySelector(".ic-pause-svg");
@@ -469,13 +523,14 @@
   /* Share link (valid 90 days, signed on the server)                     */
   /* ------------------------------------------------------------------ */
 
-  function flashShare(text) {
-    const label = el.share.querySelector("#deck-share-label") || el.share;
-    label.textContent = text;
-    if (shareLabelTimer) clearTimeout(shareLabelTimer);
-    shareLabelTimer = setTimeout(() => {
-      label.textContent = "Share link";
-    }, 4000);
+  function flashButtonLabel(labelEl, text, fallback) {
+    labelEl.textContent = text;
+    window.clearTimeout(Number(labelEl.dataset.flashTimer || 0));
+    labelEl.dataset.flashTimer = String(
+      window.setTimeout(() => {
+        labelEl.textContent = fallback;
+      }, 4000),
+    );
   }
 
   async function copyText(text) {
@@ -488,28 +543,35 @@
     }
   }
 
-  async function shareDeck() {
-    if (!currentDeck) return;
-    el.share.disabled = true;
+  async function shareFile(file, button, labelEl) {
+    if (!file || !button || !labelEl) return;
+    const fallback = labelEl.dataset.defaultLabel || labelEl.textContent;
+    labelEl.dataset.defaultLabel = fallback;
+    button.disabled = true;
     try {
       const response = await fetch("/api/collection/share", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ path: currentDeck.path }),
+        body: JSON.stringify({ path: file.path }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.url) {
-        flashShare("Could not create link");
+        flashButtonLabel(labelEl, "Could not create link", fallback);
         return;
       }
       const days = Math.round((payload.ttlSeconds || 0) / 86400);
       const copied = await copyText(payload.url);
-      flashShare(copied ? `Link copied · valid ${days} days` : "Link ready");
+      flashButtonLabel(labelEl, copied ? `Link copied · valid ${days} days` : "Link ready", fallback);
     } catch {
-      flashShare("Could not create link");
+      flashButtonLabel(labelEl, "Could not create link", fallback);
     } finally {
-      el.share.disabled = false;
+      button.disabled = false;
     }
+  }
+
+  async function shareDeck() {
+    const label = el.share ? el.share.querySelector("#deck-share-label") || el.share : null;
+    await shareFile(currentDeck, el.share, label);
   }
 
   async function openSharedDeck() {
@@ -538,13 +600,34 @@
 
   el.share.addEventListener("click", shareDeck);
   el.close.addEventListener("click", closeDeck);
+  if (el.first) {
+    el.first.addEventListener("click", () => {
+      if (!viewerPlayer) return;
+      viewerPlayer.pause();
+      viewerPlayer.goToSlide(0);
+    });
+  }
   el.prev.addEventListener("click", () => viewerPlayer && viewerPlayer.stepBackward());
   el.next.addEventListener("click", () => {
     if (!viewerPlayer) return;
     viewerPlayer.pause();
     viewerPlayer.stepForward();
   });
+  if (el.last) {
+    el.last.addEventListener("click", () => {
+      if (!viewerPlayer || !currentParsed) return;
+      viewerPlayer.pause();
+      viewerPlayer.goToSlide(currentParsed.slides.length - 1);
+    });
+  }
   el.play.addEventListener("click", togglePlay);
+  if (el.toggleFilmstrip) {
+    el.toggleFilmstrip.addEventListener("click", () => {
+      const nextHidden = !el.filmstrip.hidden;
+      el.filmstrip.hidden = nextHidden;
+      el.toggleFilmstrip.setAttribute("aria-pressed", String(!nextHidden));
+    });
+  }
   el.fullscreen.addEventListener("click", toggleFullscreen);
   el.slideHost.addEventListener("click", () => {
     if (!viewerPlayer) return;
@@ -575,6 +658,18 @@
     } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
       event.preventDefault();
       if (viewerPlayer) viewerPlayer.stepBackward();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      if (viewerPlayer) {
+        viewerPlayer.pause();
+        viewerPlayer.goToSlide(0);
+      }
+    } else if (event.key === "End") {
+      event.preventDefault();
+      if (viewerPlayer && currentParsed) {
+        viewerPlayer.pause();
+        viewerPlayer.goToSlide(currentParsed.slides.length - 1);
+      }
     } else if (event.key === "f" || event.key === "F") {
       event.preventDefault();
       toggleFullscreen();
