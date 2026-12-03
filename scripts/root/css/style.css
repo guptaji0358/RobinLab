@@ -1973,6 +1973,41 @@ body.lb-open { overflow: hidden; }
   color: var(--text-muted);
 }
 
+.pr-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pr-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.pr-card-btn:hover:not(:disabled) {
+  color: var(--text);
+  border-color: #3a424e;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.pr-card-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .pr-note {
   margin: 34px 0 0;
   padding: 18px 20px;
