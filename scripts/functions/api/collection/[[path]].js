@@ -622,7 +622,8 @@ async function createShare(env, request, url, secret) {
   const ttlMs = ttlSeconds * 1000;
   const token = await createShareToken(secret, entry.path, ttlMs);
   const expiresAt = Date.now() + ttlMs;
-  const page = isDeck ? "presentations" : "collection";
+  const isLogo = /^logo\//i.test(entry.path);
+  const page = isDeck ? "presentations" : isLogo ? "logos" : "collection";
 
   return json({
     token,
