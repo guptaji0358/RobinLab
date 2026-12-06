@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D — RobinLab</title>
+<meta name="description" content="Interactive 3D models from the RobinLab engine: turn and zoom each scene in the browser, or view its Blender render.">
+<meta name="author" content="Robin Gupta">
+<meta name="publisher" content="Robin Gupta Studios">
+<meta name="copyright" content="Copyright &copy; Robin Gupta">
+<meta name="application-name" content="RobinLab">
+<link rel="icon" href="assets/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/robinlab-icon-192.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b0d10">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/viewer3d.css">
+<link rel="stylesheet" href="css/fx.css">
+  <link rel="stylesheet" href="css/motion.css">
+<script>
+  /* Set before first paint so the boot curtain never flashes. fx.js removes it. */
+  (function (r) {
+    r.classList.add('fx-js');
+    try {
+      if (!sessionStorage.getItem('fx-boot') && !matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('fx-booting');
+    } catch (e) {}
+  })(document.documentElement);
+</script>
+<link rel="stylesheet" href="css/soft-edges.css">
+<link rel="stylesheet" href="css/veins.css">
+<link rel="stylesheet" href="css/perf.css">
+<!-- seo:start -->
+<link rel="canonical" href="https://roveuth.com/3d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RobinLab">
+<meta property="og:title" content="3D — RobinLab">
+<meta property="og:description" content="Interactive 3D models from the RobinLab engine: turn and zoom each scene in the browser, or view its Blender render.">
+<meta property="og:url" content="https://roveuth.com/3d">
+<meta property="og:image" content="https://roveuth.com/assets/og/robinlab-og.jpg">
+<meta property="og:image:secure_url" content="https://roveuth.com/assets/og/robinlab-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="RobinLab — software built and maintained by Robin Gupta Studios">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3D — RobinLab">
+<meta name="twitter:description" content="Interactive 3D models from the RobinLab engine: turn and zoom each scene in the browser, or view its Blender render.">
+<meta name="twitter:image" content="https://roveuth.com/assets/og/robinlab-og.jpg">
+<meta name="twitter:image:alt" content="RobinLab — software built and maintained by Robin Gupta Studios">
+<!-- seo:end -->
+</head>
+<body class="td-page">
+
+<div class="fx-loader" aria-hidden="true" data-nosnippet>
+  <div class="fx-loader-panel top"></div>
+  <div class="fx-loader-panel bot"></div>
+  <div class="fx-boot">
+    <pre class="fx-boot-log"></pre>
+    <div class="fx-boot-bar"><i></i></div>
+    <div class="fx-boot-pct">0%</div>
+    <div class="fx-boot-skip">click or press any key to skip</div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark">RL</span>
+      <span class="brand-name">RobinLab</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="/projects">Projects</a><a class="nav-link" href="/collection">Collection</a><a class="nav-link" href="/logos">Logos</a><a class="nav-link" href="/certificates">Certificates</a><a class="nav-link" href="/presentations">Decks</a><a class="nav-link" href="/music">Music</a><a class="nav-link" href="/3d">3D</a><a class="nav-link" href="/skills">AI</a><a class="nav-link" href="/#about">About</a><a class="nav-link" href="/#contact">Contact</a></nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="pr-hero container">
+    <p class="eyebrow">robinlab engine</p>
+    <h1>3D</h1>
+    <p class="hero-sub">
+      Scenes built and rendered offline with Blender. Look at the render, or open
+      the model and turn it yourself.
+    </p>
+  </section>
+
+  <section class="pr-body container" aria-label="3D models">
+    <div id="td-app" hidden>
+      <div class="col-chips" id="td-models" role="group" aria-label="Choose a model"></div>
+      <div class="td-stage" id="td-stage">
+        <img id="td-poster" alt="" decoding="async">
+        <button class="btn btn-primary td-open" id="td-open" type="button">View in 3D</button>
+      </div>
+      <div class="col-chips td-views" id="td-views" role="group" aria-label="Camera view" hidden></div>
+      <div class="td-motion" id="td-motion" hidden>
+        <label for="td-clip">Animation</label>
+        <select id="td-clip"></select>
+        <button class="col-chip" id="td-play" type="button">Pause</button>
+      </div>
+      <p class="td-status" id="td-status" role="status"></p>
+    </div>
+    <div class="col-state" id="td-state">Loading the models&hellip;</div>
+    <noscript><p class="td-status">This page needs JavaScript to list the models.</p></noscript>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="footer-company">Robin Gupta Studios</span>
+      <span class="footer-tm" title="Robin Gupta Studios">RGS&trade;</span>
+    </div>
+    <p class="footer-legal">
+      <span>Built &amp; maintained by <strong>Robin Gupta</strong></span>
+      <span class="footer-sep">&middot;</span>
+      <span>Copyright &copy; <span id="year"></span> Robin Gupta</span>
+      <span class="footer-sep">&middot;</span>
+      <span>All rights reserved</span>
+    </p>
+    <span class="footer-note">Models made with the RobinLab 3D engine</span>
+  </div>
+</footer>
+
+<script src="js/viewer3d.js"></script>
+<script src="js/links.js"></script>
+<script src="js/site.js"></script>
+<script src="js/fx.js"></script>
+  <script src="js/motion.js"></script>
+</body>
+</html>
