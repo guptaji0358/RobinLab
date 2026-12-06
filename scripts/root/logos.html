@@ -74,7 +74,7 @@
       <span class="brand-mark">RL</span>
       <span class="brand-name">RobinLab</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="/projects">Projects</a><a class="nav-link" href="/collection">Collection</a><a class="nav-link" href="/logos">Logos</a><a class="nav-link" href="/certificates">Certificates</a><a class="nav-link" href="/presentations">Decks</a><a class="nav-link" href="/music">Music</a><a class="nav-link" href="/skills">AI</a><a class="nav-link" href="/#about">About</a><a class="nav-link" href="/#contact">Contact</a></nav>
+    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="/projects">Projects</a><a class="nav-link" href="/collection">Collection</a><a class="nav-link" href="/logos">Logos</a><a class="nav-link" href="/certificates">Certificates</a><a class="nav-link" href="/presentations">Decks</a><a class="nav-link" href="/music">Music</a><a class="nav-link" href="/3d">3D</a><a class="nav-link" href="/skills">AI</a><a class="nav-link" href="/#about">About</a><a class="nav-link" href="/#contact">Contact</a></nav>
   </div>
 </header>
 
@@ -94,7 +94,6 @@
 
   <section class="col-body container" aria-labelledby="lg-grid-title">
     <h2 class="lg-heading" id="lg-grid-title">The marks</h2>
-
     <div class="col-toolbar lg-toolbar">
       <div class="col-search">
         <span class="ic ic-search icon" aria-hidden="true"></span>
@@ -172,6 +171,17 @@
           <span class="ic ic-copy icon icon-sm" aria-hidden="true"></span>
           <span class="lg-dl-label">Copy image</span>
         </button>
+        <button class="lg-download lg-v-download" id="lg-v-share" type="button" title="Create a public share link" aria-label="Share link">
+          <span class="ic ic-share icon icon-sm" aria-hidden="true"></span>
+          <span class="lg-dl-label" id="lg-v-share-label">Share link</span>
+        </button>
+        <div class="lg-share-box" id="lg-share-box" hidden>
+          <input class="lg-share-url" id="lg-share-url" type="text" readonly aria-label="Shareable logo URL">
+          <div class="lg-share-actions">
+            <button class="lg-download lg-share-btn" id="lg-share-copy" type="button">Copy link</button>
+            <a class="lg-download lg-share-btn" id="lg-share-open" href="#" target="_blank" rel="noopener">Open</a>
+          </div>
+        </div>
         <a class="lg-link" href="https://www.canva.com/create/logos/" target="_blank" rel="noopener"><img class="lg-canva-ic" src="assets/canva/canva-icon.png" alt="" width="20" height="20"><span class="lg-edit-label">Edit in Canva</span></a>
       </div>
     </div>
