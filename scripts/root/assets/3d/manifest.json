@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "slug": "betta-splendens",
+      "title": "Betta splendens",
+      "model": "betta-splendens/model-f573b75161ec.glb",
+      "poster": "betta-splendens/poster-4a8c5b3a348a.jpg",
+      "bytes": 2225276,
+      "width": 900,
+      "height": 675,
+      "orbit": [
+        49.09,
+        75.86
+      ],
+      "target": [
+        0.00843,
+        -0.00019,
+        -0.00319
+      ],
+      "radius": 0.35147,
+      "fov": 10.0,
+      "tone": "neutral",
+      "background": "#6e7178",
+      "clip": "Idle",
+      "source": {
+        "path": "3D-Model/Betta splendens/Betta splendens.blend",
+        "size": 12011490,
+        "hash": "d96162979bb5eee66ffcbe8059559ca833c84fde8db96b018d5d3fae21042752",
+        "pipeline": "87988ed90176abe1"
+      }
+    },
+    {
+      "slug": "cirrhilabrus-finifenmaa",
+      "title": "Cirrhilabrus finifenmaa",
+      "model": "cirrhilabrus-finifenmaa/model-16bb750ed2a2.glb",
+      "poster": "cirrhilabrus-finifenmaa/poster-b108aa57467e.jpg",
+      "bytes": 2642140,
+      "width": 1920,
+      "height": 1080,
+      "orbit": [
+        46.69,
+        63.56
+      ],
+      "target": [
+        0.04181,
+        -0.04215,
+        0.02858
+      ],
+      "radius": 11.23013,
+      "fov": 22.9,
+      "tone": "neutral",
+      "background": "#404040",
+      "clip": "FishRef_Idle",
+      "source": {
+        "path": "3D-Model/Cirrhilabrus finifenmaa/Cirrhilabrus finifenmaa.blend",
+        "size": 20364046,
+        "hash": "99f9cb443ce183e9c00966b9e3f78782dfc5bc04cf141d24ed1835b353ffa19c",
+        "pipeline": "87988ed90176abe1"
+      }
+    }
+  ]
+}
