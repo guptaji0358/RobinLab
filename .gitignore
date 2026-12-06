@@ -37,3 +37,8 @@ out/
 
 # Stray caches, if a tool is run without the redirects above
 .cache/
+
+# Projects metadata SQLite database
+scripts/projects_service/projects.db
+scripts/projects_service/*.db-journal
+scripts/projects_service/*.db-wal

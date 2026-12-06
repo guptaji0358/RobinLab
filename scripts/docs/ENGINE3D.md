@@ -4,7 +4,7 @@ Offline rendering on this machine; the website receives finished files. Done: M1
 (scene spec v1, `validate`, headless worker, unchanged-install check), M2 (scene
 building: geometry, materials, image textures, lights, camera), M3 (EEVEE and
 Cycles stills, checked GLB export) and M4 (benchmarks, HDRI, output cache, several
-specs per Blender process). The web viewer is a later milestone.
+specs per Blender process) and M5 (`publish` and the `/3d` web viewer).
 
 ## Layout
 
@@ -229,6 +229,69 @@ modification time. `--json` results carry `cache`: `hit`, `miss` or `off`
   Blender install. Use `--no-cache` after changing those.
 - Nothing removes old entries; deleting the folder is safe.
 
+## Publishing to the website
+
+```
+python scripts/engine3d/cli.py publish <spec.json>... [--title T] [--dest DIR] [--timeout S]
+```
+
+For each spec: export a Draco GLB and render the fallback image (both use the cache),
+copy them to `scripts/root/assets/3d/<name>/` under content-hashed names, and list
+the model in `assets/3d/manifest.json`. Publishing the same `name` again replaces its
+files and keeps its place and title. A model above 5 MiB is refused and changes
+nothing; so is a manifest that cannot be read. `--title` needs one spec; the default
+title comes from `name`. Commit `assets/3d/`; nothing is deployed by publishing.
+To remove a model, delete its folder and its manifest entry.
+
+Manifest entry: `slug`, `title`, `model`, `poster` (paths relative to `assets/3d/`),
+`bytes`, `width`, `height`, `spec_hash`, and the spec camera for the viewer: `orbit`
+(`[theta, phi]` degrees, Y-up), `fov` (vertical, degrees), `target` and `radius`.
+`target` is the point on the camera's view line nearest the scene origin, `radius`
+its distance; both are `null` if the origin is behind the camera, and the viewer
+then frames the whole model. Keep the subject near the origin.
+
+## Models from the bucket
+
+```
+python scripts/engine3d/cli.py sync [--force] [--prune] [--dest DIR] [--timeout S]
+```
+
+Publishes every `.blend` under `3D-Model/` in the bucket `robinlabdev/robinvault`
+(read only; needs the `hf` command). Add or replace a file there, then run `sync`.
+The page title is the file name; the id is the file name in lower case with `-`.
+A file is remade only if its content or the pipeline code changed, or with `--force`.
+A failed file keeps its previously published version. A model whose file left the
+bucket stays until `--prune`. `sync` itself commits and deploys nothing.
+`deploy.bat` runs `sync` first and deploys nothing if it fails; a manual
+`wrangler pages deploy` does not run it.
+
+What a file needs: a scene camera (the image and the opening view), textures packed
+into the file, and materials glTF can carry (Principled BSDF with image textures;
+procedural nodes are lost without any warning). Textures are stored as WebP, meshes
+Draco compressed, and the 5 MiB budget applies. Animation clips are exported; where
+objects list clips as NLA tracks, clips in no track are left out. Lights are not
+exported. The `.blend` is never saved and its scripts are not run
+(`--disable-autoexec`). That is not a sandbox: only put your own files in the folder.
+
+The image uses the file's render engine and size (longest side at most 1920; samples
+capped at 64 for EEVEE, 128 for Cycles). An orthographic camera is shown in the
+viewer with a 10 degree lens. Downloads and logs are in `out/engine3d/blend/`.
+
+## Web viewer (`/3d`)
+
+`3d.html`, `js/viewer3d.js`, `css/viewer3d.css`; `<model-viewer>` 4.4.0 and the Draco
+1.5.6 decoder are self-hosted (`assets/vendor/THIRD_PARTY.md`). The page shows the
+rendered image; the viewer (1.04 MiB, 289 KB gzipped), decoder and model are fetched
+only after **View in 3D**. The image stays if there is no WebGL 2 or the viewer or
+model fails to load. Camera buttons: Render view, Front, Side, Top. A model with
+clips gets a clip list and Play/Pause; it does not start by itself if the visitor
+prefers reduced motion.
+
+The viewer uses AgX tone mapping and a neutral environment. Compared by eye with the
+render (three example scenes published temporarily): framing matches; the viewer is
+flatter and lighter, has no shadows and none of the spec's lights, and shows black
+where nothing is modelled. It is a model inspector, not a preview of the render.
+
 ## `validate` command
 
 ```
@@ -400,8 +463,17 @@ including renders in both engines with pixel checks (colour, texture orientation
 OpenGL normal-map direction, Cycles repeatability) and exports with the packed
 metallic-roughness pixels; all three examples render and export; the exported files,
 Draco included, import back into Blender 5.3.0; the Blender install still matches the
-M2 SHA-256 record. Plan and research: `out/engine3d-phase0/` (git-ignored). Next: M5
-(web viewer).
+M2 SHA-256 record. Plan and research: `out/engine3d-phase0/` (git-ignored).
+
+M5 complete on 2026-12-04, with no models published yet. Checked by hand in the app's
+browser pane: lazy load, all files self-hosted, camera buttons, model switching, the
+fallbacks, empty list and a 375 px screen. Not checked: real phones, touch gestures,
+Safari, Firefox, the deployed site. The page itself has no automated test. Next: M6
+(validation).
+
+Added 2026-12-04: `sync`, with two animated fish published from the bucket (2.2 and
+2.6 MiB). Checked in the browser pane: both load and animate, clip switching and
+pause. Their scripts were not run. Real phones and the deployed site were not checked.
 
 Known limitations:
 - Exports were not opened in any viewer other than Blender, and not run through the

@@ -24,6 +24,7 @@ _COMPONENT_BYTES = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 _TYPE_SIZE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4,
               "MAT2": 4, "MAT3": 9, "MAT4": 16}
 _MIME = {"image/png": "png", "image/jpeg": "jpeg"}
+WEBP = "EXT_texture_webp"
 _TOLERANCE = 1e-4
 
 
@@ -34,6 +35,11 @@ class _Invalid(Exception):
 def _require(condition, message):
     if not condition:
         raise _Invalid(message)
+
+
+def _is_webp(data):
+    return (len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+            and struct.unpack_from("<I", data, 4)[0] + 8 <= len(data))
 
 
 def split(data):
@@ -159,6 +165,10 @@ def _check_structure(document, binary, errors):
         view = _at(views, image.get("bufferView"), what)
         start = view.get("byteOffset", 0)
         data = binary[start:start + view["byteLength"]]
+        if image.get("mimeType") == "image/webp":
+            if not _is_webp(data):
+                errors.append(f"{what} is not a complete WebP")
+            continue
         header = image_header(data)
         if header is None or header[0] != _MIME.get(image.get("mimeType")):
             errors.append(f"{what} is not the PNG or JPEG it claims to be")
@@ -166,7 +176,8 @@ def _check_structure(document, binary, errors):
             errors.append(f"{what} is incomplete")
     textures = _items(document, "textures")
     for index, texture in enumerate(textures):
-        _at(images, texture.get("source"), f"textures[{index}]")
+        webp = (texture.get("extensions") or {}).get(WEBP)
+        _at(images, (webp or texture).get("source"), f"textures[{index}]")
         if "sampler" in texture:
             _at(_items(document, "samplers"), texture["sampler"],
                 f"textures[{index}]")

@@ -6,6 +6,8 @@
                                           [--no-cache] [...]
     python scripts/engine3d/cli.py export <spec.json>... [--output F.glb]
                                           [--no-draco] [--no-cache] [...]
+    python scripts/engine3d/cli.py publish <spec.json>... [--title T] [--dest DIR]
+    python scripts/engine3d/cli.py sync [--force] [--prune] [--dest DIR]
     python scripts/engine3d/cli.py bench (--label NAME [...] | --compare A B)
 
 Several specs share one Blender process; --output needs exactly one spec, and
@@ -14,7 +16,9 @@ Several specs share one Blender process; --output needs exactly one spec, and
 validate: exit code 0 valid, 1 invalid spec or texture, 2 usage error or
 unreadable file. build, render, export: 0 done, 1 invalid spec or texture, or
 the job failed, 2 usage error, unreadable file, unusable output path, or the
-worker could not start.
+worker could not start. publish uses the same codes and also gives 1 for a model
+over the web budget. sync publishes the bucket's .blend files; it gives 1 if any
+file failed and 2 if the bucket cannot be listed.
 """
 
 import argparse
@@ -30,6 +34,8 @@ sys.pycache_prefix = sys.pycache_prefix or os.path.join(
 sys.path.insert(0, _SCRIPTS)
 
 from engine3d.core import bench  # noqa: E402
+from engine3d.core import publish as web  # noqa: E402
+from engine3d.core import sync as bucket  # noqa: E402
 from engine3d.core.assets import check_textures  # noqa: E402
 from engine3d.core.jobs import Maker  # noqa: E402
 from engine3d.core.spec import validate_file  # noqa: E402
@@ -72,6 +78,27 @@ def _parser():
         if name == "export":
             command.add_argument("--no-draco", action="store_true",
                                  help="do not compress the meshes")
+    put = commands.add_parser(
+        "publish", help="export, render a fallback image and add to the website",
+        allow_abbrev=False)
+    put.add_argument("specs", nargs="+", metavar="spec",
+                     help="paths to scene spec JSON files")
+    put.add_argument("--title", help="name shown on the page (one spec only)")
+    put.add_argument("--dest", default=str(web.DEFAULT_DEST),
+                     help="web folder (default scripts/root/assets/3d)")
+    put.add_argument("--timeout", type=_seconds, default=3600.0,
+                     help="seconds allowed for each job (default 3600)")
+    mirror = commands.add_parser(
+        "sync", help="publish the .blend files in the bucket folder 3D-Model",
+        allow_abbrev=False)
+    mirror.add_argument("--force", action="store_true",
+                        help="remake unchanged models too")
+    mirror.add_argument("--prune", action="store_true",
+                        help="remove models whose file left the bucket")
+    mirror.add_argument("--dest", default=str(web.DEFAULT_DEST),
+                        help="web folder (default scripts/root/assets/3d)")
+    mirror.add_argument("--timeout", type=_seconds, default=3600.0,
+                        help="seconds allowed for each file (default 3600)")
     measure = commands.add_parser(
         "bench", help="time the benchmark scenes", allow_abbrev=False)
     action = measure.add_mutually_exclusive_group(required=True)
@@ -235,6 +262,47 @@ def _make(args):
     return worst
 
 
+def _publish(args):
+    """Export and render each spec, then list both in the web manifest."""
+    if args.title and len(args.specs) > 1:
+        print("error: --title needs exactly one spec", file=sys.stderr)
+        return 2
+    worst = 0
+    with Maker("export", ".glb", timeout=args.timeout) as export,             Maker("render", ".png", timeout=args.timeout) as render:
+        for path in args.specs:
+            check = _check(path)
+            if not check.valid:
+                worst = max(worst, _invalid(args, path, check))
+                continue
+            made = []
+            for maker in (export, render):
+                job, code = maker.make(path, check)
+                if code:
+                    error = job["error"]
+                    print(f"error: {path}: {error['type']}: {error['message']}",
+                          file=sys.stderr, flush=True)
+                    worst = max(worst, code)
+                    break
+                made.append(job)
+            if len(made) < 2:
+                continue
+            try:
+                entry = web.publish(
+                    check.spec, check.spec_hash,
+                    *(job["outputs"]["output"]["path"] for job in made),
+                    args.dest, args.title)
+            except (web.PublishError, OSError) as exc:
+                print(f"error: {path}: {exc}", file=sys.stderr, flush=True)
+                worst = max(worst, 1)
+                continue
+            print(f"published: {entry['slug']} ({entry['bytes']} bytes) "
+                  f"to {os.path.abspath(args.dest)}")
+            for job in made:
+                for warning in job["warnings"]:
+                    print(f"warning: {warning}", flush=True)
+    return worst
+
+
 def main(argv=None):
     # A console that cannot show a character must not turn into a crash.
     for stream in (sys.stdout, sys.stderr):
@@ -245,6 +313,19 @@ def main(argv=None):
         return _bench(args)
     if args.command in ("render", "export"):
         return _make(args)
+    if args.command == "sync":
+        try:
+            failures = bucket.sync(
+                args.dest, force=args.force, prune=args.prune,
+                timeout=args.timeout,
+                report=lambda line: print(line, flush=True))
+        except (bucket.SyncError, web.PublishError, OSError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        return 1 if failures else 0
+    if args.command == "publish":
+        args.json = False
+        return _publish(args)
     result = _check(args.spec)
     if args.command == "build":
         return _build(args) if result.valid else _invalid(args, args.spec, result)

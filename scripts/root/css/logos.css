@@ -399,3 +399,36 @@ body.lg-lock { overflow: hidden; }
   .lg-card:hover .lg-stage img { transition: none; transform: none; }
   .lg-download { transition: none; }
 }
+
+/* Share link box inside the logo editor */
+.lg-share-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+.lg-share-box[hidden] { display: none; }
+.lg-share-url {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.28);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+.lg-share-actions {
+  display: flex;
+  gap: 8px;
+}
+.lg-share-btn {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 12px;
+  padding: 6px 10px;
+}

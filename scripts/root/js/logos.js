@@ -15,6 +15,7 @@
   "use strict";
 
   const LIST_ENDPOINT = "/api/collection/files";
+  const SHARE_ENDPOINT = "/api/collection/share";
   const LOGO_ROOT = "logo"; // bucket folder, matched case-insensitively
   const IMAGE_RE = /\.(svg|png|jpe?g|webp|gif|avif|bmp|ico|tiff?)$/i;
   const LOOSE_LABEL = "General"; // files directly inside LOGO/
@@ -40,6 +41,12 @@
     counter: document.getElementById("lg-v-counter"),
     download: document.getElementById("lg-v-download"),
     copy: document.getElementById("lg-v-copy"),
+    share: document.getElementById("lg-v-share"),
+    shareLabel: document.getElementById("lg-v-share-label"),
+    shareBox: document.getElementById("lg-share-box"),
+    shareUrl: document.getElementById("lg-share-url"),
+    shareCopy: document.getElementById("lg-share-copy"),
+    shareOpen: document.getElementById("lg-share-open"),
   };
 
   if (!el.grid || !el.lightbox) return;
@@ -670,11 +677,118 @@
 
       render();
       resumeCanva();
+      await openShared();
     } catch (err) {
       el.stats.textContent = "";
       showState("error", "Couldn’t load the logos.", err.message);
     }
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Share link                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function resetShareBox() {
+    if (el.shareBox) el.shareBox.hidden = true;
+    if (el.shareUrl) el.shareUrl.value = "";
+    if (el.shareOpen) el.shareOpen.href = "#";
+    if (el.shareLabel) el.shareLabel.textContent = "Share link";
+  }
+
+  async function copyShareUrl(url) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        return true;
+      }
+    } catch (e) { /* fallback below */ }
+    if (el.shareUrl) {
+      el.shareUrl.focus();
+      el.shareUrl.select();
+      try { return document.execCommand("copy"); } catch (e) { return false; }
+    }
+    return false;
+  }
+
+  async function shareCurrent() {
+    const file = shown[openAt];
+    if (!file || !el.share) return;
+    el.share.disabled = true;
+    if (el.shareLabel) el.shareLabel.textContent = "Creating link…";
+    try {
+      const response = await fetch(SHARE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ path: file.path }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || !payload.url) {
+        throw new Error((payload && payload.message) || `Could not create share link (HTTP ${response.status}).`);
+      }
+
+      if (el.shareUrl) el.shareUrl.value = payload.url;
+      if (el.shareOpen) el.shareOpen.href = payload.url;
+      if (el.shareBox) el.shareBox.hidden = false;
+
+      const copied = await copyShareUrl(payload.url);
+      const mins = Math.max(1, Math.round((payload.ttlSeconds || 1800) / 60));
+      if (el.shareLabel) el.shareLabel.textContent = copied ? "Link copied" : "Link ready";
+      toast(copied ? `Share link copied · valid ${mins} min` : "Share link ready", "ok");
+    } catch (err) {
+      if (el.shareLabel) el.shareLabel.textContent = "Share link";
+      toast(err.message || "Could not create share link.", "warn");
+    } finally {
+      el.share.disabled = false;
+    }
+  }
+
+  async function openShared() {
+    const token = new URLSearchParams(window.location.search).get("share");
+    if (!token) return;
+    try {
+      const response = await fetch(`${SHARE_ENDPOINT}?token=${encodeURIComponent(token)}`, {
+        headers: { Accept: "application/json" },
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || !payload.url) {
+        if (payload && payload.error === "share_expired") {
+          showState("error", "This shared link has expired.", payload.message || "Ask whoever sent it for a fresh link.");
+        } else {
+          showState("error", "This shared link is not valid.", (payload && payload.message) || "Ask whoever sent it for a fresh link.");
+        }
+        return;
+      }
+
+      let idx = shown.findIndex((f) => f.path === payload.path);
+      if (idx === -1) {
+        const sharedEntry = {
+          path: payload.path,
+          name: payload.name || payload.path.split("/").pop(),
+          folder: payload.folder || "LOGO",
+          size: payload.size || 0,
+          contentType: payload.contentType || "",
+          url: payload.url,
+        };
+        shown.unshift(sharedEntry);
+        idx = 0;
+      }
+      openViewer(idx);
+    } catch (err) {
+      showState("error", "The shared link could not be opened.", err.message || "The share API is unreachable.");
+    }
+  }
+
+  if (el.share) el.share.addEventListener("click", shareCurrent);
+  if (el.shareCopy) {
+    el.shareCopy.addEventListener("click", async () => {
+      if (!el.shareUrl || !el.shareUrl.value) return;
+      const copied = await copyShareUrl(el.shareUrl.value);
+      toast(copied ? "Share link copied" : "Select the link above to copy", copied ? "ok" : "warn");
+    });
+  }
+  if (el.close) el.close.addEventListener("click", resetShareBox);
+  if (el.prev) el.prev.addEventListener("click", resetShareBox);
+  if (el.next) el.next.addEventListener("click", resetShareBox);
 
   if (el.search) {
     let searchTimer = 0;

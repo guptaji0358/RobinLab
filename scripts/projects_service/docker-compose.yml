@@ -1,0 +1,41 @@
+services:
+  projects_service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: robinlab-projects-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PROJECTS_ENV: production
+      PROJECTS_DB_PATH: /data/projects.db
+    volumes:
+      - ./data:/data
+    expose:
+      - "8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: robinlab-projects-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - projects_service
+
+volumes:
+  caddy_data:
+  caddy_config:

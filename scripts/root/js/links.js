@@ -20,6 +20,7 @@ window.RL_LINKS = {
     allProjects:   '/projects',
     collection:    '/collection',
     logos:         '/logos',
+    models:        '/3d',
     certificates:  '/certificates',
     presentations: '/presentations',
     music:         '/music',
@@ -36,6 +37,7 @@ window.RL_LINKS = {
     { label: 'Certificates',  url: 'pages.certificates',  icon: 'ic-award' },
     { label: 'Decks',         url: 'pages.presentations', icon: 'ic-presentation' },
     { label: 'Music',         url: 'pages.music',         icon: 'ic-music' },
+    { label: '3D',            url: 'pages.models',      icon: 'ic-cube' },
     { label: 'AI',            url: 'pages.skills',        icon: 'ic-ai', iconOnly: true },
     { label: 'About',         url: 'pages.about',         icon: 'ic-user' },
     { label: 'Contact',       url: 'pages.contact',       icon: 'ic-mail' }

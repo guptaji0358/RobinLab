@@ -94,6 +94,7 @@ All routes are served from `scripts/root/`:
 | `/logos` | `logos.html` | Brand marks from the bucket's `LOGO/` folder, shown on dark and light |
 | `/certificates` | `certificates.html` | Certificates from the bucket, as a numbered flow |
 | `/presentations` | `presentations.html` | `.pptx` decks, embedded via Microsoft Office Web Viewer |
+| `/3d` | `3d.html` | 3D models in `assets/3d/`: `python scripts/engine3d/cli.py sync` publishes the bucket's `3D-Model/*.blend` files; `publish` does scene specs (see `scripts/docs/ENGINE3D.md`) |
 | `/skills` | `skills.html` | Claude skills from the bucket's `Claude Skills/` folder, plus a how-to-use method |
 
 The footer identity is the same on every page — **Robin Gupta Studios /
