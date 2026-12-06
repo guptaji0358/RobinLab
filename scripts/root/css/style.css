@@ -2714,6 +2714,7 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 .ic-chevron-right{-webkit-mask-image:url(../assets/icons/navigation/chevron-right.svg);mask-image:url(../assets/icons/navigation/chevron-right.svg)}
 .ic-clock{-webkit-mask-image:url(../assets/icons/status/clock.svg);mask-image:url(../assets/icons/status/clock.svg)}
 .ic-close{-webkit-mask-image:url(../assets/icons/actions/close.svg);mask-image:url(../assets/icons/actions/close.svg)}
+.ic-cube{-webkit-mask-image:url(../assets/icons/features/cube.svg);mask-image:url(../assets/icons/features/cube.svg)}
 .ic-code-thin{-webkit-mask-image:url(../assets/icons/dev/code-thin.svg);mask-image:url(../assets/icons/dev/code-thin.svg)}
 .ic-database-thin{-webkit-mask-image:url(../assets/icons/dev/database-thin.svg);mask-image:url(../assets/icons/dev/database-thin.svg)}
 .ic-copy{-webkit-mask-image:url(../assets/icons/actions/copy.svg);mask-image:url(../assets/icons/actions/copy.svg)}
