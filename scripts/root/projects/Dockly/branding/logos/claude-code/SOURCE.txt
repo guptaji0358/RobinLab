@@ -1,0 +1,20 @@
+Claude Code attribution icon — source record
+============================================
+
+Local file:      claude.png
+Catalogue page:  https://roveuth.com/logos
+Catalogue path:  LOGO/Ai/claude.png
+Original URL:    https://roveuth.com/api/collection/file?path=LOGO%2FAi%2Fclaude.png
+Format:          PNG, 1254 x 1254, 892351 bytes
+SHA-256:         3004D9AC4B6FB55788BE33DF2FBDFB0D4399B638FE052E26EC624362F295154A
+
+The RobinLab logo vault exposes one Claude-branded mark in its AI
+category and no separately named Claude Code file. This original file is used
+as the local Claude Code attribution icon on the Dockly website.
+
+The bytes were copied unchanged from the catalogue's original-file endpoint.
+No redrawing, resizing, re-encoding, watermarking or compression was applied,
+so transparency and source quality are preserved. The icon acknowledges the
+development tool only; it does not imply Claude or Anthropic owns the software
+or is its publisher. Robin Gupta Studios is the company identity and Robin
+Gupta is the author attribution.
