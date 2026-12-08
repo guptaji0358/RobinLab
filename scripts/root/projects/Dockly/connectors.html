@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Robin Gupta">
+  <meta name="publisher" content="Robin Gupta Studios">
+  <meta name="copyright" content="Copyright © Robin Gupta">
+  <meta name="application-name" content="Dockly">
+  <meta name="generator" content="Claude Code">
+  <title>Connectors — Dockly</title>
+  <meta name="description" content="Explore all 12 Dockly integrations: Chrome/Edge/Brave extension bridge, bookmark importer, GitHub public repos, VS Code workspaces, Sites rules, favicons, XInput gamepad, and optional Rust native FFI.">
+  <meta name="theme-color" content="#060913">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dockly connectors — Complete Integration Showcase">
+  <meta property="og:description" content="12 codebase-verified local bridges, importers, APIs, hardware inputs, and optional native integrations in a grid showcase.">
+  <meta property="og:image" content="assets/img/opengraph.svg">
+  <link rel="icon" href="assets/icons/32.png" type="image/png" sizes="32x32">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Dockly home">
+        <span class="brand-mark"><img src="assets/img/dockly-mark.svg" alt="" width="24" height="24"></span>
+        <span><span class="brand-name">DOCK<span>LY</span></span><span class="brand-sub">Robin Gupta Studios</span></span>
+      </a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation" data-tooltip="Open navigation" data-tooltip-pos="bottom" data-tooltip-align="end">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+        <a href="features.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Features</a>
+        <a href="connectors.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8Z"/></svg>Connectors</a>
+        <a href="get-started.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>Get started</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn btn-github" href="https://github.com/guptaji0358/Dockly" target="_blank" rel="noopener noreferrer" aria-label="GitHub — open Dockly repository on GitHub" data-tooltip="View on GitHub" data-tooltip-pos="bottom">
+          <img class="gh-icon gh-icon--light" src="branding/logos/github/github.png" alt="" width="18" height="18" aria-hidden="true">
+          <img class="gh-icon gh-icon--dark" src="branding/logos/github/github.png" alt="" width="18" height="18" aria-hidden="true">
+        </a>
+        <a class="btn btn--primary btn--small" href="get-started.html">Product guide
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: Complete Integration Ecosystem + Interactive Flow Diagram -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy" data-entrance>
+          <p class="eyebrow">Complete integration ecosystem</p>
+          <h1>Every bridge &amp; importer, <span class="accent">local-first.</span></h1>
+          <p class="lead">Dockly connects browsers, developer tools, AI web presets, Windows OS catalogs, and hardware inputs into one fast desktop hub — with explicit user control and zero cloud telemetry.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#integrations">Explore all 12 connectors
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="assets/samples/browser-bridge-api.json" download="browser-bridge-api.json">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Bridge API spec
+            </a>
+          </div>
+          <ul class="hero-meta" aria-label="Ecosystem summary">
+            <li>11 implemented + 1 optional native</li>
+            <li>Loopback 127.0.0.1 bridge</li>
+            <li>No OAuth or MCP servers</li>
+          </ul>
+        </div>
+
+        <!-- Animated Connection & Data-Flow Preview -->
+        <div class="showcase hero-visual" data-conn-flow>
+          <div class="showcase-bar">
+            <span><span class="dot"></span>Live integration topology</span>
+            <div class="stage-mode-pills" role="group" aria-label="Select connector flow">
+              <button class="stage-pill is-active" type="button" data-flow-mode="bridge" aria-pressed="true">Bridge</button>
+              <button class="stage-pill" type="button" data-flow-mode="importers" aria-pressed="false">Importers</button>
+              <button class="stage-pill" type="button" data-flow-mode="system" aria-pressed="false">OS &amp; Native</button>
+            </div>
+          </div>
+          <div class="showcase-body">
+            <div class="conn-flow-diagram" data-flow-diagram="bridge">
+              <div class="conn-flow-node">
+                <span class="conn-flow-label">Source</span>
+                <strong data-flow-src>Chrome / Edge / Brave</strong>
+                <small data-flow-src-sub>MV3 Extension · Alt+Shift+D</small>
+              </div>
+              <div class="conn-flow-pipe" aria-hidden="true"><span class="conn-flow-pulse"></span></div>
+              <div class="conn-flow-node conn-flow-node--mid">
+                <span class="conn-flow-label">Guard / Parser</span>
+                <strong data-flow-mid>127.0.0.1:47821</strong>
+                <small data-flow-mid-sub>Bearer token · CORS ext-only</small>
+              </div>
+              <div class="conn-flow-pipe" aria-hidden="true"><span class="conn-flow-pulse"></span></div>
+              <div class="conn-flow-node">
+                <span class="conn-flow-label">Target</span>
+                <strong data-flow-dst>Sites &amp; library.db</strong>
+                <small data-flow-dst-sub>Auto-filed web shortcut</small>
+              </div>
+            </div>
+            <div class="conn-flow-log" data-flow-log>
+              <code>POST /add</code> → Host verified (<code>127.0.0.1</code>) → Token valid → Filed into <strong>Sites · GitHub</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete 12-Connector Grid -->
+    <section class="section section--border" id="integrations">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">All discovered integrations</p>
+            <h2>12 codebase-verified connectors.</h2>
+          </div>
+          <p class="lead">Every card maps directly to implemented modules in <code>scripts/</code>, <code>connectors/</code>, <code>qml/</code>, or <code>native/</code>. Filter by category, type, status, or keyword.</p>
+        </div>
+
+        <!-- Discovery & Filter Controls -->
+        <div class="grid-controls reveal" data-conn-controls>
+          <div class="grid-filter-pills" role="group" aria-label="Filter connectors by category">
+            <button class="stage-pill is-active" type="button" data-conn-cat="all" aria-pressed="true">All (12)</button>
+            <button class="stage-pill" type="button" data-conn-cat="browser" aria-pressed="false">Browser &amp; Web</button>
+            <button class="stage-pill" type="button" data-conn-cat="dev" aria-pressed="false">Developer Tools</button>
+            <button class="stage-pill" type="button" data-conn-cat="ai" aria-pressed="false">AI &amp; Sites</button>
+            <button class="stage-pill" type="button" data-conn-cat="system" aria-pressed="false">System &amp; OS</button>
+            <button class="stage-pill" type="button" data-conn-cat="native" aria-pressed="false">Hardware &amp; Native</button>
+            <button class="stage-pill" type="button" data-conn-cat="data" aria-pressed="false">Data &amp; Exchange</button>
+          </div>
+          <div class="conn-toolbar-right">
+            <select class="conn-select" data-conn-type aria-label="Filter by integration type">
+              <option value="all">All types</option>
+              <option value="local-http">Local HTTP</option>
+              <option value="local-file">Local File / SQLite</option>
+              <option value="remote-api">Remote HTTPS</option>
+              <option value="os-native">OS / Hardware / FFI</option>
+            </select>
+            <select class="conn-select" data-conn-sort aria-label="Sort connectors">
+              <option value="default">Sort: Featured</option>
+              <option value="az">Sort: A – Z</option>
+              <option value="status">Sort: Status</option>
+            </select>
+            <div class="grid-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" data-conn-search placeholder="Search connectors (e.g. github, vscode, xinput)..." aria-label="Search connectors">
+            </div>
+          </div>
+        </div>
+
+        <p class="grid-empty" data-conn-empty hidden>No connectors match your filters. <button class="stage-pill" type="button" data-conn-reset><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset filters</button></p>
+
+        <div class="feature-grid feature-grid--showcase" data-conn-grid data-stagger data-stagger-variant="rise-scale" data-stagger-step="45">
+
+          <!-- 1. Browser Extension Bridge -->
+          <article class="feature-card reveal" data-ccat="browser" data-ctype="local-http" data-cstatus="implemented" data-cname="Chrome Edge Brave Extension" data-ckeys="browser extension chrome edge brave loopback 127.0.0.1 pairing token mv3 alt+shift+d">
+            <div class="fc-top">
+              <div class="feature-icon"><img src="assets/icons/48.png" alt="Dockly Browser Extension" width="22" height="22" style="border-radius:5px;"></div>
+              <div class="conn-badges">
+                <span class="tag">Browser &amp; Web</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>Chrome · Edge · Brave Extension</h3>
+            <p>Manifest V3 extension that sends the active page, any link, or all window tabs to Dockly over a local loopback HTTP bridge.</p>
+            <div class="conn-meta-row">
+              <span><strong>Auth:</strong> Bearer pairing code</span>
+              <span><strong>Endpoint:</strong> <code>127.0.0.1:47821</code></span>
+            </div>
+            <div class="fc-demo" data-bridge-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-bridge-ep="/ping">GET /ping</button>
+                <button class="mini-pill" type="button" data-bridge-ep="/match">POST /match</button>
+                <button class="mini-pill" type="button" data-bridge-ep="/add">POST /add</button>
+              </div>
+              <div class="fc-demo-readout" data-bridge-out><code>200 OK</code> · <code>{"ok":true,"app":"Dockly","collections":3,"sites":5}</code></div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p><strong>Operations:</strong> <code>GET /ping</code>, <code>POST /match</code>, <code>POST /site</code>, <code>POST /add</code>. Shortcuts: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> (page), <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> (all tabs).<br><strong>Setup:</strong> Enable bridge in Dockly → Load unpacked from <code>connectors/browser/</code> → Paste <code>&lt;port&gt;.&lt;token&gt;</code> pairing code.</p>
+            </details>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--download" href="assets/samples/browser-bridge-api.json" download="browser-bridge-api.json" data-tooltip="Download browser-bridge-api.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>API spec (JSON)</a>
+              <a class="fc-link fc-link--download" href="assets/samples/browser-extension-manifest.json" download="browser-extension-manifest.json" data-tooltip="Download manifest.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>manifest.json</a>
+            </div>
+          </article>
+
+          <!-- 2. Browser Bookmarks Importer -->
+          <article class="feature-card reveal" data-ccat="browser" data-ctype="local-file" data-cstatus="implemented" data-cname="Browser Bookmarks Importer" data-ckeys="bookmarks chrome edge brave firefox python places.sqlite localappdata appdata json selective import">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Browser &amp; Web</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>Browser Bookmarks Importer</h3>
+            <p>Reads Chromium <code>Bookmarks</code> JSON from Chrome, Edge, or Brave, and Firefox <code>places.sqlite</code> via Dockly's bundled Python helper—letting you pick which bookmarks become web shortcuts.</p>
+            <div class="conn-meta-row">
+              <span><strong>Auth:</strong> None (local read-only)</span>
+              <span><strong>Source:</strong> <code>%LOCALAPPDATA%</code> / <code>%APPDATA%\Mozilla\Firefox</code></span>
+            </div>
+            <div class="fc-demo" data-bm-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-bm-browser="chrome">Chrome</button>
+                <button class="mini-pill" type="button" data-bm-browser="edge">Edge</button>
+                <button class="mini-pill" type="button" data-bm-browser="brave">Brave</button>
+                <button class="mini-pill" type="button" data-bm-browser="firefox">Firefox</button>
+              </div>
+              <div class="fc-demo-readout" data-bm-out>Found 42 <code>http(s)</code> bookmarks in <code>Google\Chrome\User Data\Default\Bookmarks</code></div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p><strong>Operations:</strong> <code>installedBrowsers()</code>, <code>browserBookmarks(browser)</code>, <code>bookmarksFromFile(path)</code>. Walks Chromium <code>bookmark_bar</code>, <code>other</code>, and <code>synced</code> roots recursively, or runs <code>connectors/python/dockly_import.py</code> on Dockly's bundled Python to read Firefox <code>places.sqlite</code>, filtering to valid <code>http(s)</code> links.</p>
+            </details>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--download" href="assets/samples/chrome-bookmarks-sample.json" download="chrome-bookmarks-sample.json" data-tooltip="Download chrome-bookmarks-sample.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Sample Bookmarks JSON</a>
+            </div>
+          </article>
+
+          <!-- 3. GitHub Public Repositories -->
+          <article class="feature-card reveal" data-ccat="dev" data-ctype="remote-api" data-cstatus="implemented" data-cname="GitHub Public Repositories" data-ckeys="github api repos public rest api.github.com collection groupable">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.4 4.7-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Developer Tools</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>GitHub Public Repositories</h3>
+            <p>Fetches up to 100 public repositories for any GitHub username via REST API and optionally files them into a new collection.</p>
+            <div class="conn-meta-row">
+              <span><strong>Auth:</strong> None (public API)</span>
+              <span><strong>Host:</strong> <code>api.github.com</code></span>
+            </div>
+            <div class="fc-demo" data-gh-demo>
+              <div class="fc-demo-bar">
+                <input class="mini-input" type="text" value="guptaji0358" data-gh-input placeholder="GitHub username..." aria-label="GitHub username preview">
+                <button class="mini-pill mini-pill--download is-active" type="button" data-gh-run><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Simulate fetch</button>
+              </div>
+              <div class="fc-demo-readout" data-gh-out>Ready: <code>GET /users/guptaji0358/repos?per_page=100&amp;sort=updated</code></div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p><strong>Validation:</strong> Username regex <code>^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$</code>, 15s timeout, handles <code>404</code> and <code>403</code> rate-limit responses cleanly. Supports <code>addEntriesToNewCollection()</code>.</p>
+            </details>
+          </article>
+
+          <!-- 4. Visual Studio Code Workspaces -->
+          <article class="feature-card reveal" data-ccat="dev" data-ctype="local-file" data-cstatus="implemented" data-cname="Visual Studio Code Workspaces" data-ckeys="vscode visual studio code state.vscdb sqlite recent folders workspaces protocol">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 3-9 8-4-3v8l4-3 9 8 5-2.5V5.5L16 3Z"/><path d="M16 3v18"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Developer Tools</span>
+                <span class="conn-status is-ondemand">On Demand</span>
+              </div>
+            </div>
+            <h3>Visual Studio Code Workspaces</h3>
+            <p>Reads recent folders and <code>.code-workspace</code> files from VS Code's SQLite state and creates <code>vscode://file/</code> shortcuts.</p>
+            <div class="conn-meta-row">
+              <span><strong>Auth:</strong> None (temp DB copy)</span>
+              <span><strong>URI:</strong> <code>vscode://file/</code></span>
+            </div>
+            <div class="fc-demo" data-vsc-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill mini-pill--create is-active" type="button" data-vsc-scan><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Scan state.vscdb</button>
+                <span class="fc-demo-note" data-vsc-note>Safe read-only copy</span>
+              </div>
+              <div class="fc-demo-readout" data-vsc-out>Click to preview <code>history.recentlyOpenedPathsList</code> entries.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p><strong>How it avoids locks:</strong> Copies <code>%APPDATA%\Code\User\globalStorage\state.vscdb</code> to a temp file, opens with <code>QSQLITE_OPEN_READONLY</code>, extracts <code>folderUri</code> and <code>workspace.configPath</code>, then deletes the temp copy.</p>
+            </details>
+          </article>
+
+          <!-- 5. Sites Auto-Filing & AI Presets -->
+          <article class="feature-card reveal" data-ccat="ai" data-ctype="local-file" data-cstatus="implemented" data-cname="Sites Auto-Filing & AI Presets" data-ckeys="sites.json chatgpt claude gemini youtube github rules auto-file">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">AI &amp; Sites</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>Sites Auto-Filing &amp; AI Presets</h3>
+            <p>Preset domain rules for <strong>GitHub</strong>, <strong>ChatGPT</strong>, <strong>Claude</strong>, <strong>Gemini</strong>, and <strong>YouTube</strong> that automatically file incoming web links.</p>
+            <div class="conn-meta-row">
+              <span><strong>Config:</strong> <code>sites.json</code></span>
+              <span><strong>Suggestions:</strong> ≥5 loose links</span>
+            </div>
+            <div class="fc-demo" data-sites-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-site-url="https://github.com/guptaji0358/Dockly"><img src="branding/logos/github/github.png" alt="" width="14" height="14" aria-hidden="true">GitHub</button>
+                <button class="mini-pill" type="button" data-site-url="https://claude.ai/new"><img src="branding/logos/ai/claude.png" alt="" width="14" height="14" aria-hidden="true">Claude</button>
+                <button class="mini-pill" type="button" data-site-url="https://chatgpt.com"><img src="branding/logos/ai/chatgpt.png" alt="" width="14" height="14" aria-hidden="true">ChatGPT</button>
+                <button class="mini-pill" type="button" data-site-url="https://gemini.google.com"><img src="branding/logos/ai/gemini.png" alt="" width="14" height="14" aria-hidden="true">Gemini</button>
+              </div>
+              <div class="fc-demo-readout" data-site-out>Matched site: <strong>GitHub</strong> · Group by path → <code>guptaji0358</code></div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p><strong>Grouping modes:</strong> <code>none</code> (single group), <code>path</code> (first URL segment, e.g. GitHub owner), or <code>subdomain</code>. Integrates with the browser extension's <code>/match</code> and <code>/site</code> endpoints.</p>
+            </details>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--download" href="assets/samples/sites-sample.json" download="sites-sample.json" data-tooltip="Download sites-sample.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>sites-sample.json</a>
+            </div>
+          </article>
+
+          <!-- 6. Favicon & Site Icon Fetcher -->
+          <article class="feature-card reveal" data-ccat="browser" data-ctype="remote-api" data-cstatus="implemented" data-cname="Favicon & Site Icon Fetcher" data-ckeys="favicon apple-touch-icon png cache letter tile https">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Browser &amp; Web</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>Favicon &amp; Site Icon Fetcher</h3>
+            <p>Discovers high-resolution site icons from HTML <code>&lt;link rel="icon"&gt;</code> and <code>apple-touch-icon</code> tags, caching PNGs locally.</p>
+            <div class="conn-meta-row">
+              <span><strong>Auth:</strong> None (public GET)</span>
+              <span><strong>Cache:</strong> <code>icons/*.png</code></span>
+            </div>
+            <div class="fc-demo" data-fav-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-fav-step="html">1. HTML tags</button>
+                <button class="mini-pill" type="button" data-fav-step="ico">2. /favicon.ico</button>
+                <button class="mini-pill" type="button" data-fav-step="tile">3. Letter tile</button>
+              </div>
+              <div class="fc-demo-readout" data-fav-out>Parses <code>apple-touch-icon</code> &amp; <code>rel="icon"</code>, preferring largest resolution.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p>Uses <code>NoLessSafeRedirectPolicy</code> and falls back to a deterministic colored letter tile if a host publishes no icon or is offline.</p>
+            </details>
+          </article>
+
+          <!-- 7. Browser Engine Discovery -->
+          <article class="feature-card reveal" data-ccat="browser" data-ctype="local-file" data-cstatus="implemented" data-cname="Browser Engine Discovery" data-ckeys="chromium gecko chrome msedge brave opera vivaldi arc firefox librewolf">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M20 16.5l-4.8-2.8M4 16.5l4.8-2.8"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Browser &amp; Web</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>Browser Engine Discovery</h3>
+            <p>Classifies installed browsers in <code>catalog.db</code> into <strong>Chromium</strong> or <strong>Gecko</strong> engines, including Store <code>AppsFolder</code> packages.</p>
+            <div class="conn-meta-row">
+              <span><strong>Engines:</strong> Chromium · Gecko</span>
+              <span><strong>Source:</strong> <code>catalog.db</code></span>
+            </div>
+            <div class="fc-demo" data-eng-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-eng-exe="msedge.exe">msedge.exe</button>
+                <button class="mini-pill" type="button" data-eng-exe="firefox.exe">firefox.exe</button>
+                <button class="mini-pill" type="button" data-eng-exe="arc.exe">arc.exe</button>
+              </div>
+              <div class="fc-demo-readout" data-eng-out><code>msedge.exe</code> → Engine: <strong>chromium</strong> (Extension bridge compatible)</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p>Recognizes <code>chrome</code>, <code>msedge</code>, <code>brave</code>, <code>opera</code>, <code>vivaldi</code>, <code>arc</code> (Chromium) and <code>firefox</code>, <code>librewolf</code>, <code>waterfox</code>, <code>floorp</code> (Gecko).</p>
+            </details>
+          </article>
+
+          <!-- 8. Windows Software & Shell Catalog -->
+          <article class="feature-card reveal" data-ccat="system" data-ctype="os-native" data-cstatus="implemented" data-cname="Windows Software & Shell Catalog" data-ckeys="windows registry uninstall app paths start menu appsfolder catalog.db">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">System &amp; OS</span>
+                <span class="conn-status is-ondemand">On Demand</span>
+              </div>
+            </div>
+            <h3>Windows Software &amp; Shell Catalog</h3>
+            <p>Scans Start Menu shortcuts, Registry <code>Uninstall</code> / <code>App Paths</code>, and <code>shell:AppsFolder\</code> on demand into <code>catalog.db</code>.</p>
+            <div class="conn-meta-row">
+              <span><strong>Auth:</strong> Local OS read</span>
+              <span><strong>Safety:</strong> Never walks drives</span>
+            </div>
+            <div class="fc-demo" data-cat-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-cat-kind="start">Start Menu</button>
+                <button class="mini-pill" type="button" data-cat-kind="reg">Registry</button>
+                <button class="mini-pill" type="button" data-cat-kind="uwp">AppsFolder</button>
+              </div>
+              <div class="fc-demo-readout" data-cat-out>Reads <code>.lnk</code> shortcuts, filtering out uninstallers, updaters, and redistributables.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p>Nothing is scanned at startup. Detected apps stay hidden in <code>catalog.db</code> until you tick them in <em>Add Software</em>.</p>
+            </details>
+          </article>
+
+          <!-- 9. XInput Gamepad Controller -->
+          <article class="feature-card reveal" data-ccat="native" data-ctype="os-native" data-cstatus="implemented" data-cname="XInput Gamepad Controller" data-ckeys="xinput gamepad controller xbox dll hardware focus">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Hardware &amp; Native</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>XInput Gamepad Controller</h3>
+            <p>Dynamically loads Windows XInput DLLs so you can navigate Dockly grids and the Radial Ring with a controller when focused.</p>
+            <div class="conn-meta-row">
+              <span><strong>API:</strong> <code>xinput1_4.dll</code></span>
+              <span><strong>Scope:</strong> Focused window only</span>
+            </div>
+            <div class="fc-demo" data-pad-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill" type="button" data-pad-btn="D-Pad">D-Pad</button>
+                <button class="mini-pill" type="button" data-pad-btn="A">A (Launch)</button>
+                <button class="mini-pill" type="button" data-pad-btn="Y">Y (Ring)</button>
+              </div>
+              <div class="fc-demo-readout" data-pad-out>Press a simulated controller input above.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p>Probes <code>xinput1_4.dll</code>, <code>xinput1_3.dll</code>, and <code>xinput9_1_0.dll</code>. Stops polling automatically if no XInput runtime exists.</p>
+            </details>
+          </article>
+
+          <!-- 10. Rust Native Bridge (dockly_native.dll) -->
+          <article class="feature-card reveal" data-ccat="native" data-ctype="os-native" data-cstatus="experimental" data-cname="Rust Native Bridge" data-ckeys="rust native dll ffi c abi dn_abi_version devices usb hid bluetooth storage">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/><path d="M9 12h6M12 9v6"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Hardware &amp; Native</span>
+                <span class="conn-status is-experimental">Optional / Experimental</span>
+              </div>
+            </div>
+            <h3>Rust Native Bridge (<code>dockly_native.dll</code>)</h3>
+            <p>Optional C-ABI v2 Rust layer (<code>DOCKLY_NATIVE=OFF</code> by default) for hardware device enumeration, memory regions, and hotplug watches.</p>
+            <div class="conn-meta-row">
+              <span><strong>ABI:</strong> <code>DN_ABI_VERSION 2</code></span>
+              <span><strong>Build flag:</strong> <code>DOCKLY_NATIVE</code></span>
+            </div>
+            <div class="fc-demo" data-rust-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-rust-kind="usb">USB / HID</button>
+                <button class="mini-pill" type="button" data-rust-kind="storage">Storage</button>
+                <button class="mini-pill" type="button" data-rust-kind="watch">DeviceWatch</button>
+              </div>
+              <div class="fc-demo-readout" data-rust-out><code>dn_device_list(DN_DEVICE_USB)</code> · Returns VID/PID &amp; status; degrades cleanly if DLL absent.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p><strong>Exports:</strong> <code>dn_system_info_read</code>, <code>dn_memory_info_read</code>, <code>dn_device_list</code> (8 device kinds), <code>dn_watch_open/read/close</code>. Loaded via <code>QLibrary</code> at runtime.</p>
+            </details>
+          </article>
+
+          <!-- 11. Global Hotkeys, Tray & Startup -->
+          <article class="feature-card reveal" data-ccat="system" data-ctype="os-native" data-cstatus="implemented" data-cname="Global Hotkeys, Tray & Startup" data-ckeys="registerhotkey alt+space ctrl+alt+d tray minimized startup guard">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h2M11 10h2M15 10h2M8 14h8"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">System &amp; OS</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>Global Hotkeys, Tray &amp; Startup</h3>
+            <p>Win32 <code>RegisterHotKey</code> integration for system-wide Quick Launcher, Edge Dock toggle, system tray, and startup ledger.</p>
+            <div class="conn-meta-row">
+              <span><strong>API:</strong> Win32 <code>RegisterHotKey</code></span>
+              <span><strong>CLI:</strong> <code>--minimized</code></span>
+            </div>
+            <div class="fc-demo" data-hk-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-hk-key="launcher">Alt+Space</button>
+                <button class="mini-pill" type="button" data-hk-key="dock">Ctrl+Alt+D</button>
+                <button class="mini-pill" type="button" data-hk-key="tray">Tray</button>
+              </div>
+              <div class="fc-demo-readout" data-hk-out><kbd>Alt</kbd>+<kbd>Space</kbd> opens Quick Launcher over any full-screen or desktop window.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p>Includes <code>GuardStartup</code> crash recovery and reversible startup row disable/restore in Settings.</p>
+            </details>
+          </article>
+
+          <!-- 12. JSON Backup & Legacy Migration -->
+          <article class="feature-card reveal" data-ccat="data" data-ctype="local-file" data-cstatus="implemented" data-cname="JSON Backup & Legacy Migration" data-ckeys="backup restore json data.json migrated library.db export import">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+              <div class="conn-badges">
+                <span class="tag">Data &amp; Exchange</span>
+                <span class="conn-status is-live">Implemented</span>
+              </div>
+            </div>
+            <h3>JSON Backup &amp; Legacy Migration</h3>
+            <p>Portable JSON export/import of cards, collections, and settings, plus automatic first-run migration from legacy <code>data.json</code>.</p>
+            <div class="conn-meta-row">
+              <span><strong>Folder:</strong> <code>backups\</code></span>
+              <span><strong>Format:</strong> UTF-8 JSON</span>
+            </div>
+            <div class="fc-demo" data-bak-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-bak-mode="export">Export</button>
+                <button class="mini-pill" type="button" data-bak-mode="migrate">Legacy Migrate</button>
+              </div>
+              <div class="fc-demo-readout" data-bak-out><code>backupTo()</code> writes cards, collections &amp; settings to <code>backups\</code>.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore operations &amp; setup</summary>
+              <p>Legacy <code>data.json</code> files are migrated automatically on startup and renamed to <code>data.json.migrated</code>.</p>
+            </details>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--download" href="assets/samples/dockly-backup-sample.json" download="dockly-backup-sample.json" data-tooltip="Download dockly-backup-sample.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>dockly-backup-sample.json</a>
+              <a class="fc-link fc-link--download" href="assets/samples/settings-sample.json" download="settings-sample.json" data-tooltip="Download settings-sample.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>settings-sample.json</a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Connection & Security Architecture -->
+    <section class="section section--border" id="security">
+      <div class="container split">
+        <div class="panel reveal" data-reveal="split-left">
+          <p class="eyebrow">Connection &amp; security model</p>
+          <h2>Strict boundaries, zero exposed secrets.</h2>
+          <p>Dockly never stores cloud OAuth tokens, never runs an MCP server, and never exposes your pairing token in web pages. All external network calls are explicit and read-only.</p>
+          <ul class="detail-list" data-stagger>
+            <li><strong>Loopback-only bridge</strong><span><code>QTcpServer</code> binds strictly to <code>127.0.0.1</code> and rejects non-loopback <code>Host</code> headers (DNS-rebinding guard).</span></li>
+            <li><strong>Pairing code rotation</strong><span>Uses a 32-char hex token in <code>bridge.token</code>. Regenerating the code immediately invalidates old extension sessions (<code>401 Unauthorized</code>).</span></li>
+            <li><strong>Extension-only CORS</strong><span>Only <code>chrome-extension://</code> and <code>moz-extension://</code> origins receive CORS headers; normal websites are blocked.</span></li>
+            <li><strong>Protocol &amp; payload limits</strong><span>Only <code>http(s)</code> URLs are accepted; requests are capped at 256 KB.</span></li>
+          </ul>
+        </div>
+        <div class="panel reveal" data-reveal="split-right" data-parallax="14">
+          <p class="eyebrow">Status &amp; transparency</p>
+          <h2>What is implemented vs. not included.</h2>
+          <p>Every connector on this page was verified directly against Dockly's source tree:</p>
+          <ul class="detail-list" data-stagger>
+            <li><strong>Implemented (11)</strong><span>Browser extension bridge, bookmarks importer, GitHub public repos, VS Code recents, Sites rules, favicons, browser engine classifier, software catalog, XInput gamepad, Win32 hotkeys/tray, JSON backup.</span></li>
+            <li><strong>Optional / Experimental (1)</strong><span><code>dockly_native.dll</code> Rust FFI layer (<code>DOCKLY_NATIVE=OFF</code> by default; gracefully disabled if absent).</span></li>
+            <li><strong>Not implemented</strong><span>No MCP servers, no cloud sync, no OAuth sign-in flows, and no telemetry.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section section--border">
+      <div class="container">
+        <div class="cta-band reveal" data-reveal="aperture" data-parallax="10">
+          <div>
+            <p class="eyebrow">Continue</p>
+            <h2>Explore the full desktop app.</h2>
+            <p>See all 15 core launcher features or read the product guide for build instructions, data locations, and known limits.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn--primary" href="features.html">Features showcase
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="get-started.html">Product guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid" data-stagger>
+        <div>
+          <a class="brand" href="index.html"><span class="brand-mark"><img src="assets/img/dockly-mark.svg" alt="" width="24" height="24"></span><span><span class="brand-name">DOCK<span>LY</span></span><span class="brand-sub">Robin Gupta Studios</span></span></a>
+          <p>A Windows launcher and workspace hub for apps, files, links and collections. Built with C++17 and Qt Quick, designed to feel fast, local and familiar.</p>
+        </div>
+        <div class="footer-col"><strong>Product</strong><a href="index.html">Overview</a><a href="features.html">Features</a><a href="connectors.html">Connectors</a><a href="get-started.html">Get started</a></div>
+        <div class="footer-col"><strong>Details</strong><a href="features.html#capabilities">Capabilities</a><a href="features.html#data">Local data</a><a href="connectors.html#security">Security model</a></div>
+        <div class="footer-col"><strong>Identity</strong><a href="https://roveuth.com/logos" target="_blank" rel="noopener noreferrer">Logo source</a><span class="small" style="display:block;padding:5px 0">RGS™</span><span class="small" style="display:block;padding:5px 0">Copyright © Robin Gupta</span></div>
+      </div>
+      <div class="footer-meta">
+        <span>Robin Gupta Studios · Author: Robin Gupta</span>
+        <span class="built-with"><img src="branding/logos/claude-code/claude.png" alt="Claude Code logo" width="20" height="20">Built with Claude Code</span>
+      </div>
+      <div class="footer-bottom">
+        <span>Product information is based on the Dockly application source in this repository.</span>
+        <a class="icon-btn icon-btn--sm back-to-top" href="#top" aria-label="Back to top" data-tooltip="Back to top" data-tooltip-align="end">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
