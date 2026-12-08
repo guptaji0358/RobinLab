@@ -1,0 +1,7 @@
+GitHub Invertocat logos
+Source: https://brand.github.com/foundations/logo
+Download package: https://brand.github.com/GitHub_Logos.zip
+Files used: GitHub_Invertocat_White.svg, GitHub_Invertocat_Black.svg (original files copied unmodified)
+Usage: External repository link button to https://github.com/guptaji0358/Dockly
+Retrieved: 2026-05-17
+Notes: GitHub marks are trademarks of GitHub, Inc. Used as a link to the Dockly GitHub repository per GitHub brand guidance.
