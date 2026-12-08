@@ -1,0 +1,23 @@
+DOCKLY — KEYBOARD, MOUSE & GAMEPAD SHORTCUTS
+==============================================
+
+Global Shortcuts (configurable in Settings)
+  Alt + Space        Open Quick Launcher over any window
+  Ctrl + Alt + D     Open / toggle Edge Dock
+
+In-Window Navigation
+  Ctrl + Space       Open Radial Ring (Sections + Favorites)
+  F2                 Open Radial Ring (or Edit selected card)
+  Middle Click       Open Radial Ring
+  /  or  Ctrl + F    Focus search bar
+  Ctrl + 1 .. 8      Jump to first eight tabs
+
+Quick Launcher (Alt + Space)
+  Enter              Launch selected item
+  Ctrl + Enter       Show item in Explorer folder
+  Esc                Close Quick Launcher
+
+Gamepad (XInput, while Dockly window is active)
+  Left Stick / D-Pad Navigate ring / items
+  A / B              Accept / Back
+  LB + RB (chord)    Wake Radial Ring
