@@ -2764,3 +2764,7 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 .brand { margin-right: 0; }
 .site-nav { width: 100%; gap: 22px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 8px; }
 .site-nav::-webkit-scrollbar { display: none; }
+
+/* Website bot (js/bot.js): fixed corner, display only, never blocks clicks. */
+.site-bot { position: fixed; right: 12px; bottom: 12px; width: 140px; height: 180px; z-index: 40; pointer-events: none; --poster-color: transparent; background: transparent; }
+@media (max-width: 560px) { .site-bot { width: 96px; height: 124px; right: 6px; bottom: 6px; } }

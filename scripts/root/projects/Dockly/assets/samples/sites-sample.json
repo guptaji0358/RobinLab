@@ -1,0 +1,44 @@
+{
+  "sites": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "hosts": ["github.com"],
+      "groupBy": "path",
+      "icon": "github",
+      "color": "#E2E8F0"
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "hosts": ["chatgpt.com", "chat.openai.com"],
+      "groupBy": "none",
+      "icon": "web",
+      "color": "#10A37F"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "hosts": ["claude.ai"],
+      "groupBy": "none",
+      "icon": "web",
+      "color": "#D97757"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "hosts": ["gemini.google.com"],
+      "groupBy": "none",
+      "icon": "web",
+      "color": "#8AB4F8"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "hosts": ["youtube.com", "youtu.be"],
+      "groupBy": "none",
+      "icon": "web",
+      "color": "#FF4D4D"
+    }
+  ]
+}

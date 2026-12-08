@@ -1,0 +1,54 @@
+{
+  "checksum": "sample-chromium-bookmarks-v1",
+  "roots": {
+    "bookmark_bar": {
+      "children": [
+        {
+          "name": "Development",
+          "type": "folder",
+          "children": [
+            {
+              "name": "Dockly Repository",
+              "type": "url",
+              "url": "https://github.com/guptaji0358/Dockly"
+            },
+            {
+              "name": "Qt 6 Documentation",
+              "type": "url",
+              "url": "https://doc.qt.io/qt-6/"
+            }
+          ]
+        },
+        {
+          "name": "AI Assistants",
+          "type": "folder",
+          "children": [
+            {
+              "name": "Claude",
+              "type": "url",
+              "url": "https://claude.ai"
+            },
+            {
+              "name": "ChatGPT",
+              "type": "url",
+              "url": "https://chatgpt.com"
+            }
+          ]
+        }
+      ],
+      "name": "Bookmarks bar",
+      "type": "folder"
+    },
+    "other": {
+      "children": [],
+      "name": "Other bookmarks",
+      "type": "folder"
+    },
+    "synced": {
+      "children": [],
+      "name": "Mobile bookmarks",
+      "type": "folder"
+    }
+  },
+  "version": 1
+}
