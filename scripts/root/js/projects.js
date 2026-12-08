@@ -204,9 +204,24 @@
         if (!Array.isArray(items) || items.length === 0) {
           return false; // Preserve static fallback cards
         }
+        var existingCards = Array.prototype.slice.call(grid.querySelectorAll(".project-card:not(.project-card-placeholder)"));
+        var apiUrls = {};
+        var apiTitles = {};
+        items.forEach(function (item) {
+          if (item && item.url) apiUrls[String(item.url).replace(/\/+$/, "").toLowerCase()] = true;
+          if (item && item.title) apiTitles[String(item.title).trim().toLowerCase()] = true;
+        });
         grid.innerHTML = "";
         items.forEach(function (item) {
           grid.appendChild(buildProjectCard(item));
+        });
+        existingCards.forEach(function (card) {
+          var link = card.querySelector(".project-link");
+          var href = link ? (link.getAttribute("href") || "").replace(/\/+$/, "").toLowerCase() : "";
+          var titleEl = card.querySelector(".project-title");
+          var title = titleEl ? titleEl.textContent.trim().toLowerCase() : "";
+          if ((href && apiUrls[href]) || (title && apiTitles[title])) return;
+          grid.appendChild(card);
         });
         if (typeof document !== "undefined" && typeof CustomEvent === "function") {
           document.dispatchEvent(new CustomEvent("robinlab:projects-rendered", { detail: { count: items.length } }));
