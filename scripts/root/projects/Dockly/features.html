@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Robin Gupta">
+  <meta name="publisher" content="Robin Gupta Studios">
+  <meta name="copyright" content="Copyright © Robin Gupta">
+  <meta name="application-name" content="Dockly">
+  <meta name="generator" content="Claude Code">
+  <title>Features — Dockly</title>
+  <meta name="description" content="Explore all implemented Dockly capabilities in an interactive feature grid: spatial layouts, Edge Dock & DockGuard, Alt+Space launcher, workspaces, Sites, SQLite catalog, Process Inspector, Auto-Lite mode, and skins.">
+  <meta name="theme-color" content="#060913">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dockly features">
+  <meta property="og:description" content="A complete, interactive grid of Dockly's real Windows launcher capabilities.">
+  <meta property="og:image" content="assets/img/opengraph.svg">
+  <link rel="icon" href="assets/icons/32.png" type="image/png" sizes="32x32">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Dockly home">
+        <span class="brand-mark"><img src="assets/img/dockly-mark.svg" alt="" width="24" height="24"></span>
+        <span><span class="brand-name">DOCK<span>LY</span></span><span class="brand-sub">Robin Gupta Studios</span></span>
+      </a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation" data-tooltip="Open navigation" data-tooltip-pos="bottom" data-tooltip-align="end">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+        <a href="features.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Features</a>
+        <a href="connectors.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8Z"/></svg>Connectors</a>
+        <a href="get-started.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>Get started</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn btn-github" href="https://github.com/guptaji0358/Dockly" target="_blank" rel="noopener noreferrer" aria-label="GitHub — open Dockly repository on GitHub" data-tooltip="View on GitHub" data-tooltip-pos="bottom">
+          <img class="gh-icon gh-icon--light" src="branding/logos/github/github.png" alt="" width="18" height="18" aria-hidden="true">
+          <img class="gh-icon gh-icon--dark" src="branding/logos/github/github.png" alt="" width="18" height="18" aria-hidden="true">
+        </a>
+        <a class="btn btn--primary btn--small" href="get-started.html">Product guide
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: Spatial Surface & Radial Ring Stage -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy" data-entrance>
+          <p class="eyebrow">Complete capability inventory</p>
+          <h1>Every feature grounded in <span class="accent">the codebase.</span></h1>
+          <p class="lead">Dockly combines spatial navigation, an edge dock with full-screen awareness, an instant <kbd>Alt</kbd>+<kbd>Space</kbd> launcher, sequential workspaces, local SQLite storage, and read-only process inspection — all verifiable right below.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#capabilities">Explore all 15 features
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="assets/samples/dockly-shortcuts.txt" download="dockly-shortcuts.txt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Shortcuts cheat sheet
+            </a>
+          </div>
+          <ul class="hero-meta" aria-label="Highlights">
+            <li>15 implemented modules</li>
+            <li>Live interactive examples</li>
+            <li>Real sample configs</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-label="Interactive Dockly spatial preview">
+          <div class="showcase feat-hero-stage" data-hero-stage data-mode="honeycomb">
+            <div class="showcase-bar">
+              <span><span class="dot"></span><span data-hero-stage-label>Honeycomb spatial map</span></span>
+              <div class="stage-mode-pills" role="group" aria-label="Preview spatial mode">
+                <button class="stage-pill is-active" type="button" data-hero-mode="honeycomb" aria-pressed="true">Honeycomb</button>
+                <button class="stage-pill" type="button" data-hero-mode="orbit" aria-pressed="false">Orbit</button>
+                <button class="stage-pill" type="button" data-hero-mode="ring" aria-pressed="false">Radial ring</button>
+              </div>
+            </div>
+            <div class="feat-stage-canvas">
+              <div class="spatial-map">
+                <button class="hex-node" type="button" data-cat="software" data-node-name="VS Code" data-node-kind="Software · Ctrl+1" style="--hx: 18%; --hy: 28%;">
+                  <svg class="cat-icon" aria-hidden="true"><use href="assets/img/category-icons.svg#cat-software"/></svg>
+                  <span>VS Code</span>
+                </button>
+                <button class="hex-node" type="button" data-cat="web" data-node-name="GitHub" data-node-kind="Site · github.com" style="--hx: 48%; --hy: 20%;">
+                  <svg class="cat-icon" aria-hidden="true"><use href="assets/img/category-icons.svg#cat-web"/></svg>
+                  <span>GitHub</span>
+                </button>
+                <button class="hex-node" type="button" data-cat="document" data-node-name="Specs" data-node-kind="Documents · Folder" style="--hx: 78%; --hy: 30%;">
+                  <svg class="cat-icon" aria-hidden="true"><use href="assets/img/category-icons.svg#cat-document"/></svg>
+                  <span>Specs</span>
+                </button>
+                <button class="hex-node is-center" type="button" data-cat="browser" data-node-name="Dev Stack" data-node-kind="Collection · 4 items" style="--hx: 34%; --hy: 56%;">
+                  <svg class="cat-icon" aria-hidden="true"><use href="assets/img/category-icons.svg#cat-folder"/></svg>
+                  <span>Dev Stack</span>
+                </button>
+                <button class="hex-node" type="button" data-cat="video" data-node-name="Media" data-node-kind="Entertainment" style="--hx: 65%; --hy: 58%;">
+                  <svg class="cat-icon" aria-hidden="true"><use href="assets/img/category-icons.svg#cat-video"/></svg>
+                  <span>Media</span>
+                </button>
+                <button class="hex-node" type="button" data-cat="code" data-node-name="Dockly" data-node-kind="Workspace · C++17" style="--hx: 50%; --hy: 82%;">
+                  <svg class="cat-icon" aria-hidden="true"><use href="assets/img/category-icons.svg#cat-code"/></svg>
+                  <span>Dockly</span>
+                </button>
+              </div>
+              <div class="radial-ring-stage" aria-label="Radial ring command surface">
+                <div class="ring-outer" aria-hidden="true"></div>
+                <div class="ring-inner" aria-hidden="true"></div>
+                <button class="ring-orb" type="button" data-ring-pulse aria-label="Return to honeycomb">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.8c3.6 2.1 5.7 5.7 5.7 9.9L15.2 17H8.8l-2.5-4.3C6.3 8.5 8.4 4.9 12 2.8Z"/><circle cx="12" cy="10" r="1.9" fill="currentColor" stroke="none"/></svg>
+                  <small>Ctrl+Space</small>
+                </button>
+                <button class="ring-node ring-node--inner" type="button" data-node-name="Software" data-node-kind="Inner ring · Section" style="--angle: -90deg;">Apps</button>
+                <button class="ring-node ring-node--inner" type="button" data-node-name="Documents" data-node-kind="Inner ring · Section" style="--angle: 0deg;">Docs</button>
+                <button class="ring-node ring-node--inner" type="button" data-node-name="Web Shortcuts" data-node-kind="Inner ring · Section" style="--angle: 90deg;">Web</button>
+                <button class="ring-node ring-node--inner" type="button" data-node-name="Collections" data-node-kind="Inner ring · Section" style="--angle: 180deg;">Sets</button>
+                <button class="ring-node ring-node--outer" type="button" data-cat="software" data-node-name="VS Code" data-node-kind="Outer ring · Favorite" style="--angle: -45deg;">VS Code</button>
+                <button class="ring-node ring-node--outer" type="button" data-cat="web" data-node-name="GitHub" data-node-kind="Outer ring · Favorite" style="--angle: 45deg;">GitHub</button>
+                <button class="ring-node ring-node--outer" type="button" data-cat="pdf" data-node-name="Roadmap" data-node-kind="Outer ring · Favorite" style="--angle: 135deg;">Roadmap</button>
+                <button class="ring-node ring-node--outer" type="button" data-cat="folder" data-node-name="Dev Stack" data-node-kind="Outer ring · Favorite" style="--angle: -135deg;">Dev Stack</button>
+              </div>
+            </div>
+            <div class="feat-stage-footer">
+              <span class="stage-status" data-hero-stage-status>Click any tile or switch modes above · <code>Ctrl+Space</code> opens Radial Ring</span>
+              <span class="pill">Live preview</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Feature Grid (15 real implemented capabilities) -->
+    <section class="section section--border" id="capabilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">All implemented capabilities</p>
+            <h2>Built for everyday desktop command.</h2>
+          </div>
+          <p class="lead">Filter by category or search below. Every card reflects real behavior implemented in Dockly's C++17, Qt Quick, and browser connector source.</p>
+        </div>
+
+        <!-- Category Filters + Search -->
+        <div class="grid-controls reveal" data-grid-controls>
+          <div class="grid-filter-pills" role="group" aria-label="Filter features by category">
+            <button class="stage-pill is-active" type="button" data-grid-cat="all" aria-pressed="true">All (15)</button>
+            <button class="stage-pill" type="button" data-grid-cat="views" aria-pressed="false">Views &amp; Dock</button>
+            <button class="stage-pill" type="button" data-grid-cat="launch" aria-pressed="false">Launch &amp; Focus</button>
+            <button class="stage-pill" type="button" data-grid-cat="organize" aria-pressed="false">Organize</button>
+            <button class="stage-pill" type="button" data-grid-cat="connectors" aria-pressed="false">Connectors &amp; Sites</button>
+            <button class="stage-pill" type="button" data-grid-cat="data" aria-pressed="false">Data &amp; Catalog</button>
+            <button class="stage-pill" type="button" data-grid-cat="system" aria-pressed="false">System &amp; Appearance</button>
+          </div>
+          <div class="grid-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" data-grid-search placeholder="Filter features (e.g. dock, sqlite, gamepad, sites)..." aria-label="Filter features by keyword">
+          </div>
+        </div>
+
+        <p class="grid-empty" data-grid-empty hidden>No matching features found. <button class="stage-pill" type="button" data-grid-reset><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset filters</button></p>
+
+        <div class="feature-grid feature-grid--showcase" data-feature-grid data-stagger data-stagger-variant="rise-scale" data-stagger-step="45">
+
+          <!-- 1. Spatial & Classic Layouts -->
+          <article class="feature-card reveal" data-fcat="views" data-fkeys="honeycomb orbit grid list compact layout size">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg></div>
+              <span class="tag">Views &amp; Dock</span>
+            </div>
+            <h3>Spatial &amp; classic layouts</h3>
+            <p>Switch between pan-and-zoom <strong>Honeycomb</strong> and <strong>Orbit</strong> maps or <strong>Grid</strong>, <strong>List</strong>, and <strong>Compact</strong> views with an inline card-size slider.</p>
+            <div class="fc-demo" data-card-layout-demo>
+              <div class="fc-demo-bar">
+                <div class="toolbar-icon-group" role="group" aria-label="Card layout preview">
+                  <button class="toolbar-icon-btn is-active" type="button" data-mini-layout="grid" aria-label="Grid view" aria-pressed="true" data-tooltip="Grid view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                  </button>
+                  <button class="toolbar-icon-btn" type="button" data-mini-layout="list" aria-label="List view" aria-pressed="false" data-tooltip="List view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                  </button>
+                  <button class="toolbar-icon-btn" type="button" data-mini-layout="compact" aria-label="Compact view" aria-pressed="false" data-tooltip="Compact view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="mini-layout-box" data-mini-layout-box="grid">
+                <span>VS Code</span><span>GitHub</span><span>Notes.md</span><span>Media</span>
+              </div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Honeycomb and Orbit tiles gently float and tilt toward the pointer (<code>floatingTiles</code>). Use <kbd>Ctrl</kbd>+<kbd>1..8</kbd> to jump across the first eight tabs.</p>
+            </details>
+          </article>
+
+          <!-- 2. Radial Ring Command Surface -->
+          <article class="feature-card reveal" data-fcat="views" data-fkeys="radial ring orb ctrl space f2 middle click favorites">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/></svg></div>
+              <span class="tag">Views &amp; Dock</span>
+            </div>
+            <h3>Radial ring surface</h3>
+            <p>Two-ring command wheel triggered by the orb, <kbd>Ctrl</kbd>+<kbd>Space</kbd>, <kbd>F2</kbd>, or middle-click: inner ring for sections, outer ring for favorites.</p>
+            <div class="fc-demo" data-mini-ring-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill" type="button" data-mini-ring-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Toggle Ring</button>
+                <span class="fc-demo-note" data-mini-ring-status>Closed · Click orb</span>
+              </div>
+              <div class="mini-ring-vis" data-mini-ring-vis>
+                <span class="mini-ring-center">Orb</span>
+                <span class="mini-ring-orbit inner">Apps · Docs · Web · Sets</span>
+                <span class="mini-ring-orbit outer">★ Favorites</span>
+              </div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Supports both pointer hover/click and keyboard or XInput gamepad navigation while Dockly is active.</p>
+            </details>
+          </article>
+
+          <!-- 3. Edge Dock & DockGuard -->
+          <article class="feature-card reveal" data-fcat="views" data-fkeys="edge dock dockguard fullscreen calm apps blender click through l-shaped">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M17 4v16"/></svg></div>
+              <span class="tag">Views &amp; Dock</span>
+            </div>
+            <h3>Edge Dock &amp; DockGuard</h3>
+            <p>Slim edge dock (left, right, top, or L-shaped split) with <strong>DockGuard</strong>: vanishes during full-screen apps and respects creative/browser calm apps.</p>
+            <div class="fc-demo" data-dockguard-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-dg-state="normal">Normal</button>
+                <button class="mini-pill" type="button" data-dg-state="fullscreen">Fullscreen</button>
+                <button class="mini-pill" type="button" data-dg-state="calm">Blender</button>
+              </div>
+              <div class="fc-demo-readout" data-dg-readout>Dock visible on right edge · <code>Ctrl+Alt+D</code> toggles</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Tracks pointer intent (resting, pushing, sweeping past), supports <code>clickThrough</code>, <code>dockIdleHide</code>, and calm-app lists (<code>blender.exe</code>, <code>premiere pro.exe</code>, <code>chrome.exe</code>, etc.).</p>
+            </details>
+          </article>
+
+          <!-- 4. Global Quick Launcher -->
+          <article class="feature-card reveal" data-fcat="launch" data-fkeys="quick launcher alt space search type to launch favorites">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+              <span class="tag">Launch &amp; Focus</span>
+            </div>
+            <h3>Quick launcher (<kbd>Alt</kbd>+<kbd>Space</kbd>)</h3>
+            <p>System-wide type-to-launch box over any window. Best matches rank first, favorites win ties, and an empty box shows recents and favorites.</p>
+            <div class="fc-demo" data-mini-ql>
+              <input class="mini-input" type="text" data-mini-ql-input placeholder="Try typing: git, code, notes..." aria-label="Quick launcher live example">
+              <div class="fc-demo-readout" data-mini-ql-out>Showing recents: ★ VS Code, ★ GitHub · Dockly</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Press <kbd>Enter</kbd> to launch, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to show in Explorer, or <kbd>Esc</kbd> to dismiss. Position is saved when dragged.</p>
+            </details>
+          </article>
+
+          <!-- 5. Running Apps & Window Focus -->
+          <article class="feature-card reveal" data-fcat="launch" data-fkeys="running apps focus window cycle duplicate instance">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M7 19h12a2 2 0 0 0 2-2V9"/></svg></div>
+              <span class="tag">Launch &amp; Focus</span>
+            </div>
+            <h3>Running apps &amp; focus cycling</h3>
+            <p>Marks open programs with a status dot (<code>showRunning</code>). Clicking an open app brings its window forward instead of launching a duplicate.</p>
+            <div class="fc-demo" data-running-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-run-focus="true">Focus existing</button>
+                <button class="mini-pill" type="button" data-run-focus="false">Launch new</button>
+                <button class="mini-pill mini-pill--create" type="button" data-run-trigger><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>VS Code</button>
+              </div>
+              <div class="fc-demo-readout" data-run-out>Click VS Code ● to test window behavior.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Matches top-level windows by resolved <code>.exe</code> path and cycles through multiple open windows of the same app.</p>
+            </details>
+          </article>
+
+          <!-- 6. Practical Actions & Auto-Relocate -->
+          <article class="feature-card reveal" data-fcat="launch" data-fkeys="admin arguments copy path missing target auto relocate">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/><path d="m17 15 3 2-3 2v-4Z"/></svg></div>
+              <span class="tag">Launch &amp; Focus</span>
+            </div>
+            <h3>Quick actions &amp; auto-relocate</h3>
+            <p>Right-click for <em>Run as Administrator</em>, <em>Run with Arguments</em>, or <em>Copy Path</em>. Missing targets are flagged and can be repaired automatically.</p>
+            <div class="fc-demo" data-relocate-demo>
+              <div class="fc-demo-bar">
+                <span class="heal-pill is-warn" data-rel-badge>Missing</span>
+                <button class="mini-pill mini-pill--edit" type="button" data-rel-fix><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Auto-Relocate</button>
+              </div>
+              <div class="fc-demo-readout" data-rel-out><code>D:\Old\app.exe</code> not found</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Targets are re-validated on every launch and every 5 minutes in the background via <code>checkItems()</code> and <code>autoRelocate()</code>.</p>
+            </details>
+          </article>
+
+          <!-- 7. Collections as Workspaces -->
+          <article class="feature-card reveal" data-fcat="organize" data-fkeys="collections workspaces startup sequential delay">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="8" rx="2"/><rect x="13" y="4" width="8" height="8" rx="2"/><rect x="3" y="14" width="8" height="6" rx="2"/><path d="M17 13v8M13 17h8"/></svg></div>
+              <span class="tag">Organize</span>
+            </div>
+            <h3>Collections as workspaces</h3>
+            <p>Group apps, files, and links into ordered sets and launch all items sequentially with configurable spacing (<code>workspaceDelay</code>) or at startup.</p>
+            <div class="fc-demo" data-mini-ws>
+              <div class="fc-demo-bar">
+                <button class="mini-pill mini-pill--create" type="button" data-mini-ws-go><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Launch Stack (4)</button>
+                <span class="fc-demo-note" data-mini-ws-status>Ready · 400ms spacing</span>
+              </div>
+              <div class="mini-ws-pills">
+                <span data-mws="0">1. VS Code</span><span data-mws="1">2. GitHub</span><span data-mws="2">3. Notes</span><span data-mws="3">4. Music</span>
+              </div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Drag members inside a collection to reorder them (saved in <code>library.db</code>) or right-click to set <em>Open at startup</em>.</p>
+            </details>
+          </article>
+
+          <!-- 8. Smart Drag-and-Drop & Tagging -->
+          <article class="feature-card reveal" data-fcat="organize" data-fkeys="drag drop auto route tags custom icons">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><rect x="4" y="15" width="16" height="6" rx="2"/></svg></div>
+              <span class="tag">Organize</span>
+            </div>
+            <h3>Smart drag-and-drop &amp; tags</h3>
+            <p>Drop files, folders, or URLs anywhere on Dockly to auto-route them into Software, Entertainment, Documents, or Web Shortcuts—plus custom icons &amp; tags.</p>
+            <div class="fc-demo" data-mini-drop>
+              <div class="fc-demo-bar">
+                <button class="mini-pill" type="button" data-mdrop="Software">.exe</button>
+                <button class="mini-pill" type="button" data-mdrop="Documents">.pdf</button>
+                <button class="mini-pill" type="button" data-mdrop="Entertainment">.mp4</button>
+                <button class="mini-pill" type="button" data-mdrop="Web Shortcuts">https://</button>
+              </div>
+              <div class="fc-demo-readout" data-mdrop-out>Click a file type above to preview auto-routing.</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Duplicates are skipped automatically. Drop directly onto a collection card or the dock to pin items there.</p>
+            </details>
+          </article>
+
+          <!-- 9. Sites & Automatic Web Filing -->
+          <article class="feature-card reveal" data-fcat="connectors" data-fkeys="sites web filing favicon host rule github">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3 12h18M12 3c2.5 2.7 4 5.8 4 9s-1.5 6.3-4 9c-2.5-2.7-4-5.8-4-9s1.5-6.3 4-9Z"/></svg></div>
+              <span class="tag">Connectors &amp; Sites</span>
+            </div>
+            <h3>Sites &amp; auto web filing</h3>
+            <p>Host rules file incoming web shortcuts by host, first path folder, or subdomain with real cached favicons—and suggest new Sites at 5+ loose links.</p>
+            <div class="fc-demo" data-mini-site>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-msite="github.com/guptaji0358/Dockly → Site: GitHub (group: guptaji0358)">github.com/...</button>
+                <button class="mini-pill" type="button" data-msite="chatgpt.com/c/123 → Site: ChatGPT (single group)">chatgpt.com/...</button>
+              </div>
+              <div class="fc-demo-readout" data-msite-out>github.com/guptaji0358/Dockly → Site: GitHub (group: guptaji0358)</div>
+            </div>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--download" href="assets/samples/sites-sample.json" download="sites-sample.json" data-tooltip="Download sites-sample.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>sites-sample.json</a>
+            </div>
+          </article>
+
+          <!-- 10. Browser, Bookmarks, GitHub & VS Code Connectors -->
+          <article class="feature-card reveal" data-fcat="connectors" data-fkeys="connectors browser extension chrome edge brave firefox python github vscode bookmarks">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3 4 14h7l-1 7 10-12h-7l0-6Z"/></svg></div>
+              <span class="tag">Connectors &amp; Sites</span>
+            </div>
+            <h3>Browser, GitHub &amp; VS Code</h3>
+            <p>Token-gated local bridge (<code>127.0.0.1:47821</code>) for the Chrome/Edge/Brave extension (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>), plus Chrome/Edge/Brave/Firefox bookmark, GitHub, and VS Code importers.</p>
+            <div class="fc-demo">
+              <div class="fc-demo-readout">Loopback-only HTTP bridge · Accepts <code>http(s)</code> links only · No sign-in for public GitHub repos</div>
+            </div>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--nav" href="connectors.html">Explore Connectors<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            </div>
+          </article>
+
+          <!-- 11. Hidden Software Catalog & On-Demand Scan -->
+          <article class="feature-card reveal" data-fcat="data" data-fkeys="catalog scan pc software picker registry start menu">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></div>
+              <span class="tag">Data &amp; Catalog</span>
+            </div>
+            <h3>Hidden catalog &amp; on-demand scan</h3>
+            <p>Zero startup scanning. <strong>Scan this PC</strong> indexes Windows Apps, Start Menu shortcuts, and Uninstall registry keys into <code>catalog.db</code>—you pick what becomes a card.</p>
+            <div class="fc-demo" data-mini-cat>
+              <input class="mini-input" type="text" data-mini-cat-input placeholder="Search catalog.db (e.g. git, code, obs)..." aria-label="Search simulated catalog">
+              <div class="fc-demo-readout" data-mini-cat-out>3 detected programs in catalog (0 auto-added)</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Deleting a card removes only the card while keeping the entry in <code>catalog.db</code>. Never walks entire drives.</p>
+            </details>
+          </article>
+
+          <!-- 12. SQLite On-Demand Storage & Backup v2 -->
+          <article class="feature-card reveal" data-fcat="data" data-fkeys="sqlite library.db backup restore export import json">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></div>
+              <span class="tag">Data &amp; Catalog</span>
+            </div>
+            <h3>On-demand SQLite &amp; Backup v2</h3>
+            <p>Views keep only row IDs in memory and read cards from <code>library.db</code> on demand. Full JSON backup &amp; restore (format v2) lives in <code>backups/</code>.</p>
+            <div class="fc-demo">
+              <div class="fc-demo-readout"><code>%APPDATA%\Robin Gupta Studios\Dockly\</code> · Override with <code>LH_DATA_DIR</code></div>
+            </div>
+            <div class="fc-actions">
+              <a class="fc-link fc-link--download" href="assets/samples/dockly-backup-sample.json" download="dockly-backup-sample.json" data-tooltip="Download backup-v2 sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>backup-v2.json</a>
+              <a class="fc-link fc-link--download" href="assets/samples/settings-sample.json" download="settings-sample.json" data-tooltip="Download settings.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>settings.json</a>
+            </div>
+          </article>
+
+          <!-- 13. Process Inspector & Startup Manager -->
+          <article class="feature-card reveal" data-fcat="system" data-fkeys="process inspector procinspect guard startup manager dry run">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <span class="tag">System &amp; Appearance</span>
+            </div>
+            <h3>Process Inspector &amp; Startup</h3>
+            <p>Read-only <strong>ProcInspect</strong> attributes processes to cards via path, publisher, and MSIX family (never reading command lines), plus opt-in per-user startup management.</p>
+            <div class="fc-demo" data-inspect-demo>
+              <div class="fc-demo-bar">
+                <button class="mini-pill mini-pill--create" type="button" data-inspect-run><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Run Read-Only Inspect</button>
+              </div>
+              <div class="fc-demo-readout" data-inspect-out>Click to preview attribution signals (0 processes modified).</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Includes <code>Guard</code> dry-run policy evaluation and crash-safe startup ledger (<code>startupDisable</code> / <code>startupRestore</code>).</p>
+            </details>
+          </article>
+
+          <!-- 14. PerfMonitor Auto-Lite & Memory Trim -->
+          <article class="feature-card reveal" data-fcat="system" data-fkeys="perfmonitor lite mode cpu ram gpu memory trim">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+              <span class="tag">System &amp; Appearance</span>
+            </div>
+            <h3>Auto-Lite mode &amp; memory trim</h3>
+            <p><strong>PerfMonitor</strong> watches CPU, RAM, and GPU load and automatically switches to Lite mode when thresholds are crossed, plus idle cache trimming (<code>memoryIdleTrim</code>).</p>
+            <div class="fc-demo" data-perf-demo>
+              <div class="fc-demo-bar">
+                <label class="mini-slider">CPU <input type="range" min="10" max="95" value="25" data-perf-cpu aria-label="Simulated CPU load"> <strong data-perf-val>25%</strong></label>
+              </div>
+              <div class="fc-demo-readout" data-perf-out>Effects: Full (threshold 50% CPU / 60% RAM)</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>Lite mode disables animations, glow, and blur and slows background polling until system load cools down.</p>
+            </details>
+          </article>
+
+          <!-- 15. Skins, Palettes, GPU Backends & Gamepad -->
+          <article class="feature-card reveal" data-fcat="system" data-fkeys="skins neon playful editorial palettes opengl d3d11 software gamepad xinput">
+            <div class="fc-top">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2a10 10 0 0 0-10 10c0 5.5 4.5 10 10 10 1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-1-.6-1.6 0-1.4 1.1-2.5 2.5-2.5H18a4 4 0 0 0 4-4c0-4.4-4.5-7.8-10-7.8Z"/></svg></div>
+              <span class="tag">System &amp; Appearance</span>
+            </div>
+            <h3>Skins, GPU backends &amp; Gamepad</h3>
+            <p><strong>Neon</strong>, <strong>Playful</strong>, and <strong>Editorial</strong> skins (dark/light) with 6 color palettes, <strong>OpenGL / D3D11 / Software</strong> rendering, and XInput gamepad support.</p>
+            <div class="fc-demo" data-mini-skin>
+              <div class="fc-demo-bar">
+                <button class="mini-pill is-active" type="button" data-mskin="neon">Neon</button>
+                <button class="mini-pill" type="button" data-mskin="playful">Playful</button>
+                <button class="mini-pill" type="button" data-mskin="editorial">Editorial</button>
+              </div>
+              <div class="mini-skin-sample" data-mskin-box="neon">Sample Card · Ocean Palette · XInput Ready</div>
+            </div>
+            <details class="fc-more">
+              <summary>Explore details</summary>
+              <p>XInput controller drives the Radial Ring (stick, D-pad, A/B, and LB+RB wake chord) when Dockly is focused.</p>
+            </details>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Data & Trust Details (preserved) -->
+    <section class="section section--border" id="data">
+      <div class="container split">
+        <div class="panel reveal" data-reveal="split-left">
+          <p class="eyebrow">Local data</p>
+          <h2>Clear behavior, local storage.</h2>
+          <p>Dockly stores its library and settings in <code>%APPDATA%\Robin Gupta Studios\Dockly\</code> (overridable via <code>LH_DATA_DIR</code>). Views keep only row IDs in memory and read cards from SQLite on demand.</p>
+          <div class="data-inspector" data-data-inspector>
+            <div class="data-tabs" role="group" aria-label="Inspect local storage files">
+              <button class="stage-pill is-active" type="button" data-db-file="library" aria-pressed="true">library.db</button>
+              <button class="stage-pill" type="button" data-db-file="catalog" aria-pressed="false">catalog.db</button>
+              <button class="stage-pill" type="button" data-db-file="settings" aria-pressed="false">settings.json</button>
+              <button class="stage-pill" type="button" data-db-file="cache" aria-pressed="false">icons/ &amp; backups/</button>
+            </div>
+            <div class="data-readout" data-db-readout>
+              <strong>library.db (SQLite · read on demand)</strong>
+              <p>Holds your active cards, collection membership, custom ordering, and recents. Views load row IDs only and fetch visible cards as needed.</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel reveal" data-reveal="split-right" data-parallax="14">
+          <p class="eyebrow">Trust details</p>
+          <h2>What Dockly does not assume.</h2>
+          <p>Nothing is scanned at startup, and detected programs are never turned into cards automatically. <strong>Scan this PC</strong> reads only the Windows Apps folder, Start Menu shortcuts, and Uninstall / App Paths registry keys — never whole drives — into the hidden <code>catalog.db</code>.</p>
+          <p style="margin-top:12px;">Deleting a card removes only the card while keeping the program in the catalog. Older <code>data.json</code> files are migrated automatically on first start.</p>
+          <div class="placeholder" style="margin-top:24px;">
+            <strong>Install / distribution placeholder</strong>
+            <p>Installation and distribution information will be added here later by the project owner. This website intentionally does not invent download links, installer claims or setup commands.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--border">
+      <div class="container">
+        <div class="cta-band reveal" data-reveal="aperture" data-parallax="10">
+          <div>
+            <p class="eyebrow">Next</p>
+            <h2>See how Dockly connects.</h2>
+            <p>The connectors page details the browser extension, bookmark import, GitHub repository pinning and Visual Studio Code integration — including the local-only bridge behavior.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn--primary" href="connectors.html">Connectors
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="get-started.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Product guide
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid" data-stagger>
+        <div>
+          <a class="brand" href="index.html"><span class="brand-mark"><img src="assets/img/dockly-mark.svg" alt="" width="24" height="24"></span><span><span class="brand-name">DOCK<span>LY</span></span><span class="brand-sub">Robin Gupta Studios</span></span></a>
+          <p>A Windows launcher and workspace hub for apps, files, links and collections. Built with C++17 and Qt Quick, designed to feel fast, local and familiar.</p>
+        </div>
+        <div class="footer-col"><strong>Product</strong><a href="index.html">Overview</a><a href="features.html">Features</a><a href="connectors.html">Connectors</a><a href="get-started.html">Get started</a></div>
+        <div class="footer-col"><strong>Details</strong><a href="#capabilities">Capabilities</a><a href="#data">Local data</a><a href="get-started.html#limits">Known limits</a></div>
+        <div class="footer-col"><strong>Identity</strong><a href="https://roveuth.com/logos" target="_blank" rel="noopener noreferrer">Logo source</a><span class="small" style="display:block;padding:5px 0">RGS™</span><span class="small" style="display:block;padding:5px 0">Copyright © Robin Gupta</span></div>
+      </div>
+      <div class="footer-meta">
+        <span>Robin Gupta Studios · Author: Robin Gupta</span>
+        <span class="built-with"><img src="branding/logos/claude-code/claude.png" alt="Claude Code logo" width="20" height="20">Built with Claude Code</span>
+      </div>
+      <div class="footer-bottom">
+        <span>Product information is based on the Dockly application source in this repository.</span>
+        <a class="icon-btn icon-btn--sm back-to-top" href="#top" aria-label="Back to top" data-tooltip="Back to top" data-tooltip-align="end">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
