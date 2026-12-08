@@ -20,6 +20,7 @@ Plain HTML + vanilla JS (IIFEs, no modules). Line numbers ≈ 2026-11-06.
 
 ## JS files
 
+- `bot.js` — home-page corner bot (`.site-bot` in style.css), display only; model URL is `RL_LINKS.bot.model` in links.js (empty = off).
 - `links.js` (74) — `window.RL_LINKS`: the single place for site/social URLs. Change URLs here, not in HTML.
 - `site.js` (79) — builds shared header/nav/footer (`el`, `icon`, `local`, `resolve`). Nav and footer identity edits start here.
 - `names.js` (31) — `pretty()` Title Case display names, `ext()`.
