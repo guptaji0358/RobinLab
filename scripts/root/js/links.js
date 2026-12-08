@@ -68,8 +68,12 @@ window.RL_LINKS = {
     pywix:       '/projects/Pywix/',
     codelens:    '/projects/CodeLens/',
     contactbook: '/projects/Contact%20Book/',
-    motiva:      '/projects/Motiva/'
+    motiva:      '/projects/Motiva/',
+    dockly:      '/projects/Dockly/'
   },
+
+  /* Website bot (js/bot.js): public URL of bot-web.glb in Vercel Blob. */
+  bot: { model: 'https://ihozk8wwpspa5jim.public.blob.vercel-storage.com/bot-web.glb' },
 
   /* "Email Robin" links; HTML uses data-mail="presentation" etc. */
   mailRequests: {
