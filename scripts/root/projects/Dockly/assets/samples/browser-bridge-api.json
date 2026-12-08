@@ -1,0 +1,80 @@
+{
+  "name": "Dockly Browser Bridge Local API",
+  "version": "1.2.0",
+  "transport": {
+    "protocol": "HTTP/1.1",
+    "bindAddress": "127.0.0.1",
+    "defaultPort": 47821,
+    "maxRequestBytes": 262144
+  },
+  "security": {
+    "authentication": "Bearer <token> (from <port>.<token> pairing code stored in bridge.token)",
+    "hostGuard": ["127.0.0.1", "localhost"],
+    "corsAllowedOrigins": ["chrome-extension://*", "moz-extension://*"],
+    "allowedUrlSchemes": ["http", "https"]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/ping",
+      "description": "Returns Dockly version, collections list, and sites overview.",
+      "sampleResponse": {
+        "ok": true,
+        "app": "Dockly",
+        "version": "1.0",
+        "collections": [{ "id": "col_1", "name": "Work" }],
+        "sites": [{ "id": "github", "name": "GitHub", "groups": [] }]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/match",
+      "description": "Checks if URLs are already saved and which Site rule would file them.",
+      "sampleRequest": {
+        "urls": ["https://github.com/guptaji0358/Dockly"]
+      },
+      "sampleResponse": {
+        "ok": true,
+        "results": [
+          {
+            "url": "https://github.com/guptaji0358/Dockly",
+            "exists": false,
+            "host": "github.com",
+            "site": "GitHub",
+            "group": "guptaji0358",
+            "autoFile": true
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/site",
+      "description": "Creates or updates a site rule and organizes matching loose links.",
+      "sampleRequest": {
+        "name": "Docs",
+        "hosts": "docs.example.com",
+        "groupBy": "none"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/add",
+      "description": "Adds one or more http(s) web shortcuts with optional collection, group, or PNG icon.",
+      "sampleRequest": {
+        "items": [
+          {
+            "url": "https://github.com/guptaji0358/Dockly",
+            "title": "guptaji0358/Dockly",
+            "collection": "",
+            "noAuto": false
+          }
+        ]
+      },
+      "sampleResponse": {
+        "ok": true,
+        "added": 1
+      }
+    }
+  ]
+}

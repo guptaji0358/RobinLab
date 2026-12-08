@@ -1,0 +1,31 @@
+{
+  "app": "Dockly",
+  "version": 2,
+  "data": {
+    "items": [
+      {
+        "id": "sample-vscode",
+        "category": 0,
+        "name": "Visual Studio Code",
+        "target": "C:\\Program Files\\Microsoft VS Code\\Code.exe",
+        "favorite": true,
+        "tags": "code,editor"
+      },
+      {
+        "id": "sample-github",
+        "category": 3,
+        "name": "Dockly Repository",
+        "target": "https://github.com/guptaji0358/Dockly",
+        "favorite": true,
+        "tags": "git,dev"
+      }
+    ],
+    "collections": [
+      {
+        "id": "sample-morning-stack",
+        "name": "Morning Dev Stack",
+        "members": ["sample-vscode", "sample-github"]
+      }
+    ]
+  }
+}
