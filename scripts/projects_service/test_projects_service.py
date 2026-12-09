@@ -201,7 +201,7 @@ class ProjectsServiceTests(unittest.TestCase):
             self.assertEqual(p["contributors"], [])
             self.assertEqual(p["type"]["slug"], "desktop-app")
             self.assertEqual(p["built_with"], "Claude Code")
-            if p["slug"] == "pywix":
+            if p["slug"] in ("pywix", "codelens"):
                 self.assertEqual(
                     p["ai_contributors"],
                     [

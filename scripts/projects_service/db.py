@@ -347,7 +347,7 @@ def init_db(db_path: Path | None = None) -> None:
             """
             UPDATE projects
             SET ai_contributors = '[{"name": "Claude Code", "role": "AI Developer"}, {"name": "ChatGPT", "role": "AI Prompt Engineer"}]'
-            WHERE slug = 'pywix'
-              AND (ai_contributors IS NULL OR ai_contributors = '')
+            WHERE slug IN ('pywix', 'codelens')
+              AND (ai_contributors IS NULL OR ai_contributors = '' OR ai_contributors = '[]')
             """
         )
