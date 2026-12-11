@@ -107,6 +107,11 @@
 
   // --- idle behaviour -------------------------------------------------
 
+  // The learner (js/bot-brain.js) chooses among the clips that are
+  // eligible right now. Cooldowns and reduced-motion still apply.
+  var pendingIdle = null;      // { name, at, credited } awaiting its outcome
+  var WATCH_MS = 4000;         // how long a visitor response counts as a reaction
+
   function pickIdle() {
     var now = Date.now();
     var pool = IDLE_NAMES.filter(function (n) {
@@ -115,13 +120,78 @@
       return !lastAt[n] || now - lastAt[n] >= IDLE[n].cooldown;
     });
     if (!pool.length) return null;
-    // Blinks are common and subtle; looks are rarer.
-    var weighted = [];
-    pool.forEach(function (n) {
-      var w = n === 'ANIM_Blink' ? 3 : 1;
-      for (var i = 0; i < w; i++) weighted.push(n);
-    });
-    return weighted[Math.floor(Math.random() * weighted.length)];
+    return window.RLBrain ? RLBrain.choose(pool) : pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // Score the last idle choice: a visitor's response within WATCH_MS is
+  // engagement (+1); silence afterwards is mild boredom (-0.2).
+  function creditIdle(outcome) {
+    if (!pendingIdle || pendingIdle.credited || !window.RLBrain) return;
+    pendingIdle.credited = true;
+    RLBrain.observe(outcome);
+  }
+
+  // --- the site is the home: roam the page margins -------------------
+  // The bot glides between free gutters beside the page's sections. No
+  // room or model is added: only its position on the existing page changes.
+  var wanderTimer = null;
+  var CONTENT_W = 1080;        // matches .container on wide screens
+  var BOT_W = 140, BOT_H = 180, EDGE = 8;
+
+  function anchors() {
+    var W = window.innerWidth;
+    if (W < CONTENT_W + 2 * (BOT_W + 2 * EDGE) || !viewer) return [];
+    var left = (W - CONTENT_W) / 2;
+    var right = left + CONTENT_W;
+    var docH = document.documentElement.scrollHeight;
+    var out = [];
+    var heads = document.querySelectorAll('main section h2, main h2');
+    var seen = {};
+    for (var i = 0; i < heads.length && out.length < 6; i++) {
+      var y = heads[i].getBoundingClientRect().top + window.scrollY;
+      y = Math.max(EDGE, Math.min(y, docH - BOT_H - EDGE));
+      var key = Math.round(y / 40);
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push({ id: 'L' + i, x: Math.max(EDGE, left - BOT_W - 16), y: y });
+      out.push({ id: 'R' + i, x: Math.min(W - BOT_W - EDGE, right + 16), y: y });
+    }
+    return out;
+  }
+
+  function moveTo(a) {
+    viewer.style.transition = 'left .9s ease, top .9s ease';
+    viewer.style.position = 'absolute';
+    viewer.style.right = 'auto';
+    viewer.style.bottom = 'auto';
+    viewer.style.left = a.x + 'px';
+    viewer.style.top = a.y + 'px';
+  }
+
+  function wander() {
+    if (!viewer || sleeping || document.hidden || reduced()) return;
+    if (current && current.priority >= PRI.reaction) return;
+    var spots = anchors();
+    if (!spots.length || !window.RLBrain) return;
+    var ids = ['stay'].concat(spots.map(function (s) { return s.id; }));
+    var pick = RLBrain.choose(ids);
+    if (pick === 'stay' || !pick) return;
+    var target = spots.filter(function (s) { return s.id === pick; })[0];
+    if (!target) return;
+    checkIdleOutcome();
+    pendingIdle = { name: 'MOVE:' + pick, at: Date.now(), credited: false };
+    moveTo(target);
+  }
+
+  function scheduleWander() {
+    clearTimeout(wanderTimer);
+    wanderTimer = setTimeout(function () { wander(); scheduleWander(); }, 25000 + Math.random() * 25000);
+  }
+
+  function checkIdleOutcome() {
+    if (pendingIdle && !pendingIdle.credited && Date.now() - pendingIdle.at >= WATCH_MS) {
+      creditIdle(-0.2);
+    }
   }
 
   function scheduleIdle() {
@@ -132,8 +202,9 @@
     idleTimer = setTimeout(function idleTick() {
       idleTimer = null;
       if (document.hidden || sleeping || current) return scheduleIdle();
+      checkIdleOutcome();
       var pick = pickIdle();
-      if (pick) play(pick, PRI.idle);
+      if (pick && play(pick, PRI.idle)) pendingIdle = { name: pick, at: Date.now(), credited: false };
       scheduleIdle();
     }, delay);
   }
@@ -142,6 +213,9 @@
 
   function markActive() {
     lastActivity = Date.now();
+    if (pendingIdle && !pendingIdle.credited && Date.now() - pendingIdle.at <= WATCH_MS) {
+      creditIdle(1);
+    }
     if (sleeping) {
       sleeping = false;
       clearTimeout(sleepTimer);
@@ -235,12 +309,15 @@
     listen(window, 'pagehide', destroy);
 
     greetReturningVisitor();
+    if (window.RLBrain) RLBrain.recordVisit();
     scheduleIdle();
+    scheduleWander();
     scheduleSleepCheck();
   }
 
   function destroy() {
     clearIdle();
+    clearTimeout(wanderTimer);
     clearTimeout(sleepTimer);
     clearTimers();
     listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
