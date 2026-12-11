@@ -1,0 +1,256 @@
+/* ------------------------------------------------------------------
+   bot-companion.js — gives the corner bot (js/bot.js) its behaviour.
+
+   The model is a <model-viewer>; its own renderer and loop run it. This
+   script only chooses which clip the viewer plays and when. It creates
+   no render loop, no new scene, and changes no material or mesh.
+
+   Clips come from the GLB itself (checked by parsing its JSON chunk):
+     idle:       ANIM_Blink, ANIM_Look_Left, ANIM_Look_Right,
+                 ANIM_Head_Tilt, ANIM_Eyes_Dart, ANIM_Look_Around
+     expression: EXPR_Happy, EXPR_Excited, EXPR_Wink, EXPR_Confused,
+                 EXPR_Surprised, EXPR_Thinking, EXPR_Sleepy, EXPR_Neutral
+   The viewer plays one clip at a time, so there is no crossfade and an
+   idle clip cannot run on top of an expression. An expression holds for a
+   while and then returns to EXPR_Neutral, the baseline.
+
+   Priorities: expression (3) > reaction (2) > idle (1). A higher one
+   interrupts a lower one. Idle never interrupts anything.
+------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  var reduceQuery = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var PRI = { idle: 1, reaction: 2, expression: 3 };
+  var BASE = 'EXPR_Neutral';
+  var IDLE = {
+    ANIM_Blink:      { cooldown: 2500,  looks: false },
+    ANIM_Look_Left:  { cooldown: 12000, looks: true },
+    ANIM_Look_Right: { cooldown: 12000, looks: true },
+    ANIM_Head_Tilt:  { cooldown: 18000, looks: true },
+    ANIM_Eyes_Dart:  { cooldown: 10000, looks: true },
+    ANIM_Look_Around:{ cooldown: 30000, looks: true }
+  };
+  var IDLE_NAMES = Object.keys(IDLE);
+  var INACTIVE_MS = 60000;      // no user activity for this long → sleepy
+  var GREET_KEY = 'rl-bot-last-visit';
+  var GREET_GAP = 60 * 60 * 1000; // a return visit is one that is an hour or more after the last
+
+  var viewer = null;
+  var current = null;          // { name, priority, timer }
+  var lastPlayed = null;
+  var lastAt = {};
+  var idleTimer = null;
+  var sleepTimer = null;
+  var lastActivity = Date.now();
+  var sleeping = false;
+  var hoverSide = null;        // 'left' | 'right' | null while the cursor is over the bot
+  var listeners = [];
+
+  function listen(target, type, fn, opts) {
+    target.addEventListener(type, fn, opts);
+    listeners.push([target, type, fn, opts]);
+  }
+
+  function reduced() { return !!(reduceQuery && reduceQuery.matches); }
+
+  function clearTimers() {
+    if (current && current.timer) clearTimeout(current.timer);
+    current = null;
+  }
+
+  function clearIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = null;
+  }
+
+  // Start a clip. Returns false if a higher-priority clip is running.
+  function play(name, priority, holdMs) {
+    if (!viewer || !viewer.availableAnimations || viewer.availableAnimations.indexOf(name) < 0) return false;
+    if (current && current.priority > priority) return false;
+    if (reduced() && priority === PRI.idle && IDLE[name] && IDLE[name].looks) return false;
+    clearTimers();
+    lastPlayed = name;
+    lastAt[name] = Date.now();
+    viewer.animationName = name;
+    viewer.currentTime = 0;
+    viewer.timeScale = 1;
+    viewer.play();
+    var ms;
+    if (holdMs) {
+      // An expression holds for holdMs, then returns to the baseline.
+      ms = holdMs;
+    } else {
+      // A one-shot clip runs once, then the viewer goes back to the baseline.
+      var dur = Number(viewer.duration) || 1;
+      ms = dur * 1000;
+    }
+    current = { name: name, priority: priority, timer: null };
+    current.timer = setTimeout(finish, ms);
+    return true;
+  }
+
+  // Return to the neutral expression and hold it still at frame 0 (default look).
+  function finish() {
+    clearTimers();
+    if (!viewer) return;
+    viewer.pause();
+    viewer.animationName = BASE;
+    viewer.currentTime = 0;
+    scheduleIdle();
+  }
+
+  function expressionFor(name, hold) {
+    if (sleeping && name !== 'EXPR_Sleepy') return;
+    play(name, PRI.expression, hold);
+  }
+
+  // --- idle behaviour -------------------------------------------------
+
+  function pickIdle() {
+    var now = Date.now();
+    var pool = IDLE_NAMES.filter(function (n) {
+      if (n === lastPlayed) return false;
+      if (reduced() && IDLE[n].looks) return false;
+      return !lastAt[n] || now - lastAt[n] >= IDLE[n].cooldown;
+    });
+    if (!pool.length) return null;
+    // Blinks are common and subtle; looks are rarer.
+    var weighted = [];
+    pool.forEach(function (n) {
+      var w = n === 'ANIM_Blink' ? 3 : 1;
+      for (var i = 0; i < w; i++) weighted.push(n);
+    });
+    return weighted[Math.floor(Math.random() * weighted.length)];
+  }
+
+  function scheduleIdle() {
+    clearIdle();
+    if (sleeping) return;
+    // Irregular gaps: 5–14 s, so the timing never settles into a loop.
+    var delay = 5000 + Math.random() * 9000;
+    idleTimer = setTimeout(function idleTick() {
+      idleTimer = null;
+      if (document.hidden || sleeping || current) return scheduleIdle();
+      var pick = pickIdle();
+      if (pick) play(pick, PRI.idle);
+      scheduleIdle();
+    }, delay);
+  }
+
+  // --- activity and sleep ---------------------------------------------
+
+  function markActive() {
+    lastActivity = Date.now();
+    if (sleeping) {
+      sleeping = false;
+      clearTimeout(sleepTimer);
+      expressionFor('EXPR_Surprised', 900);
+      scheduleSleepCheck();
+    }
+  }
+
+  function scheduleSleepCheck() {
+    clearTimeout(sleepTimer);
+    sleepTimer = setTimeout(checkSleep, 15000);
+  }
+
+  function checkSleep() {
+    if (!sleeping && Date.now() - lastActivity >= INACTIVE_MS) {
+      sleeping = true;
+      clearIdle();
+      expressionFor('EXPR_Sleepy', 6000);
+    }
+    scheduleSleepCheck();
+  }
+
+  // --- real website events --------------------------------------------
+
+  function inside(rect, x, y) {
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  function onPointerMove(e) {
+    markActive();
+    if (!viewer) return;
+    var r = viewer.getBoundingClientRect();
+    var over = inside(r, e.clientX, e.clientY);
+    if (!over) { hoverSide = null; return; }
+    var side = e.clientX < r.left + r.width / 2 ? 'left' : 'right';
+    if (side === hoverSide) return;
+    hoverSide = side;
+    // The bot looks toward the cursor, if it is not already busy.
+    if (!current || current.priority < PRI.reaction) {
+      play(side === 'left' ? 'ANIM_Look_Left' : 'ANIM_Look_Right', PRI.reaction);
+    }
+  }
+
+  function onClick(e) {
+    markActive();
+    if (!viewer) return;
+    var r = viewer.getBoundingClientRect();
+    if (inside(r, e.clientX, e.clientY)) {
+      // Friendly reaction to a click on the bot. The page still gets the click.
+      expressionFor('EXPR_Wink', 1800);
+    }
+  }
+
+  // Hook for other page scripts to report real website results:
+  //   RLCompanion.react('success' | 'error' | 'busy' | 'done')
+  function react(kind) {
+    if (!viewer) return false;
+    markActive();
+    if (kind === 'success') return expressionFor('EXPR_Excited', 2800), true;
+    if (kind === 'error')   return expressionFor('EXPR_Confused', 3000), true;
+    if (kind === 'busy')    return expressionFor('EXPR_Thinking', 4000), true;
+    if (kind === 'done')    return expressionFor('EXPR_Happy', 2000), true;
+    return false;
+  }
+
+  // A returning visitor gets a short greeting, once per session.
+  function greetReturningVisitor() {
+    var last = 0;
+    try { last = Number(localStorage.getItem(GREET_KEY)) || 0; } catch (err) {}
+    var now = Date.now();
+    try { localStorage.setItem(GREET_KEY, String(now)); } catch (err) {}
+    if (last && now - last >= GREET_GAP) {
+      expressionFor('EXPR_Happy', 2200);
+    }
+  }
+
+  // --- start / stop ---------------------------------------------------
+
+  function start(v) {
+    if (viewer) return;
+    viewer = v;
+    viewer.pause();
+    viewer.animationName = BASE;
+    viewer.currentTime = 0;
+
+    listen(document, 'pointermove', onPointerMove, { passive: true });
+    listen(document, 'pointerdown', markActive, { passive: true });
+    listen(document, 'keydown', markActive, { passive: true });
+    listen(document, 'scroll', markActive, { passive: true });
+    listen(document, 'click', onClick);
+    listen(window, 'pagehide', destroy);
+
+    greetReturningVisitor();
+    scheduleIdle();
+    scheduleSleepCheck();
+  }
+
+  function destroy() {
+    clearIdle();
+    clearTimeout(sleepTimer);
+    clearTimers();
+    listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
+    listeners = [];
+    viewer = null;
+  }
+
+  window.RLCompanion = { react: react };
+
+  document.addEventListener('rl-bot-ready', function (e) {
+    start(e.detail);
+  });
+})();

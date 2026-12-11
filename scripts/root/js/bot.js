@@ -123,6 +123,8 @@
       v.addEventListener('load', function () {
         URL.revokeObjectURL(src);
         hideOverlayEyes(v);
+        // Lets js/bot-companion.js start once the model is ready.
+        document.dispatchEvent(new CustomEvent('rl-bot-ready', { detail: v }));
       });
       v.addEventListener('error', function () {
         console.warn('bot: the model could not be displayed');
