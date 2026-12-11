@@ -72,6 +72,9 @@ window.RL_LINKS = {
     dockly:      '/projects/Dockly/'
   },
 
+  /* Website bot (js/bot.js): public URL of bot-web.glb in Vercel Blob. */
+  bot: { model: 'https://ihozk8wwpspa5jim.public.blob.vercel-storage.com/bot-web.glb' },
+
   /* "Email Robin" links; HTML uses data-mail="presentation" etc. */
   mailRequests: {
     presentation: { to: 'hema82471@outlook.com', subject: 'Presentation request' },

@@ -209,14 +209,6 @@ class ProjectsServiceTests(unittest.TestCase):
                         {"name": "ChatGPT", "role": "AI Prompt Engineer"},
                     ],
                 )
-            elif p["slug"] == "codelens":
-                self.assertEqual(
-                    p["ai_contributors"],
-                    [
-                        {"name": "Claude Code", "role": "AI Developer"},
-                        {"name": "ChatGPT", "role": "AI Prompt Engineer"},
-                    ],
-                )
             else:
                 self.assertEqual(p["ai_contributors"], [])
 
