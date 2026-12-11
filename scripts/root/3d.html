@@ -84,7 +84,7 @@
     <h1>3D</h1>
     <p class="hero-sub">
       Scenes built and rendered offline with Blender. Look at the render, or open
-      the model and turn it yourself.
+      the model and look around it in a 3D viewport.
     </p>
   </section>
 
@@ -93,13 +93,34 @@
       <div class="col-chips" id="td-models" role="group" aria-label="Choose a model"></div>
       <div class="td-stage" id="td-stage">
         <img id="td-poster" alt="" decoding="async">
-        <button class="btn btn-primary td-open" id="td-open" type="button">View in 3D</button>
+        <button class="btn btn-primary td-open" id="td-open" type="button"><span class="ic ic-cube icon icon-sm" aria-hidden="true"></span><span>View in 3D</span></button>
       </div>
-      <div class="col-chips td-views" id="td-views" role="group" aria-label="Camera view" hidden></div>
+      <div class="td-tools" id="td-tools" role="toolbar" aria-label="Viewport" hidden>
+        <div class="col-chips" role="group" aria-label="Projection">
+          <button class="col-chip" id="td-persp" type="button" aria-pressed="true" title="Perspective camera (5)"><span class="ic ic-perspective icon icon-sm" aria-hidden="true"></span><span>Perspective</span></button>
+          <button class="col-chip" id="td-ortho" type="button" aria-pressed="false" title="Orthographic camera (5)"><span class="ic ic-orthographic icon icon-sm" aria-hidden="true"></span><span>Orthographic</span></button>
+        </div>
+        <div class="col-chips" role="group" aria-label="View">
+          <button class="col-chip" id="td-frame" type="button" title="Frame model (F)"><span class="ic ic-frame icon icon-sm" aria-hidden="true"></span><span>Frame model</span></button>
+          <button class="col-chip" id="td-reset" type="button" title="Reset view (R)"><span class="ic ic-reset icon icon-sm" aria-hidden="true"></span><span>Reset view</span></button>
+          <button class="col-chip" id="td-axes" type="button" aria-pressed="true" title="Show or hide axes"><span class="ic ic-axes icon icon-sm" aria-hidden="true"></span><span>Axes</span></button>
+        </div>
+      </div>
+      <details class="td-help" id="td-help" hidden>
+        <summary><span class="ic ic-info icon icon-sm" aria-hidden="true"></span><span>Viewport controls</span></summary>
+        <dl>
+          <dt>Orbit</dt><dd>Drag, or one finger. Arrow keys.</dd>
+          <dt>Pan</dt><dd>Middle-drag (also right-drag or Shift-drag), or two fingers. Shift + arrow keys.</dd>
+          <dt>Zoom</dt><dd>Scroll wheel or pinch. + and &minus; keys.</dd>
+          <dt>Views</dt><dd>Click an axis on the gizmo, or press 1 front, 3 right, 7 top (with Ctrl for the opposite side).</dd>
+          <dt>Camera</dt><dd>5 perspective or orthographic, F frame model, R reset view.</dd>
+        </dl>
+        <p>These move only the camera; the model itself is never turned. Axis names follow Blender (Z up).</p>
+      </details>
       <div class="td-motion" id="td-motion" hidden>
         <label for="td-clip">Animation</label>
         <select id="td-clip"></select>
-        <button class="col-chip" id="td-play" type="button">Pause</button>
+        <button class="col-chip" id="td-play" type="button"><span class="ic ic-pause icon icon-sm" aria-hidden="true"></span><span>Pause</span></button>
       </div>
       <p class="td-status" id="td-status" role="status"></p>
     </div>
@@ -126,6 +147,8 @@
   </div>
 </footer>
 
+<script src="js/viewport3d-math.js"></script>
+<script src="js/viewport3d.js"></script>
 <script src="js/viewer3d.js"></script>
 <script src="js/links.js"></script>
 <script src="js/site.js"></script>

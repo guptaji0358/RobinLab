@@ -1,110 +1,95 @@
 /* ------------------------------------------------------------------
-   bot-brain.js — the robot's learning. No scripted sequences.
+   bot-brain.js — the robot's learning, now run by js/bot/bandit.js.
 
-   Every idle choice is a guess. After a choice, the brain watches what
-   happens for a few seconds: a visitor moves, clicks or scrolls
-   (engagement) or nothing happens (boredom). That outcome nudges the
-   value of the choice up or down, the way a person learns what
-   others respond to. Repeating the same thing soon feels stale
-   (habituation), so novelty bonuses fade with use.
+   Same public API as before, so js/bot-companion.js is unchanged:
+     choose(options, context?) -> option name
+     observe(outcome)          -> outcome in [-1, 1], credits the last choice
+     recordVisit()             -> counts a return visit (30 min gap)
+     visits()                  -> visit count
 
-   Memory lives in this browser only (localStorage). Nothing is sent
-   anywhere. Clearing site data resets the robot to a newborn.
+   Engine: a contextual Thompson-sampling bandit (js/bot/bandit.js) with
+   decay and habituation. Memory lives in this browser only (localStorage).
+   Nothing is sent anywhere. Clearing site data resets the robot to a newborn.
 
-   API (window.RLBrain):
-     choose(options, context) -> option name
-     observe(outcome)         -> outcome: number in [-1, 1]
-     visits()                 -> how many times this browser visited
+   Storage: 'rl-bot-bandit' holds { v: 2, bandit, visits, lastVisit }.
+   The old 'rl-bot-brain' blob (v1: values and counts) is migrated once,
+   on first load, into Beta beliefs, and then left in place as a backup.
+
+   If js/bot/bandit.js did not load, RLBrain is not defined and the
+   companion falls back to random choices.
 ------------------------------------------------------------------- */
 (function () {
   'use strict';
 
-  var KEY = 'rl-bot-brain';
-  var LR = 0.15;            // how fast a single outcome moves a value
-  var TEMP = 0.35;          // softmax temperature: lower = more decisive
-  var HABIT = 0.85;         // each repeat multiplies novelty by this
-  var MAX_MEMORY = 40;      // recent choices remembered for habituation
+  var Bandit = window.RLBotBandit;
+  if (!Bandit) return;
 
-  var state = load();
+  var KEY = 'rl-bot-bandit';
+  var OLD_KEY = 'rl-bot-brain';
+  var MIGRATE_CAP = 20;   // old counts are capped so old habits do not outweigh new ones
+  var GAP_MS = 30 * 60 * 1000;
 
-  function fresh() {
-    return { values: {}, counts: {}, recent: [], visits: 0, lastVisit: 0 };
+  function readJSON(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (err) { return null; }
+  }
+
+  // Convert v1 (values in [-1,1], counts) into Beta beliefs with the bandit's key format.
+  function migrateOld(old) {
+    var beliefs = {};
+    var values = old.values || {};
+    var counts = old.counts || {};
+    Object.keys(values).forEach(function (name) {
+      var v = typeof values[name] === 'number' ? values[name] : 0;
+      var n = Math.min(MIGRATE_CAP, Math.max(1, Number(counts[name]) || 1));
+      var p = Math.min(1, Math.max(0, (v + 1) / 2));
+      beliefs['#' + name] = { a: 1 + p * n, b: 1 + (1 - p) * n, n: Number(counts[name]) || 0 };
+    });
+    return { beliefs: beliefs, recent: [] };
   }
 
   function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return fresh();
-      var s = JSON.parse(raw);
-      return (s && typeof s === 'object' && s.values) ? s : fresh();
-    } catch (err) {
-      return fresh();
-    }
+    var s = readJSON(KEY);
+    if (s && s.v === 2 && s.bandit) return s;
+    var old = readJSON(OLD_KEY);
+    return {
+      v: 2,
+      bandit: old && typeof old === 'object' && old.values ? migrateOld(old) : null,
+      visits: old && Number(old.visits) || 0,
+      lastVisit: old && Number(old.lastVisit) || 0
+    };
   }
 
+  var state = load();
+  var learner = Bandit.create();
+  if (state.bandit) learner.fromJSON(state.bandit);
+
   function save() {
+    state.bandit = learner.toJSON();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) {}
   }
 
-  function valueOf(name) {
-    return typeof state.values[name] === 'number' ? state.values[name] : 0;
-  }
-
-  // Novelty falls with each recent repeat, so the robot stops
-  // doing the same thing over and over, and drifts back to it later.
-  function novelty(name) {
-    var repeats = 0;
-    for (var i = state.recent.length - 1; i >= 0; i--) {
-      if (state.recent[i] === name) repeats++;
-    }
-    return Math.pow(HABIT, repeats);
-  }
-
-  // Pick one option. Scores blend learned value with novelty, then a
-  // softmax draw keeps some exploration: the robot sometimes tries
-  // something it has not learned much about yet.
-  function choose(options) {
-    if (!options || !options.length) return null;
-    var scores = options.map(function (name) {
-      return valueOf(name) + 0.6 * novelty(name);
-    });
-    var max = Math.max.apply(null, scores);
-    var weights = scores.map(function (s) { return Math.exp((s - max) / TEMP); });
-    var total = weights.reduce(function (a, b) { return a + b; }, 0);
-    var r = Math.random() * total;
-    var pick = options[options.length - 1];
-    for (var i = 0; i < options.length; i++) {
-      r -= weights[i];
-      if (r <= 0) { pick = options[i]; break; }
-    }
-    state.recent.push(pick);
-    if (state.recent.length > MAX_MEMORY) state.recent.shift();
-    state.counts[pick] = (state.counts[pick] || 0) + 1;
+  function choose(options, context) {
+    var pick = learner.choose(options, context || {});
     save();
     return pick;
   }
 
-  // Credit the most recent choice with the outcome that followed it.
-  // Learns from each event by an amount that shrinks with experience.
   function observe(outcome) {
-    var last = state.recent[state.recent.length - 1];
-    if (!last || typeof outcome !== 'number') return;
-    var v = valueOf(last);
-    var n = state.counts[last] || 1;
-    var rate = LR / Math.sqrt(n);
-    state.values[last] = Math.max(-1, Math.min(1, v + rate * (outcome - v)));
-    save();
+    var ok = learner.observe(outcome);
+    if (ok) save();
+    return ok;
   }
 
-  // Called once per page view. Returning visitors are remembered.
   function recordVisit() {
     var now = Date.now();
-    var gap = now - (state.lastVisit || 0);
-    if (!state.lastVisit || gap > 30 * 60 * 1000) state.visits++;
+    if (!state.lastVisit || now - state.lastVisit > GAP_MS) state.visits++;
     state.lastVisit = now;
     save();
     return state.visits;
   }
+
+  // Persist the migrated state straight away, so the migration runs once.
+  save();
 
   window.RLBrain = {
     choose: choose,

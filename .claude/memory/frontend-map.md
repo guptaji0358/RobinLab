@@ -13,7 +13,7 @@ Plain HTML + vanilla JS (IIFEs, no modules). Line numbers ≈ 2026-11-06.
 | `presentations.html`       | 142                     | `presentations.js`, `names.js`    |
 | `skills.html`              | 150                     | `skills.js`, `names.js`           |
 | `music.html`               | 101                     | `music.js`                        |
-| `3d.html` `/3d`            | ~130                    | `viewer3d.js` (+ `css/viewer3d.css`) |
+| `3d.html` `/3d`            | ~130                    | `viewer3d.js`, `viewport3d.js`, `viewport3d-math.js` (+ `css/viewer3d.css`) |
 | `projects.html`            | ~290                    | none (links.js, site.js, fx.js)   |
 
 (Verify the exact `<script>` list with `grep -n "<script" scripts/root/<page>.html`.)
@@ -27,7 +27,8 @@ Plain HTML + vanilla JS (IIFEs, no modules). Line numbers ≈ 2026-11-06.
 - `main.js` (12) — tiny hub bootstrap.
 - `fx.js` (601) — visual effects: `boot` loader 20, `background` canvas 64, `hero` 213, `marquee` 292, `cursor` 308, `reveal` 394, `hscroll` 489, `scrollFx` 540. Pair: `css/fx.css`.
 - `motion.js` + `css/motion.css` — additive "kinetic layer", loaded after `fx.js` on all 8 pages, no shared state with it: pointer-velocity ink trail canvas (`.rlm-ink`), damped-spring chips/tags (`.pf-chips li, .pf-skills span, .project-tag`, via the `translate` property) with click/tap shockwave, device-tilt drift of `#fx-bg` (Android only; iOS skipped, needs a permission prompt). Off under reduced motion. `RLMotion.disable()/enable()`.
-- `viewer3d.js` — reads `assets/3d/manifest.json`; poster first, loads self-hosted `<model-viewer>` + Draco (`assets/vendor/`) on **View in 3D**: `loadLibrary`, `view3d`, `showViews`, `fallBack`.
+- `viewer3d.js` — reads `assets/3d/manifest.json`; poster first, loads self-hosted `<model-viewer>` + Draco (`assets/vendor/`) on **View in 3D**: `loadLibrary`, `view3d`, `showViewport`, `fallBack`.
+- `viewport3d.js` — camera navigation, gizmo, axes (`RLViewport.attach`); drives model-viewer's internal `scene.camera`. Pure maths in `viewport3d-math.js` (`tests/viewport3d.test.mjs`).
 - `music.js` (163) — audio player: `load` 59, `step` 78, `stopAll` 53.
 - `skills.js` (158) — `buildCard` 48, `copySkill` 111, `load` 130 (calls `/api/collection/skills`, `/skill`).
 - `presentations.js` (319) — `buildCard` 120, `render` 156, `openDeck` 182 (Office Web Viewer embed), `closeDeck` 243, `load` 284.

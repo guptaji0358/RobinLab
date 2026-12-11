@@ -25,10 +25,9 @@
         return meta.content.trim().replace(/\/+$/, "");
       }
     }
-    var l = loc || (typeof location !== "undefined" ? location : null);
-    if (l && (l.hostname === "localhost" || l.hostname === "127.0.0.1")) {
-      return "http://127.0.0.1:8001";
-    }
+    // Local dev: dev_server.py proxies /api/projects to the projects service on
+    // 127.0.0.1:8001, so the browser stays same-origin (no CORS). Production is
+    // same-origin too, via the Pages Function.
     return "";
   }
 
