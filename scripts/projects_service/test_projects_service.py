@@ -201,7 +201,15 @@ class ProjectsServiceTests(unittest.TestCase):
             self.assertEqual(p["contributors"], [])
             self.assertEqual(p["type"]["slug"], "desktop-app")
             self.assertEqual(p["built_with"], "Claude Code")
-            if p["slug"] in ("pywix", "codelens"):
+            if p["slug"] == "pywix":
+                self.assertEqual(
+                    p["ai_contributors"],
+                    [
+                        {"name": "Claude Code", "role": "AI Developer"},
+                        {"name": "ChatGPT", "role": "AI Prompt Engineer"},
+                    ],
+                )
+            elif p["slug"] == "codelens":
                 self.assertEqual(
                     p["ai_contributors"],
                     [
