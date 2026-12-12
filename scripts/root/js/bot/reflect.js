@@ -26,7 +26,11 @@
 
    Lessons never reach 'confirmed' here; that is M5 (validate.js).
 
-   API (module or window.RLBotReflect): label, extract, RULES, MIN_VISITS, STATUS
+   M6 (macros): proposeMacros(rows, lessons, { primitives, minVisits }) -> JSON text[]
+     candidate macros from repeated successful pairs whose options are confirmed.
+     Gated by sandbox.propose(); see the comment at proposeMacros.
+
+   API (module or window.RLBotReflect): label, extract, proposeMacros, RULES, MIN_VISITS, STATUS
 ------------------------------------------------------------------- */
 (function (root) {
   'use strict';
@@ -141,7 +145,68 @@
     return out;
   }
 
-  var api = { label: label, extract: extract, RULES: RULES, MIN_VISITS: MIN_VISITS, STATUS: STATUS, lessonKey: lessonKey, contextKey: contextKey };
+  /* M6: candidate macros from repeated successful sequences. Pure: returns JSON TEXT only.
+   The caller passes each text to sandbox.propose(), which parses it, checks it against the
+   primitive table and runs the trial. Nothing here reaches 'active' on its own.
+
+   A pair of consecutive episodes (A then B, same visit, both score > 0) is a candidate when:
+     - both options are primitives in opts.primitives (whitelist), and
+     - both options have a CONFIRMED lesson with positive polarity (M5 decides, not M2-M3), and
+     - the pair occurs in at least opts.minVisits distinct visits (default MIN_VISITS).
+   Output is deterministic: sorted by support, then by id. */
+  var MACRO_ID_OK = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+  function proposeMacros(rows, lessons, opts) {
+    var prims = opts && opts.primitives;
+    if (!prims || typeof prims.get !== 'function') throw new Error('proposeMacros: opts.primitives is required');
+    var minVisits = opts.minVisits || MIN_VISITS;
+    var confirmed = {};
+    (lessons || []).forEach(function (l) {
+      if (l && l.status === 'confirmed' && l.polarity > 0) confirmed[l.option] = true;
+    });
+
+    // Group valid episode rows by visit, in time order.
+    var byVisit = {};
+    (rows || []).filter(usable).forEach(function (row) {
+      (byVisit[row.visit] = byVisit[row.visit] || []).push(row.exp);
+    });
+
+    // Count distinct visits per ordered pair.
+    var pairs = {};
+    Object.keys(byVisit).forEach(function (visit) {
+      var eps = byVisit[visit].slice().sort(function (a, b) { return a.t - b.t; });
+      var seenHere = {};
+      for (var i = 0; i + 1 < eps.length; i++) {
+        var a = eps[i], b = eps[i + 1];
+        var A = a.action.option, B = b.action.option;
+        if (!(a.outcome.score > 0 && b.outcome.score > 0)) continue;
+        if (!confirmed[A] || !confirmed[B] || !prims.get(A) || !prims.get(B)) continue;
+        var k = A + '\u0000' + B;
+        if (seenHere[k]) continue;
+        seenHere[k] = true;
+        pairs[k] = pairs[k] || { steps: [A, B], visits: 0 };
+        pairs[k].visits += 1;
+      }
+    });
+
+    var out = [];
+    var ids = {};
+    Object.keys(pairs).map(function (k) { return pairs[k]; })
+      .filter(function (p) { return p.visits >= minVisits; })
+      .sort(function (x, y) { return y.visits - x.visits || (x.steps.join('>') < y.steps.join('>') ? -1 : 1); })
+      .forEach(function (p) {
+        var id = p.steps.map(function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }).join('-then-');
+        id = id.replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+        if (!MACRO_ID_OK.test(id) || ids[id]) return;
+        ids[id] = true;
+        out.push(JSON.stringify({ id: id, version: 1,
+          steps: p.steps.map(function (s) { return { primitive: s }; }) }));
+      });
+    return out;
+  }
+
+  var api = { label: label, extract: extract, proposeMacros: proposeMacros, RULES: RULES, MIN_VISITS: MIN_VISITS,
+    STATUS: STATUS, lessonKey: lessonKey, contextKey: contextKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RLBotReflect = api;
 })(this);
