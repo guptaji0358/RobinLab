@@ -66,6 +66,7 @@
   var Evaluate = window.RLBotEvaluate;
   var Experience = window.RLBotExperience;
   var Reflection = window.RLBotReflect;   // M2/M3: labels and lessons (reflect.js). Not the global Reflect.
+  var Retrieve = window.RLBotRetrieve;    // M4: lessons as bounded priors (retrieve.js)
   var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
 
   // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
@@ -117,6 +118,17 @@
         if (!semanticCache[k]) semanticCache[k] = all[k];
       });
     }).catch(function () {});
+  }
+  // Lessons (M3), warmed the same way. Read by choose() as priors (M4).
+  var lessonCache = [];
+  if (memory) {
+    memory.lessons().then(function (all) { lessonCache = all || []; }).catch(function () {});
+  }
+  // The experience context of the next choice, as M1 records it (same bands).
+  function experienceContext() {
+    var v = state.visits;
+    return { scrollBand: 'unknown', idleBand: 'unknown',
+      visitBand: v >= 2 ? 'return' : v === 1 ? 'first' : 'unknown' };
   }
   // Familiarity bias: an activity that has tended to engage this visitor across visits
   // is a little more likely; one that has been shown often and never engaged is less so.
@@ -174,7 +186,9 @@
       bias[o] = w;
     });
     if (!useBias) bias = null;
-    var pick = learner.choose(options, ctx, bias);
+    // Lessons as priors (M4). With no matching lesson this is empty and the draw is unchanged.
+    var priors = Retrieve && Reflection ? Retrieve.priorsFor(lessonCache, experienceContext(), options) : null;
+    var pick = learner.choose(options, ctx, bias, priors && Object.keys(priors).length ? priors : undefined);
     if (pick !== null && pick !== undefined) {
       var id = learner.lastChoiceId();
       pendingTags[id] = tags[pick] || [];
@@ -278,9 +292,9 @@
       var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now, visit: state.visits };
       if (exp) row.exp = exp;
       memory.record(row).then(function () {
-        // Lessons (M3): rule-based, from distinct visits only. Writes nothing the bandit reads.
+        // Lessons (M3): rule-based, from distinct visits only.
         if (Reflection && exp) {
-          return memory.updateLessons(Reflection.extract);
+          return memory.updateLessons(Reflection.extract).then(function (next) { lessonCache = next || []; });
         }
       }).catch(function () {});
       // Semantic memory: per-activity exposures and engagements, kept across visits.

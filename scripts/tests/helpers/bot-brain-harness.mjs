@@ -92,6 +92,7 @@ export async function loadBrain(opts = {}) {
   window.RLBotMemory = req(path.join(BOT_DIR, 'memory.js'));
   window.RLBotExperience = req(path.join(BOT_DIR, 'experience.js'));
   window.RLBotReflect = req(path.join(BOT_DIR, 'reflect.js'));
+  window.RLBotRetrieve = req(path.join(BOT_DIR, 'retrieve.js'));
 
   const semRows = {};
   for (const [k, v] of Object.entries(opts.semantic || {})) semRows[k] = { ...v };
