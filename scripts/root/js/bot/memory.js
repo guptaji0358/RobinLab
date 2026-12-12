@@ -151,15 +151,29 @@
     }
 
     // Semantic memory: what the robot has seen and how it responded.
-    async function bumpSemantic(id, outcome) {
-      var s = (await adapter.get('semantic', id)) || { exposures: 0, engagements: 0, lastSeen: 0 };
-      s.exposures += 1;
-      if (typeof outcome === 'number' && outcome > 0) s.engagements += 1;
-      s.lastSeen = Date.now();
-      await adapter.put('semantic', id, s);
-      return s;
+    // Writes are queued: a read-modify-write must not interleave with another one
+    // for the same affordance, or increments are lost.
+    var semQueue = Promise.resolve();
+    function bumpSemantic(id, outcome) {
+      var job = semQueue.then(async function () {
+        var s = (await adapter.get('semantic', id)) || { exposures: 0, engagements: 0, lastSeen: 0 };
+        s.exposures += 1;
+        if (typeof outcome === 'number' && outcome > 0) s.engagements += 1;
+        s.lastSeen = Date.now();
+        await adapter.put('semantic', id, s);
+        return s;
+      });
+      semQueue = job.catch(function () {});
+      return job;
     }
     function semantic(id) { return adapter.get('semantic', id); }
+    // Every affordance's counts, as { id: record }. Used to warm a synchronous cache.
+    async function semanticAll() {
+      var rows = await adapter.all('semantic');
+      var out = {};
+      rows.forEach(function (r) { out[r.key] = r.value; });
+      return out;
+    }
 
     // Procedural memory: macros are plain data, scored by outcome.
     function validMacro(m) {
@@ -230,7 +244,7 @@
 
     return {
       record: record, recentEpisodes: recentEpisodes, enforceCap: enforceCap,
-      bumpSemantic: bumpSemantic, semantic: semantic,
+      bumpSemantic: bumpSemantic, semantic: semantic, semanticAll: semanticAll,
       putMacro: putMacro, scoreMacro: scoreMacro,
       migrateBrain: migrateBrain, reset: reset, summaries: summaries, stats: stats
     };

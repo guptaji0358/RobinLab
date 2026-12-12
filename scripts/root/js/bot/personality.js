@@ -75,7 +75,20 @@
     return best;
   }
 
-  var api = { create: create, update: update, traits: traits, dominant: dominant,
+  // Multiplier for a draw: a trait above 0.5 boosts options tagged with it, below 0.5 damps them.
+  // STRENGTH 0.6 keeps a fully developed trait within 0.7x–1.3x, so it nudges, never dictates.
+  var STRENGTH = 0.6;
+  function biasFor(p, tags) {
+    var w = 1;
+    (tags || []).forEach(function (tag) {
+      (TAG_TO_TRAIT[tag] || []).forEach(function (t) {
+        w *= 1 + STRENGTH * 2 * (clamp01(p[t]) - 0.5);
+      });
+    });
+    return Math.max(0.1, w);
+  }
+
+  var api = { create: create, update: update, traits: traits, dominant: dominant, biasFor: biasFor,
     RATE: RATE, TRAITS: TRAITS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RLBotPersonality = api;

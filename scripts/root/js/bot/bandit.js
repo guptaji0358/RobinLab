@@ -34,6 +34,7 @@
   var HABIT = 0.9;        // penalty multiplier per recent repeat (0.7 swamped learning)
   var RECENT_MAX = 20;
   var PRIOR = 1;          // Beta(1, 1): no opinion yet
+  var PENDING_MAX = 32;   // choices still waiting for an outcome; older ones are dropped
 
   function defaultRng() { return Math.random(); }
 
@@ -74,7 +75,10 @@
 
     var beliefs = {};   // key: ctxKey + '#' + option -> { a, b, n }
     var recent = [];    // { key, option } most recent last
-    var last = null;    // last choice awaiting outcome
+    var pending = {};   // choice id -> belief key, awaiting an outcome
+    var pendingIds = []; // insertion order, so the oldest pending choice is dropped first
+    var nextId = 1;
+    var lastId = null;  // id of the most recent choice
 
     function slot(key) {
       return beliefs[key] || (beliefs[key] = { a: PRIOR, b: PRIOR, n: 0 });
@@ -86,31 +90,45 @@
       return n;
     }
 
-    function choose(options, context) {
+    // bias (optional): { option: multiplier }, applied to the draw. Traits use it
+    // to nudge choices without splitting the beliefs into more contexts.
+    function choose(options, context, bias) {
       if (!options || !options.length) return null;
       var ck = contextKey(context);
       var best = null, bestScore = -Infinity;
       for (var i = 0; i < options.length; i++) {
         var opt = options[i];
         var s = slot(ck + '#' + opt);
-        var draw = betaSample(s.a, s.b, rng) * Math.pow(habit, repeats(opt));
+        var w = bias && typeof bias[opt] === 'number' && bias[opt] > 0 ? bias[opt] : 1;
+        var draw = betaSample(s.a, s.b, rng) * w * Math.pow(habit, repeats(opt));
         if (draw > bestScore) { bestScore = draw; best = opt; }
       }
       recent.push({ option: best, key: ck + '#' + best });
       if (recent.length > RECENT_MAX) recent.shift();
-      last = { key: ck + '#' + best };
+      // Each choice gets its own id, so an outcome credits the choice it followed,
+      // even when other choices were made in between (idle clips, wander moves).
+      lastId = nextId++;
+      pending[lastId] = ck + '#' + best;
+      pendingIds.push(lastId);
+      if (pendingIds.length > PENDING_MAX) delete pending[pendingIds.shift()];
       return best;
     }
 
-    function observe(outcome) {
-      if (!last || typeof outcome !== 'number' || !isFinite(outcome)) return false;
+    function lastChoiceId() { return lastId; }
+
+    // observe(outcome, id?): credits choice `id`, or the most recent choice if no id.
+    function observe(outcome, id) {
+      var target = id === undefined || id === null ? lastId : id;
+      if (target === null || !(target in pending)) return false;
+      if (typeof outcome !== 'number' || !isFinite(outcome)) return false;
       var p = Math.min(1, Math.max(0, (outcome + 1) / 2));
-      var s = slot(last.key);
+      var s = slot(pending[target]);
       // Decay this belief a little, then add the new evidence.
       s.a = s.a * discount + p;
       s.b = s.b * discount + (1 - p);
       s.n += 1;
-      last = null;
+      delete pending[target];
+      pendingIds = pendingIds.filter(function (x) { return x !== target; });
       return true;
     }
 
@@ -127,11 +145,24 @@
       if (!obj || typeof obj !== 'object' || !obj.beliefs) return false;
       beliefs = obj.beliefs;
       recent = Array.isArray(obj.recent) ? obj.recent.slice(-RECENT_MAX) : [];
-      last = null;
+      pending = {};
+      pendingIds = [];
+      lastId = null;
       return true;
     }
 
-    return { choose: choose, observe: observe, belief: belief, toJSON: toJSON, fromJSON: fromJSON };
+    // How many of the last `window` choices were this option (any context).
+    function recentRepeats(option, window) {
+      var n = typeof window === 'number' ? window : RECENT_MAX;
+      var c = 0;
+      for (var i = recent.length - 1, seen = 0; i >= 0 && seen < n; i--, seen++) {
+        if (recent[i].option === option) c++;
+      }
+      return c;
+    }
+
+    return { choose: choose, observe: observe, belief: belief, lastChoiceId: lastChoiceId,
+      recentRepeats: recentRepeats, toJSON: toJSON, fromJSON: fromJSON };
   }
 
   var api = { create: create, betaSample: betaSample, contextKey: contextKey };

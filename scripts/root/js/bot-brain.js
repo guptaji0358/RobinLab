@@ -28,6 +28,7 @@
   var OLD_KEY = 'rl-bot-brain';
   var MIGRATE_CAP = 20;   // old counts are capped so old habits do not outweigh new ones
   var GAP_MS = 30 * 60 * 1000;
+  var NOVELTY_WINDOW = 4;   // choices looked back over when judging repetition
 
   function readJSON(key) {
     try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (err) { return null; }
@@ -59,25 +60,189 @@
     };
   }
 
+  var Drives = window.RLBotDrives;
+  var Memory = window.RLBotMemory;
+  var Personality = window.RLBotPersonality;
+  var Evaluate = window.RLBotEvaluate;
+  var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
+
+  // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
+  // so production uses Math.random and the familiarity bias as shipped.
+  var config = window.RLBotConfig || {};
+  var USE_FAMILIARITY = config.familiarity !== false;
+
   var state = load();
-  var learner = Bandit.create();
+  var learner = Bandit.create(config.rng ? { rng: config.rng } : undefined);
   if (state.bandit) learner.fromJSON(state.bandit);
+
+  // Traits are learned from responses to tagged choices and bias the draws (see choose).
+  if (!state.personality || typeof state.personality !== 'object') {
+    state.personality = Personality ? Personality.create() : null;
+  }
+  // Tags of choices still waiting for an outcome, so the trait update sees the same tags.
+  var pendingTags = {};
+  // What each waiting choice was, and how urgent the robot's worst need was when it chose.
+  // observe() needs both to judge the consequence of the choice (relief, repetition).
+  var pendingInfo = {};
+
+  // Needs persist between visits. Missing or old data starts from the drives' own prior.
+  if (!state.drives || typeof state.drives !== 'object') state.drives = Drives ? Drives.create() : null;
+  if (!state.drivesAt) state.drivesAt = Date.now();
+
+  // Recall: a small synchronous summary of how each activity has gone lately.
+  // Derived from the same consequences that are written to long-term memory,
+  // kept here because choose() is synchronous and memory (IndexedDB) is not.
+  // { option: mean consequence in [-1, 1] }, exponentially weighted.
+  if (!state.recall || typeof state.recall !== 'object') state.recall = {};
+  var RECALL_RATE = 0.25;      // weight of the newest consequence
+  var RECALL_STRENGTH = 0.5;   // how far a remembered mean can tilt a draw (0.5x to 1.5x)
+
+  // Long-term memory (IndexedDB). Optional: without it the robot still learns from the bandit.
+  var memory = null;
+  if (Memory && window.indexedDB) {
+    try {
+      memory = Memory.create(Memory.idbAdapter(window.indexedDB));
+      memory.migrateBrain(localStorage).catch(function () {});
+    } catch (err) { memory = null; }
+  }
+
+  // Semantic memory, warmed from IndexedDB so choose() can read it synchronously.
+  // { option: { exposures, engagements, lastSeen } }
+  var semanticCache = {};
+  if (memory) {
+    memory.semanticAll().then(function (all) {
+      Object.keys(all).forEach(function (k) {
+        if (!semanticCache[k]) semanticCache[k] = all[k];
+      });
+    }).catch(function () {});
+  }
+  // Familiarity bias: an activity that has tended to engage this visitor across visits
+  // is a little more likely; one that has been shown often and never engaged is less so.
+  // Smoothed engagement rate, so a new activity (no data) is neutral.
+  var FAMILIAR_STRENGTH = 0.4; // 0.8x to 1.2x at the extremes
+  function familiarity(option) {
+    var s = semanticCache[option];
+    if (!s || !s.exposures) return 1;
+    var rate = (s.engagements + 1) / (s.exposures + 2);
+    return 1 + FAMILIAR_STRENGTH * (rate - 0.5);
+  }
 
   function save() {
     state.bandit = learner.toJSON();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) {}
   }
 
-  function choose(options, context) {
-    var pick = learner.choose(options, context || {});
+  // Bring the needs up to date with the time since they were last saved.
+  function currentDrives() {
+    if (!Drives || !state.drives) return null;
+    var now = Date.now();
+    var dt = Math.min(MAX_ELAPSED_S, Math.max(0, (now - state.drivesAt) / 1000));
+    state.drives = Drives.tick(state.drives, dt);
+    state.drivesAt = now;
+    return state.drives;
+  }
+
+  // Context is discrete on purpose: the dominant need, whether it is urgent,
+  // and whether this is a return visit (a visitor who came back behaves differently).
+  function contextFrom(drives) {
+    var ctx = { returning: state.visits >= 2 ? 'yes' : 'no' };
+    if (!drives) return ctx;
+    var top = Drives.dominant(drives);
+    ctx.need = top;
+    ctx.urgent = drives[top] >= 0.6 ? 'yes' : 'no';
+    return ctx;
+  }
+
+  // opts.tags: { option: [tags] }. Tags tie a choice to traits (playful, calm, ...).
+  // The learned traits bias the draw, so experience shapes what gets picked next.
+  function choose(options, context, opts) {
+    var drives = currentDrives();
+    var ctx = Object.assign({}, contextFrom(drives), context || {});
+    var tags = (opts && opts.tags) || {};
+    var bias = {};
+    var useBias = false;
+    options.forEach(function (o) {
+      var w = 1;
+      if (Personality && state.personality) { w *= Personality.biasFor(state.personality, tags[o]); useBias = true; }
+      // Experience: an activity that has gone badly lately is less likely to be picked now.
+      var r = state.recall[o];
+      if (r) { w *= Math.max(0.5, Math.min(1.5, 1 + RECALL_STRENGTH * r.mean)); useBias = true; }
+      // Long-term: what has engaged this visitor across visits.
+      if (USE_FAMILIARITY && semanticCache[o]) { w *= familiarity(o); useBias = true; }
+      bias[o] = w;
+    });
+    if (!useBias) bias = null;
+    var pick = learner.choose(options, ctx, bias);
+    if (pick !== null && pick !== undefined) {
+      var id = learner.lastChoiceId();
+      pendingTags[id] = tags[pick] || [];
+      pendingInfo[id] = { option: pick, urgency: drives ? drives[Drives.dominant(drives)] : 0 };
+    }
     save();
     return pick;
   }
 
-  function observe(outcome) {
-    var ok = learner.observe(outcome);
-    if (ok) save();
-    return ok;
+  // The id of the most recent choice, to pass to observe() later.
+  function lastId() { return learner.lastChoiceId(); }
+
+  // observe(outcome, id?): credits choice `id` (default: the most recent choice).
+  // The bandit is credited with the choice's consequence, not the raw reaction:
+  //   engaged        the visitor responded (outcome > 0)
+  //   urgencyBefore  worst need when the robot chose
+  //   urgencyAfter   worst need after the engagement satisfied its needs
+  //   repeats        how often this option was just chosen (habituation)
+  // So an activity is worth more when it relieves a need, and less each time it is repeated.
+  function consequence(outcome, info, nextDrives) {
+    if (!Evaluate || !info) return outcome;
+    var after = Drives && nextDrives ? nextDrives[Drives.dominant(nextDrives)] : info.urgency;
+    return Evaluate.evaluate({
+      engaged: outcome > 0,
+      urgencyBefore: info.urgency,
+      urgencyAfter: after,
+      repeats: learner.recentRepeats(info.option, NOVELTY_WINDOW)
+    }).score;
+  }
+
+  // observe(outcome, id?): credits choice `id` (default: the most recent choice).
+  function observe(outcome, id) {
+    var target = id === undefined || id === null ? learner.lastChoiceId() : id;
+    var tags = pendingTags[target] || [];
+    var info = pendingInfo[target] || null;
+    delete pendingTags[target];
+    delete pendingInfo[target];
+    if (typeof outcome !== 'number' || !isFinite(outcome)) return false;
+
+    // Engagement satisfies needs; boredom with no engagement leaves them as they are.
+    var nextDrives = state.drives;
+    if (Drives && nextDrives && outcome > 0) {
+      nextDrives = Drives.satisfy(nextDrives, 'stimulation', 0.5 * outcome);
+      nextDrives = Drives.satisfy(nextDrives, 'curiosity', 0.3 * outcome);
+      nextDrives = Drives.satisfy(nextDrives, 'sociability', 0.4 * outcome);
+    }
+    var score = consequence(outcome, info, nextDrives);
+    var ok = learner.observe(score, target);
+    if (!ok) return false;
+
+    state.drives = nextDrives;
+    if (info) {
+      var r = state.recall[info.option] || { mean: 0, n: 0 };
+      state.recall[info.option] = { mean: r.mean + RECALL_RATE * (score - r.mean), n: r.n + 1 };
+    }
+    if (Personality && state.personality && tags.length) {
+      state.personality = Personality.update(state.personality, [{ tags: tags, outcome: outcome }]);
+    }
+    if (memory) {
+      memory.record({ kind: 'activity', subject: info ? info.option : '', outcome: score,
+        t: Date.now() }).catch(function () {});
+      // Semantic memory: per-activity exposures and engagements, kept across visits.
+      if (info && info.option) {
+        memory.bumpSemantic(info.option, outcome).then(function (s) {
+          semanticCache[info.option] = s;
+        }).catch(function () {});
+      }
+    }
+    save();
+    return true;
   }
 
   function recordVisit() {
@@ -94,7 +259,9 @@
   window.RLBrain = {
     choose: choose,
     observe: observe,
+    lastId: lastId,
     recordVisit: recordVisit,
-    visits: function () { return state.visits; }
+    visits: function () { return state.visits; },
+    traits: function () { return Personality && state.personality ? Personality.traits(state.personality) : null; }
   };
 })();

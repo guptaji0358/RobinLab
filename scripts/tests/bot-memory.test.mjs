@@ -30,6 +30,29 @@ test('folded events survive as summary counts', async () => {
   assert.deepEqual(sum.blink, { n: 1, total: 0.5 });
 });
 
+test('semantic memory carries over to a later visit on the same store', async () => {
+  const adapter = M.memoryAdapter();
+  const visit1 = M.create(adapter);
+  await visit1.bumpSemantic('card:motiva', 0.8);
+  // A new visit is a new memory instance over the same persisted store.
+  const visit2 = M.create(adapter);
+  const s = await visit2.bumpSemantic('card:motiva', 0.4);
+  assert.equal(s.exposures, 2, 'exposures accumulate across visits');
+  assert.equal(s.engagements, 2);
+  assert.equal((await visit2.semantic('card:motiva')).exposures, 2);
+  const all = await visit2.semanticAll();
+  assert.deepEqual(Object.keys(all), ['card:motiva']);
+  assert.equal(all['card:motiva'].engagements, 2);
+});
+
+test('concurrent semantic bumps are not lost', async () => {
+  const mem = fresh();
+  await Promise.all(Array.from({ length: 20 }, (_, i) => mem.bumpSemantic('card:motiva', i % 2 ? 0.5 : -0.5)));
+  const s = await mem.semantic('card:motiva');
+  assert.equal(s.exposures, 20);
+  assert.equal(s.engagements, 10);
+});
+
 test('semantic memory counts exposures and engagements per affordance', async () => {
   const mem = fresh();
   await mem.bumpSemantic('card:motiva', 0.6);
