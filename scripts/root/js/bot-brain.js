@@ -65,6 +65,7 @@
   var Personality = window.RLBotPersonality;
   var Evaluate = window.RLBotEvaluate;
   var Experience = window.RLBotExperience;
+  var Reflection = window.RLBotReflect;   // M2/M3: labels and lessons (reflect.js). Not the global Reflect.
   var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
 
   // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
@@ -274,9 +275,14 @@
     if (memory) {
       var now = Date.now();
       var exp = buildExperience(target, info, judged, score, now);
-      var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now };
+      var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now, visit: state.visits };
       if (exp) row.exp = exp;
-      memory.record(row).catch(function () {});
+      memory.record(row).then(function () {
+        // Lessons (M3): rule-based, from distinct visits only. Writes nothing the bandit reads.
+        if (Reflection && exp) {
+          return memory.updateLessons(Reflection.extract);
+        }
+      }).catch(function () {});
       // Semantic memory: per-activity exposures and engagements, kept across visits.
       if (info && info.option) {
         memory.bumpSemantic(info.option, outcome).then(function (s) {

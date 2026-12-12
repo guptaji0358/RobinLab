@@ -1,11 +1,12 @@
 /* ------------------------------------------------------------------
    bot/memory.js — the robot's persistent memory. Local only.
 
-   Four stores, all behind a small async adapter:
+   Five stores, all behind a small async adapter:
      episodes    bounded log of recent events, each with an importance
      semantic    per-affordance counters (exposures, engagements, last seen)
      procedural  learned macros (data only), each with a score history
      meta        small key/value: the migrated brain, reset markers
+     lessons     M3: rule-based lessons with status, support, contradictions (see reflect.js)
 
    Episode rows may carry `exp`, a full experience record (experience.js, v1).
    Rows without it are older rows and stay valid.
@@ -28,7 +29,8 @@
 (function (root) {
   'use strict';
 
-  var STORES = ['episodes', 'semantic', 'procedural', 'meta'];
+  var STORES = ['episodes', 'semantic', 'procedural', 'meta', 'lessons'];
+  var DB_VERSION = 2;          // v2 adds the 'lessons' store (M3). Upgrade keeps existing stores.
   var EPISODE_CAP = 300;       // raw events kept
   var SCORE_HISTORY = 20;      // scores kept per macro
   var MACRO_MIN_RUNS = 8;      // a macro is judged only after this many runs
@@ -52,7 +54,7 @@
   function idbAdapter(idb, name) {
     name = name || 'rl-bot';
     var dbp = new Promise(function (resolve, reject) {
-      var req = idb.open(name, 1);
+      var req = idb.open(name, DB_VERSION);
       req.onupgradeneeded = function () {
         var db = req.result;
         STORES.forEach(function (s) { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s); });
@@ -124,6 +126,8 @@
       };
       // Optional full experience record (see experience.js). Rows written before it existed have none.
       if (ev.exp && typeof ev.exp === 'object') row.exp = ev.exp;
+      // Visit number (M3): lessons count distinct visits, not repeated events.
+      if (Number.isInteger(ev.visit) && ev.visit >= 0) row.visit = ev.visit;
       await adapter.put('episodes', id, row);
       await enforceCap();
       return id;
@@ -211,6 +215,25 @@
 
     function mean(xs) { return xs.reduce(function (a, b) { return a + b; }, 0) / xs.length; }
 
+    // Lessons (M3). update(episodes, storedLessons) -> lessons to write, e.g. reflect.extract.
+    // Queued like semantic writes, so two reflections cannot overwrite each other's visits.
+    var lessonQueue = Promise.resolve();
+    function updateLessons(update) {
+      var job = lessonQueue.then(async function () {
+        await ready;
+        var episodes = (await recentEpisodes(EPISODE_CAP)) || [];
+        var stored = (await adapter.all('lessons')).map(function (r) { return r.value; });
+        var next = update(episodes, stored) || [];
+        for (var i = 0; i < next.length; i++) await adapter.put('lessons', next[i].key, next[i]);
+        return next;
+      });
+      lessonQueue = job.catch(function () {});
+      return job;
+    }
+    async function lessons() {
+      return (await adapter.all('lessons')).map(function (r) { return r.value; });
+    }
+
     // Migrate the old localStorage bot brain once. storageLike needs getItem.
     async function migrateBrain(storageLike) {
       if (await adapter.get('meta', 'migrated')) return false;
@@ -259,6 +282,7 @@
       record: record, recentEpisodes: recentEpisodes, enforceCap: enforceCap,
       bumpSemantic: bumpSemantic, semantic: semantic, semanticAll: semanticAll,
       putMacro: putMacro, scoreMacro: scoreMacro,
+      updateLessons: updateLessons, lessons: lessons,
       migrateBrain: migrateBrain, reset: reset, summaries: summaries, stats: stats, counts: counts
     };
   }

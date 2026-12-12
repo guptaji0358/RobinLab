@@ -1,10 +1,14 @@
 # Corner bot: autonomous intelligence — feasibility and architecture
 
-Status: **M1 done (experience record, outcome scoring, dev snapshot). The bot has a contextual
-bandit, IndexedDB episodic memory and one structured experience record per scored activity.** Nothing
-reads episodes back yet: no retrieval, lessons or priors (M2 onward, see `new-feature/04-roadmap.md`).
-Baseline: `node --test scripts/tests/bot-*.test.mjs` passes 66 tests before M1; M1 adds
-`bot-experience-record.test.mjs` (15 tests).
+Status: **M1 done (experience record, outcome scoring, dev snapshot). M3 done (lessons with status,
+support and contradictions, from distinct visits only). The bot has a contextual bandit, IndexedDB
+episodic memory (DB v2 with a `lessons` store), one experience record per scored activity, and
+rule-based lessons stored as `hypothesis`.** Lessons are not read back yet: `choose()` does not use
+them (M4), and nothing confirms them (M5). See `new-feature/04-roadmap.md`.
+M2 caveat: `reflect.js` holds the M2 label rules because M3 needs them, but the M2 acceptance test (a
+hand-labelled 50-case set) has not been run.
+Baseline: `node --test scripts/tests/bot-*.test.mjs` passes 66 tests before M1. M1 adds
+`bot-experience-record.test.mjs` (15 tests); M3 adds `bot-lessons.test.mjs` (14 tests). Total: 95.
 Scope of this document: what the existing bot can and cannot do, what the website can offer as a
 world, and the architecture it is built on.
 
