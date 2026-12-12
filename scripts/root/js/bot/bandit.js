@@ -104,7 +104,9 @@
         var s = slot(ck + '#' + opt);
         var w = bias && typeof bias[opt] === 'number' && bias[opt] > 0 ? bias[opt] : 1;
         var p = betaSample(s.a, s.b, rng);
-        if (priors && typeof priors[opt] === 'number') p = Math.min(1, Math.max(0, p + priors[opt]));
+        // Tie fix v2 (new-feature/reports/tie-fix-v2-result.md): no lower clamp, so a prior can
+        // push an option below zero and it ranks below others instead of tying at 0.
+        if (priors && typeof priors[opt] === 'number') p = Math.min(1, p + priors[opt]);
         var draw = p * w * Math.pow(habit, repeats(opt));
         if (draw > bestScore) { bestScore = draw; best = opt; }
       }
