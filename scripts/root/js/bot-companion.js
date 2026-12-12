@@ -23,15 +23,19 @@
   var reduceQuery = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   var PRI = { idle: 1, reaction: 2, expression: 3 };
   var BASE = 'EXPR_Neutral';
+  // tags link a clip to a trait (js/bot/personality.js): a clip the visitor
+  // responds to pulls its traits toward playful, calm, curious, ...
   var IDLE = {
-    ANIM_Blink:      { cooldown: 2500,  looks: false },
-    ANIM_Look_Left:  { cooldown: 12000, looks: true },
-    ANIM_Look_Right: { cooldown: 12000, looks: true },
-    ANIM_Head_Tilt:  { cooldown: 18000, looks: true },
-    ANIM_Eyes_Dart:  { cooldown: 10000, looks: true },
-    ANIM_Look_Around:{ cooldown: 30000, looks: true }
+    ANIM_Blink:      { cooldown: 2500,  looks: false, tags: ['still'] },
+    ANIM_Look_Left:  { cooldown: 12000, looks: true,  tags: ['looking'] },
+    ANIM_Look_Right: { cooldown: 12000, looks: true,  tags: ['looking'] },
+    ANIM_Head_Tilt:  { cooldown: 18000, looks: true,  tags: ['looking', 'expressive'] },
+    ANIM_Eyes_Dart:  { cooldown: 10000, looks: true,  tags: ['looking', 'expressive'] },
+    ANIM_Look_Around:{ cooldown: 30000, looks: true,  tags: ['looking'] }
   };
   var IDLE_NAMES = Object.keys(IDLE);
+  var IDLE_TAGS = {};
+  IDLE_NAMES.forEach(function (n) { IDLE_TAGS[n] = IDLE[n].tags; });
   var INACTIVE_MS = 60000;      // no user activity for this long → sleepy
   var GREET_KEY = 'rl-bot-last-visit';
   var GREET_GAP = 60 * 60 * 1000; // a return visit is one that is an hour or more after the last
@@ -109,8 +113,16 @@
 
   // The learner (js/bot-brain.js) chooses among the clips that are
   // eligible right now. Cooldowns and reduced-motion still apply.
-  var pendingIdle = null;      // { name, at, credited } awaiting its outcome
+  // Every choice (a clip, a move, or staying put) waits in `pending` under the id
+  // the brain gave it, so a visitor's response credits the choice it followed.
+  var pending = [];            // { id, at } awaiting an outcome, oldest first
   var WATCH_MS = 4000;         // how long a visitor response counts as a reaction
+
+  function track(id) {
+    if (id === null || id === undefined) return;
+    pending.push({ id: id, at: Date.now() });
+    if (pending.length > 16) pending.shift();
+  }
 
   function pickIdle() {
     var now = Date.now();
@@ -120,15 +132,30 @@
       return !lastAt[n] || now - lastAt[n] >= IDLE[n].cooldown;
     });
     if (!pool.length) return null;
-    return window.RLBrain ? RLBrain.choose(pool) : pool[Math.floor(Math.random() * pool.length)];
+    return window.RLBrain ? RLBrain.choose(pool, null, { tags: IDLE_TAGS }) : pool[Math.floor(Math.random() * pool.length)];
   }
 
-  // Score the last idle choice: a visitor's response within WATCH_MS is
-  // engagement (+1); silence afterwards is mild boredom (-0.2).
-  function creditIdle(outcome) {
-    if (!pendingIdle || pendingIdle.credited || !window.RLBrain) return;
-    pendingIdle.credited = true;
-    RLBrain.observe(outcome);
+  // A visitor's response within WATCH_MS credits every waiting choice with +1.
+  function creditPending() {
+    if (!window.RLBrain || !pending.length) return;
+    var now = Date.now();
+    var keep = [];
+    pending.forEach(function (p) {
+      if (now - p.at <= WATCH_MS) RLBrain.observe(1, p.id);
+      else keep.push(p);
+    });
+    pending = keep;
+  }
+
+  // Choices that waited WATCH_MS without a response get mild boredom (-0.2).
+  function expirePending() {
+    if (!window.RLBrain || !pending.length) return;
+    var now = Date.now();
+    pending = pending.filter(function (p) {
+      if (now - p.at <= WATCH_MS) return true;
+      RLBrain.observe(-0.2, p.id);
+      return false;
+    });
   }
 
   // --- the site is the home: roam the page margins -------------------
@@ -143,13 +170,13 @@
     if (W < CONTENT_W + 2 * (BOT_W + 2 * EDGE) || !viewer) return [];
     var left = (W - CONTENT_W) / 2;
     var right = left + CONTENT_W;
-    var docH = document.documentElement.scrollHeight;
     var out = [];
     var heads = document.querySelectorAll('main section h2, main h2');
     var seen = {};
     for (var i = 0; i < heads.length && out.length < 6; i++) {
-      var y = heads[i].getBoundingClientRect().top + window.scrollY;
-      y = Math.max(EDGE, Math.min(y, docH - BOT_H - EDGE));
+      // Viewport coordinates: the bot is position: fixed, so it must stay on screen.
+      var y = heads[i].getBoundingClientRect().top;
+      y = Math.max(EDGE, Math.min(y, window.innerHeight - BOT_H - EDGE));
       var key = Math.round(y / 40);
       if (seen[key]) continue;
       seen[key] = true;
@@ -161,7 +188,7 @@
 
   function moveTo(a) {
     viewer.style.transition = 'left .9s ease, top .9s ease';
-    viewer.style.position = 'absolute';
+    viewer.style.position = 'fixed';
     viewer.style.right = 'auto';
     viewer.style.bottom = 'auto';
     viewer.style.left = a.x + 'px';
@@ -174,24 +201,19 @@
     var spots = anchors();
     if (!spots.length || !window.RLBrain) return;
     var ids = ['stay'].concat(spots.map(function (s) { return s.id; }));
+    expirePending();
     var pick = RLBrain.choose(ids);
-    if (pick === 'stay' || !pick) return;
+    if (!pick) return;
+    track(RLBrain.lastId());   // 'stay' is a choice too, so the learner sees its outcome
+    if (pick === 'stay') return;
     var target = spots.filter(function (s) { return s.id === pick; })[0];
     if (!target) return;
-    checkIdleOutcome();
-    pendingIdle = { name: 'MOVE:' + pick, at: Date.now(), credited: false };
     moveTo(target);
   }
 
   function scheduleWander() {
     clearTimeout(wanderTimer);
     wanderTimer = setTimeout(function () { wander(); scheduleWander(); }, 25000 + Math.random() * 25000);
-  }
-
-  function checkIdleOutcome() {
-    if (pendingIdle && !pendingIdle.credited && Date.now() - pendingIdle.at >= WATCH_MS) {
-      creditIdle(-0.2);
-    }
   }
 
   function scheduleIdle() {
@@ -202,9 +224,9 @@
     idleTimer = setTimeout(function idleTick() {
       idleTimer = null;
       if (document.hidden || sleeping || current) return scheduleIdle();
-      checkIdleOutcome();
+      expirePending();
       var pick = pickIdle();
-      if (pick && play(pick, PRI.idle)) pendingIdle = { name: pick, at: Date.now(), credited: false };
+      if (pick && play(pick, PRI.idle) && window.RLBrain) track(RLBrain.lastId());
       scheduleIdle();
     }, delay);
   }
@@ -213,9 +235,7 @@
 
   function markActive() {
     lastActivity = Date.now();
-    if (pendingIdle && !pendingIdle.credited && Date.now() - pendingIdle.at <= WATCH_MS) {
-      creditIdle(1);
-    }
+    creditPending();
     if (sleeping) {
       sleeping = false;
       clearTimeout(sleepTimer);
