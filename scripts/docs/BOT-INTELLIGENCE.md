@@ -1,17 +1,35 @@
 # Corner bot: autonomous intelligence — feasibility and architecture
 
-Status: **stages 1–4 (inspection, feasibility, gap list, design). No runtime code written yet.**
+Status: **M1 done (experience record, outcome scoring, dev snapshot). The bot has a contextual
+bandit, IndexedDB episodic memory and one structured experience record per scored activity.** Nothing
+reads episodes back yet: no retrieval, lessons or priors (M2 onward, see `new-feature/04-roadmap.md`).
+Baseline: `node --test scripts/tests/bot-*.test.mjs` passes 66 tests before M1; M1 adds
+`bot-experience-record.test.mjs` (15 tests).
 Scope of this document: what the existing bot can and cannot do, what the website can offer as a
-world, and a proposed architecture that builds on what is already there.
+world, and the architecture it is built on.
 
-## 1. What exists today (inspected 2026-12-11)
+## 1. What exists today (updated for M1, 2026-12-12)
 
 | Piece | File | What it does |
 | --- | --- | --- |
 | Viewer | `scripts/root/js/bot.js` | Mounts a `<model-viewer>` (vendored 4.4.0) in the bottom-right corner. GLB is fetched from a public Vercel Blob URL (`scripts/root/js/links.js:76`), not from the repo. |
-| Executor | `scripts/root/js/bot-companion.js` | Plays one GLB clip at a time. 6 idle clips (blink, look L/R, head tilt, eye dart, look around) and 8 expressions (`EXPR_*`), priority idle < reaction < expression, cooldowns, inactivity → `EXPR_Sleepy`, greeting on return visit. |
-| Learner | `scripts/root/js/bot-brain.js` | The only learning code. Softmax over `value + novelty`, where novelty decays with recent repeats (habituation). After a choice it watches 4 s for engagement (move/click/scroll) and nudges the value. Stored in `localStorage` key `rl-bot-brain`, capped at 40 recent choices. |
-| Memory | `localStorage` only | `rl-bot-brain` (values, counts, visits), `rl-bot-last-visit`. No IndexedDB. |
+| Executor | `scripts/root/js/bot-companion.js` | Plays one GLB clip at a time. 6 idle clips (blink, look L/R, head tilt, eye dart, look around) and 8 expressions (`EXPR_*`), priority idle < reaction < expression, cooldowns, inactivity → `EXPR_Sleepy`, greeting on return visit. Calls `RLBrain.choose` and `RLBrain.observe`. |
+| Glue | `scripts/root/js/bot-brain.js` | `choose()`, `observe()`, `recordVisit()`, `visits()`, `traits()`. Builds the context (dominant need, urgency, return visit), adds the bias (traits, recent consequence, familiarity), calls the bandit, and writes one experience record per scored activity. Dev-only `RLBotDebug.snapshot()` behind `?botdebug=1`. |
+| Bandit | `scripts/root/js/bot/bandit.js` | Contextual Thompson sampling with decay and habituation. Its state is kept in `localStorage` key `rl-bot-bandit` (v2, with the bandit, visits, drives, personality and recall). Old `rl-bot-brain` (v1) is migrated once and left in place. |
+| Evaluation | `scripts/root/js/bot/evaluate.js` | Pure. Turns an activity into `score` in [-1, 1] and `parts` {engagement, relief, novelty} from engagement, urgency before/after and repeats. Weights are fixed config. |
+| Experience record | `scripts/root/js/bot/experience.js` | Pure. `build()` makes a v1 record `{ v, id, t, context, action, outcome, evidence }` and throws if it is invalid. `validate()` rejects NaN, out-of-range values, wrong types, missing and unknown keys. `readRow()` returns a v1 record, or a `legacy` view for rows written before M1. |
+| Episodic memory | `scripts/root/js/bot/memory.js` | IndexedDB `rl-bot` (async adapter; a Map in tests). Four stores: `episodes` (cap 300; the least important, oldest rows are folded into per-kind counts in `meta`), `semantic` (per-activity exposures and engagements), `procedural` (macros, not yet produced), `meta`. An episode row may carry `exp`, the v1 record. |
+| Sandbox | `scripts/root/js/bot/sandbox.js` | Macro proposals as text → shape check → trial → promote or reject. Nothing produces candidates yet. |
+| Options, drives, perception, world, primitives, personality | `scripts/root/js/bot/*.js` | Candidate activities, internal needs (urgency 0–1), page state (scroll, visibility, idle), affordances, whitelisted primitives, learned trait biases. |
+
+Per observed outcome (`RLBrain.observe`), in order:
+
+1. The consequence is judged by `evaluate.js` (`judge()` in `bot-brain.js`). That score goes to the bandit.
+2. If the choice had a pending judgement, `experience.build()` makes the record. Its context bands are
+   `scrollBand: 'unknown'` and `idleBand: 'unknown'` (the brain does not receive perception), and
+   `visitBand` is `first`, `return` or `unknown`. `clipKind` is `idle` for `stay`, otherwise `clip`.
+3. `memory.record()` writes the episode row with the record in `exp`. An invalid record is counted as
+   `rejected` and the row is still written without `exp`.
 
 Observations that change the design:
 
@@ -24,13 +42,19 @@ Observations that change the design:
 3. **The "world" is the website.** There are no 3D props, rooms or objects in the scene. The
    robot can only perceive page state it can read: scroll position, viewport, pointer, visibility,
    which project cards exist, time of day, and return visits.
-4. **Learning is real but tiny.** `bot-brain.js` changes future choice probabilities, so it meets the
-   "measurable change in future behaviour" bar. It has one context (none) and one reward signal
-   (engagement). It has no episodic memory, no context, and no personality.
+4. **Learning is real but narrow.** `bot-brain.js` changes future choice probabilities through the
+   bandit, with a context of dominant need, urgency and return visit, and a bias from traits, recent
+   consequence and familiarity. The learner reads only the consequence score, not the episodes.
 5. **`/root/bot.glb` (122 MB) sits untracked at the repo root.** It must stay out of git. The
    deployed model is the Blob URL. Do not commit it.
-6. **Persistence is `localStorage`**, which is synchronous, about 5 MB per origin, and holds only
-   strings. It is adequate for the current state but not for an event log.
+6. **Persistence is split.** Bandit and drives state is in `localStorage` (synchronous, about 5 MB per
+   origin). Episodes and semantic counts are in IndexedDB. The bandit cannot read IndexedDB synchronously,
+   so the familiarity bias is warmed from IndexedDB asynchronously. That makes choices with
+   familiarity on depend on timing, while choices with familiarity off are reproducible for a fixed seed.
+
+Dev snapshot: open the page with `?botdebug=1`, then `await window.RLBotDebug.snapshot()` returns
+`{ counts, recent, written, rejected, visits }`: rows per store, the last 20 experience records (or
+legacy views), and this page session's write and reject counts. It is absent without the flag.
 
 ## 2. Feasibility
 

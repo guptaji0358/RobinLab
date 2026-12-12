@@ -7,6 +7,9 @@
      procedural  learned macros (data only), each with a score history
      meta        small key/value: the migrated brain, reset markers
 
+   Episode rows may carry `exp`, a full experience record (experience.js, v1).
+   Rows without it are older rows and stay valid.
+
    Retention: when episodes exceed EPISODE_CAP, the least important
    OLDEST events are folded into per-kind summary counts in meta, then
    deleted. Summaries are small and kept indefinitely; raw events are not.
@@ -112,13 +115,16 @@
       var outcome = clamp(Number(ev.outcome) || 0, -1, 1);
       var importance = clamp(typeof ev.importance === 'number' ? ev.importance : Math.abs(outcome), 0, 1);
       var id = nextId++;
-      await adapter.put('episodes', id, {
+      var row = {
         t: Number(ev.t) || Date.now(),
         kind: String(ev.kind || 'event'),
         subject: String(ev.subject || ''),
         outcome: outcome,
         importance: importance
-      });
+      };
+      // Optional full experience record (see experience.js). Rows written before it existed have none.
+      if (ev.exp && typeof ev.exp === 'object') row.exp = ev.exp;
+      await adapter.put('episodes', id, row);
       await enforceCap();
       return id;
     }
@@ -229,6 +235,13 @@
       nextId = 0;
     }
 
+    // Rows per store, for the dev snapshot. Counts only; no row contents.
+    async function counts() {
+      var out = {};
+      for (var i = 0; i < STORES.length; i++) out[STORES[i]] = (await adapter.all(STORES[i])).length;
+      return out;
+    }
+
     async function stats() {
       var eps = await adapter.all('episodes');
       var macros = await adapter.all('procedural');
@@ -246,7 +259,7 @@
       record: record, recentEpisodes: recentEpisodes, enforceCap: enforceCap,
       bumpSemantic: bumpSemantic, semantic: semantic, semanticAll: semanticAll,
       putMacro: putMacro, scoreMacro: scoreMacro,
-      migrateBrain: migrateBrain, reset: reset, summaries: summaries, stats: stats
+      migrateBrain: migrateBrain, reset: reset, summaries: summaries, stats: stats, counts: counts
     };
   }
 

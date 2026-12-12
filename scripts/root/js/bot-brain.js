@@ -64,6 +64,7 @@
   var Memory = window.RLBotMemory;
   var Personality = window.RLBotPersonality;
   var Evaluate = window.RLBotEvaluate;
+  var Experience = window.RLBotExperience;
   var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
 
   // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
@@ -192,15 +193,53 @@
   //   urgencyAfter   worst need after the engagement satisfied its needs
   //   repeats        how often this option was just chosen (habituation)
   // So an activity is worth more when it relieves a need, and less each time it is repeated.
-  function consequence(outcome, info, nextDrives) {
-    if (!Evaluate || !info) return outcome;
+  // Returns { score, parts, evidence }. parts and evidence are null when there was no
+  // pending choice to judge (then score is the raw outcome, as before).
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function judge(outcome, info, nextDrives) {
+    if (!Evaluate || !info) return { score: outcome, parts: null, evidence: null };
     var after = Drives && nextDrives ? nextDrives[Drives.dominant(nextDrives)] : info.urgency;
-    return Evaluate.evaluate({
+    var evidence = {
       engaged: outcome > 0,
+      urgencyBefore: clamp01(Number(info.urgency) || 0),
+      urgencyAfter: clamp01(Number(after) || 0),
+      repeats: learner.recentRepeats(info.option, NOVELTY_WINDOW)
+    };
+    var res = Evaluate.evaluate({
+      engaged: evidence.engaged,
       urgencyBefore: info.urgency,
       urgencyAfter: after,
-      repeats: learner.recentRepeats(info.option, NOVELTY_WINDOW)
-    }).score;
+      repeats: evidence.repeats
+    });
+    return { score: res.score, parts: res.parts, evidence: evidence };
+  }
+
+  // Experience record (M1, experience.js). Counted so the dev snapshot can show failures.
+  var expWritten = 0;
+  var expRejected = 0;
+  var expSeq = 0;
+  function buildExperience(target, info, judged, score, now) {
+    if (!Experience || !info || !judged.parts) return null;
+    var visits = state.visits;
+    try {
+      var rec = Experience.build({
+        id: 'e' + target + '-' + (++expSeq) + '-' + now.toString(36),
+        t: now,
+        context: {
+          scrollBand: 'unknown',   // perception is not wired into the brain yet (M1)
+          idleBand: 'unknown',
+          visitBand: visits >= 2 ? 'return' : visits === 1 ? 'first' : 'unknown'
+        },
+        action: { option: info.option, clipKind: info.option === 'stay' ? 'idle' : 'clip' },
+        outcome: { score: score, parts: judged.parts },
+        evidence: judged.evidence
+      });
+      expWritten++;
+      return rec;
+    } catch (err) {
+      expRejected++;
+      return null;
+    }
   }
 
   // observe(outcome, id?): credits choice `id` (default: the most recent choice).
@@ -219,7 +258,8 @@
       nextDrives = Drives.satisfy(nextDrives, 'curiosity', 0.3 * outcome);
       nextDrives = Drives.satisfy(nextDrives, 'sociability', 0.4 * outcome);
     }
-    var score = consequence(outcome, info, nextDrives);
+    var judged = judge(outcome, info, nextDrives);
+    var score = judged.score;
     var ok = learner.observe(score, target);
     if (!ok) return false;
 
@@ -232,8 +272,11 @@
       state.personality = Personality.update(state.personality, [{ tags: tags, outcome: outcome }]);
     }
     if (memory) {
-      memory.record({ kind: 'activity', subject: info ? info.option : '', outcome: score,
-        t: Date.now() }).catch(function () {});
+      var now = Date.now();
+      var exp = buildExperience(target, info, judged, score, now);
+      var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now };
+      if (exp) row.exp = exp;
+      memory.record(row).catch(function () {});
       // Semantic memory: per-activity exposures and engagements, kept across visits.
       if (info && info.option) {
         memory.bumpSemantic(info.option, outcome).then(function (s) {
@@ -255,6 +298,24 @@
 
   // Persist the migrated state straight away, so the migration runs once.
   save();
+
+  // Dev only: ?botdebug=1. Counts per store, the last 20 experience records, and how many
+  // records were written or rejected this page session. Read-only; nothing is sent anywhere.
+  var loc = window.location;
+  if (memory && loc && /[?&]botdebug=1(&|$)/.test(loc.search || '')) {
+    window.RLBotDebug = {
+      snapshot: async function () {
+        var recent = await memory.recentEpisodes(20);
+        return {
+          counts: await memory.counts(),
+          recent: recent.map(function (row) { return Experience ? Experience.readRow(row) : row; }),
+          written: expWritten,
+          rejected: expRejected,
+          visits: state.visits
+        };
+      }
+    };
+  }
 
   window.RLBrain = {
     choose: choose,
