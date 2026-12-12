@@ -73,7 +73,7 @@ window.RL_LINKS = {
   },
 
   /* Website bot (js/bot.js): public URL of bot-web.glb in Vercel Blob. */
-  bot: { model: 'https://ihozk8wwpspa5jim.public.blob.vercel-storage.com/bot-web.glb' },
+  bot: { model: 'https://ihozk8wwpspa5jim.public.blob.vercel-storage.com/bot.glb' },
 
   /* "Email Robin" links; HTML uses data-mail="presentation" etc. */
   mailRequests: {
