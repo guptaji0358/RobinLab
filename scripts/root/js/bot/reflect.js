@@ -90,6 +90,8 @@
     (existing || []).forEach(function (l) {
       if (!l || !RULES[l.rule]) return;
       var g = group(l.rule, l.option, l.context);
+      // M5: a stored status (confirmed / refuted) is kept, not reset to hypothesis.
+      if (l.status) g.status = l.status;
       g.visits = sortedUnique((l.visits || []).concat(g.visits));
       g.contradictions = sortedUnique((l.contradictions || []).concat(g.contradictions));
     });

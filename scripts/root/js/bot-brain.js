@@ -67,6 +67,7 @@
   var Experience = window.RLBotExperience;
   var Reflection = window.RLBotReflect;   // M2/M3: labels and lessons (reflect.js). Not the global Reflect.
   var Retrieve = window.RLBotRetrieve;    // M4: lessons as bounded priors (retrieve.js)
+  var Validate = window.RLBotValidate;    // M5: holdout arms and confirm/refute (validate.js)
   var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
 
   // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
@@ -187,12 +188,18 @@
     });
     if (!useBias) bias = null;
     // Lessons as priors (M4). With no matching lesson this is empty and the draw is unchanged.
-    var priors = Retrieve && Reflection ? Retrieve.priorsFor(lessonCache, experienceContext(), options) : null;
+    // M5: a visit where a lesson applies is put in an arm once, here. Control (the holdout)
+    // skips the priors for this draw; treatment uses them. Both arms are recorded on the row.
+    var applied = Retrieve && Reflection ? Retrieve.appliedLessons(lessonCache, experienceContext(), options) : [];
+    var arm = applied.length && Validate ? Validate.assignArm(config.rng) : null;
+    var priors = Retrieve && Reflection && arm !== 'control'
+      ? Retrieve.priorsFor(lessonCache, experienceContext(), options) : null;
     var pick = learner.choose(options, ctx, bias, priors && Object.keys(priors).length ? priors : undefined);
     if (pick !== null && pick !== undefined) {
       var id = learner.lastChoiceId();
       pendingTags[id] = tags[pick] || [];
-      pendingInfo[id] = { option: pick, urgency: drives ? drives[Drives.dominant(drives)] : 0 };
+      pendingInfo[id] = { option: pick, urgency: drives ? drives[Drives.dominant(drives)] : 0,
+        arm: arm, lessons: arm ? applied : null };
     }
     save();
     return pick;
@@ -291,10 +298,14 @@
       var exp = buildExperience(target, info, judged, score, now);
       var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now, visit: state.visits };
       if (exp) row.exp = exp;
+      // M5: which arm this visit was in, and which lessons applied to it (only when they did).
+      if (info && info.arm) { row.arm = info.arm; row.lessons = info.lessons; }
       memory.record(row).then(function () {
-        // Lessons (M3): rule-based, from distinct visits only.
+        // Lessons (M3): rule-based, from distinct visits only. M5: then judged by the holdout.
         if (Reflection && exp) {
-          return memory.updateLessons(Reflection.extract).then(function (next) { lessonCache = next || []; });
+          return memory.updateLessons(function (eps, stored) {
+            return Validate ? Validate.validate(eps, Reflection.extract(eps, stored)) : Reflection.extract(eps, stored);
+          }).then(function (next) { lessonCache = next || []; });
         }
       }).catch(function () {});
       // Semantic memory: per-activity exposures and engagements, kept across visits.

@@ -42,7 +42,17 @@
     return out;
   }
 
-  var api = { priorsFor: priorsFor, MAX_PRIOR: MAX_PRIOR, STEP: STEP };
+  // M5: the keys of usable lessons whose context matches and whose option is one of the
+  // choices. These are the lessons a visit "applies" to, for the holdout and for validation.
+  function appliedLessons(lessons, expContext, options) {
+    if (!Array.isArray(lessons) || !lessons.length || !expContext || !options) return [];
+    var ctxKey = Reflection.contextKey(expContext);
+    return lessons.filter(function (l) {
+      return l && USABLE[l.status] && l.context === ctxKey && options.indexOf(l.option) >= 0;
+    }).map(function (l) { return l.key; });
+  }
+
+  var api = { priorsFor: priorsFor, appliedLessons: appliedLessons, MAX_PRIOR: MAX_PRIOR, STEP: STEP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RLBotRetrieve = api;
 })(this);
