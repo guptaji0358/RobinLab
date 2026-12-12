@@ -14,7 +14,7 @@ const CTX = { scrollBand: 'unknown', idleBand: 'unknown', visitBand: 'return' };
 const KEY = R.contextKey(CTX);
 
 function lesson(over = {}) {
-  return { key: 'k', rule: 'novel_success', option: 'wave', context: KEY, polarity: 1,
+  return { key: 'k', rule: 'option_net', option: 'wave', context: KEY, polarity: 1,
     status: 'hypothesis', support: 5, visits: [1, 2, 3, 4, 5], contradictions: [], confidence: 1, ...over };
 }
 
@@ -35,8 +35,13 @@ test('a positive lesson nudges up, a negative one down, and both are bounded to 
   assert.equal(up.wave, T.STEP);
   const many = Array.from({ length: 10 }, (_, i) => lesson({ key: 'k' + i, confidence: 1 }));
   assert.equal(T.priorsFor(many, CTX, ['wave']).wave, T.MAX_PRIOR);
-  const down = T.priorsFor([lesson({ polarity: -1, rule: 'repeat_fatigue', confidence: 1 })], CTX, ['wave']);
+  const down = T.priorsFor([lesson({ polarity: -1, confidence: 1 })], CTX, ['wave']);
   assert.equal(down.wave, -T.STEP);
+});
+
+test('rule lessons (labels) never give priors; only option_net lessons do (M7, Option A)', () => {
+  assert.deepEqual(T.priorsFor([lesson({ rule: 'novel_success', confidence: 1 })], CTX, ['wave']), {});
+  assert.deepEqual(T.priorsFor([lesson({ rule: 'repeat_fatigue', polarity: -1, confidence: 1 })], CTX, ['wave']), {});
 });
 
 test('contradictions reduce the nudge through confidence', () => {

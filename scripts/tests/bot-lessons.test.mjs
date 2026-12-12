@@ -63,9 +63,13 @@ test('many events inside one visit still make no lesson', () => {
 test('five distinct visits create a hypothesis', () => {
   const rows = [1, 2, 3, 4, 5].map((v) => row(fatigueExp({ t: v }), v));
   const out = R.extract(rows, []);
-  assert.equal(out.length, 1);
-  assert.equal(out[0].rule, 'repeat_fatigue');
-  assert.equal(out[0].status, 'hypothesis');
+  // M7: an option-level net lesson (option_net) is created alongside the rule lesson.
+  const fatigue = out.filter((l) => l.rule === 'repeat_fatigue');
+  assert.equal(fatigue.length, 1);
+  assert.equal(fatigue[0].status, 'hypothesis');
+  const net = out.filter((l) => l.rule === 'option_net');
+  assert.equal(net.length, 1);
+  assert.equal(net[0].polarity, -1);
   assert.equal(out[0].support, 5);
   assert.equal(out[0].confidence, 1);
 });
@@ -134,10 +138,10 @@ test('updateLessons writes lessons and they read back', async () => {
   const mem = M.create(M.memoryAdapter());
   for (let v = 1; v <= 5; v++) await mem.record({ kind: 'activity', subject: 'blink', outcome: -0.3, t: v, exp: fatigueExp({ t: v }), visit: v });
   const written = await mem.updateLessons(R.extract);
-  assert.equal(written.length, 1);
+  assert.equal(written.filter((l) => l.rule === 'repeat_fatigue').length, 1);
   const back = await mem.lessons();
-  assert.equal(back.length, 1);
-  assert.equal(back[0].status, 'hypothesis');
+  assert.equal(back.length, written.length);
+  assert.ok(back.every((l) => l.status === 'hypothesis'));
 });
 
 test('updateLessons does not lose visits when two reflections run together', async () => {

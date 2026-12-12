@@ -40,6 +40,9 @@
 
   var MIN_VISITS = 5;
   var STATUS = { HYPOTHESIS: 'hypothesis' };
+  // M7 (Option A): one lesson per option and context, polarity = sign of the option's net
+  // outcome over all visits there. Used for priors (retrieve.js); rule lessons are labels only.
+  var NET_RULE = 'option_net';
 
   var RULES = {
     repeat_fatigue: {
@@ -140,6 +143,32 @@
         key: g.key, rule: g.rule, option: g.option, context: g.context, polarity: g.polarity,
         status: g.status, support: support, visits: g.visits, contradictions: g.contradictions,
         confidence: support + contra === 0 ? 0 : Math.round((support / (support + contra)) * 100) / 100
+      });
+    });
+
+    // M7 (Option A): option-level net lessons. Every valid visit counts, whichever rule fired.
+    var nets = {};
+    valid.forEach(function (row) {
+      var exp = row.exp, s = exp.outcome.score;
+      if (!s) return;
+      var ctxKey = contextKey(exp.context);
+      var k = lessonKey(NET_RULE, exp.action.option, ctxKey);
+      var g = nets[k] || (nets[k] = { option: exp.action.option, context: ctxKey, pos: [], neg: [] });
+      (s > 0 ? g.pos : g.neg).push(row.visit);
+    });
+    Object.keys(nets).forEach(function (k) {
+      var g = nets[k];
+      var pos = sortedUnique(g.pos), neg = sortedUnique(g.neg);
+      var polarity = pos.length > neg.length ? 1 : (neg.length > pos.length ? -1 : 0);
+      if (polarity === 0) return;                       // no net direction, no lesson
+      var agree = polarity > 0 ? pos : neg, against = polarity > 0 ? neg : pos;
+      var prior = (existing || []).filter(function (l) { return l && l.key === k; })[0];
+      var status = prior && prior.status ? prior.status : STATUS.HYPOTHESIS;
+      if (!prior && agree.length < MIN_VISITS) return;  // no lesson from fewer than 5 visits
+      out.push({
+        key: k, rule: NET_RULE, option: g.option, context: g.context, polarity: polarity,
+        status: status, support: agree.length, visits: agree, contradictions: against,
+        confidence: Math.round((agree.length / (agree.length + against.length)) * 100) / 100
       });
     });
     return out;

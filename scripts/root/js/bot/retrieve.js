@@ -33,7 +33,8 @@
     options.forEach(function (opt) {
       var sum = 0;
       lessons.forEach(function (l) {
-        if (!l || !USABLE[l.status] || l.option !== opt || l.context !== ctxKey) return;
+        // M7 (Option A): only option-level net lessons give priors; rule lessons are labels.
+        if (!l || l.rule !== 'option_net' || !USABLE[l.status] || l.option !== opt || l.context !== ctxKey) return;
         sum += (l.polarity || 0) * (Number(l.confidence) || 0) * STEP;
       });
       var d = Math.max(-MAX_PRIOR, Math.min(MAX_PRIOR, sum));
