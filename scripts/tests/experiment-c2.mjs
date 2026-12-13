@@ -10,7 +10,14 @@ const R = req('../root/js/bot/reflect.js');
 const C = { scrollBand: 'top', idleBand: 'short', visitBand: 'return' };
 const OPTIONS = ['wave', 'blink'];
 const STEP = 0.3, MAX_PRIOR = 0.2, USABLE = { hypothesis: true, confirmed: true };
-const SEEDS = Array.from({ length: 20 }, (_, i) => 21 + i);
+// Seed block: default 21-40 (the preregistered block). Override with --seeds=LO-HI, e.g. --seeds=141-160.
+// Only the seed input is parameterised; the algorithm, thresholds and logic are unchanged.
+const SEED_ARG = process.argv.find((a) => a.startsWith('--seeds='));
+const [SEED_LO, SEED_HI] = SEED_ARG ? SEED_ARG.slice('--seeds='.length).split('-').map(Number) : [21, 40];
+if (!Number.isInteger(SEED_LO) || !Number.isInteger(SEED_HI) || SEED_HI < SEED_LO || SEED_HI - SEED_LO + 1 !== 20) {
+  throw new Error(`--seeds must be LO-HI spanning exactly 20 seeds, got ${SEED_ARG}`);
+}
+const SEEDS = Array.from({ length: SEED_HI - SEED_LO + 1 }, (_, i) => SEED_LO + i);
 
 function priorsWithStep(lessons, ctx, options, step) {
   const key = R.contextKey(ctx);
@@ -75,7 +82,7 @@ const reduction = failed.controlRepeats === 0 ? NaN : 1 - failed.keptRepeats / f
 const good = arm({ wave: 0.8, blink: 0.2 });
 console.log(JSON.stringify({
   preregistration: 'new-feature/reports/exp-c2-prereg.md',
-  step: STEP, seeds: '21-40',
+  step: STEP, seeds: `${SEED_LO}-${SEED_HI}`,
   injectedFailure: { ...failed, repeatReduction: +reduction.toFixed(3), pass: reduction >= 0.8 },
   refutationWaveGood: { ...good, pass: good.keptWaveShare >= good.controlWaveShare - 0.10 },
 }, null, 2));
