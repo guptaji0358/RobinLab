@@ -43,3 +43,14 @@ Corrected table for v2 (all counters removed from the test copy for test 4):
 | 5 | Zero-draw ties ≤ 1% | 0 of 3000 (counted with the instrumented copy; the counter code does not change choices) | Pass |
 
 All five pre-registered tests pass for v2. `bandit.js` is still unchanged. Under the pre-registration, applying v2 needs owner approval.
+
+## Provenance correction (added 2026-12-13; original text above is unchanged)
+
+- The "Not applied … `bandit.js` is unchanged" statement above is **incorrect as to the repository**.
+  Commit `3037a0e` (2026-12-12 23:45:33 +0530) applied the v2 change to `scripts/root/js/bot/bandit.js`.
+  Commit `913b3a0` (23:45:34), which added this report, says the fix is "applied in bandit.js".
+- Implemented v2 commit: `3037a0e`. Pre-v2 baseline: `3037a0e^` (`6d4aa5d`). HEAD at correction: `913b3a0`.
+- Scratchpad copies used for the v2 primary, refutation and Experiment A runs no longer exist (scratchpad is empty).
+  Those figures are not reproducible from the repo as it stands.
+- Bot suite re-run 2026-12-13 on a `git archive 3037a0e` snapshot: 131 / 131 pass. On `3037a0e^`: 131 / 131 pass.
+- Approval status: **not approved**. No owner decision is recorded. See `v2-provenance-audit.md`.
