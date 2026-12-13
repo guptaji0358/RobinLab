@@ -1,6 +1,6 @@
 # M7 Part 2 plan addendum — local LLM reflection (`reflect.llm.js`)
 
-Status: **plan only. No code written. Not approved to start.**
+Status: **closed, not pursued. No code written.** Decision: the gate below is not met and no experiment shows reflection quality limits learning, so Part 2 is not started. Reopen only with a new pre-registration that meets the gate.
 
 ## Decisions recorded
 
