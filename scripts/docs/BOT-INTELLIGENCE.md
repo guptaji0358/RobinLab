@@ -8,8 +8,7 @@ rule-based lessons stored as `hypothesis`. M5 done (validation loop: a random 20
 where a lesson applies skips it; lessons are confirmed when treatment beats control by ≥0.1 with ≥30
 visits per arm, refuted when control is equal or better, otherwise stay `hypothesis`).** Refuted lessons
 are never used as priors. See `new-feature/04-roadmap.md`.
-M2 caveat: `reflect.js` holds the M2 label rules because M3 needs them, but the M2 acceptance test (a
-hand-labelled 50-case set) has not been run.
+M2 done (labels from reflect.js; 50-case acceptance test passes, 50/50 on a set written from the spec; see new-feature/reports/m2-labels.md). M4: Experiment A passes; Experiment B as specified fails, and the coarse-key variant is not a clean pass (new-feature/reports/m4-acceptance.md). M6: macro proposals and sandbox pass their tests but are not wired into the browser. M7 closed as not pursued (new-feature/reports/m7-closure.md).
 Baseline: `node --test scripts/tests/bot-*.test.mjs` passes 66 tests before M1. M1 adds
 `bot-experience-record.test.mjs` (15 tests); M3 adds `bot-lessons.test.mjs` (14 tests). Total: 95.
 M5 adds `bot-validate.test.mjs` (16 tests, including a 200-scenario synthetic acceptance run). Total: 119
