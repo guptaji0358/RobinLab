@@ -129,8 +129,12 @@ test('every project page links to the other three projects and the project index
   const dirs = ['Pywix', 'CodeLens', 'Contact%20Book', 'Motiva'];
   for (const d of dirs) {
     const s = read(`projects/${decodeURIComponent(d)}/index.html`);
-    for (const o of dirs.filter((x) => x !== d)) assert.ok(s.includes(`href="/projects/${o}/"`), `${d} -> ${o}`);
-    assert.ok(s.includes('href="/projects"'), `${d} -> /projects`);
+    // Accept either the absolute form used by most pages or the relative form that also works from file://.
+    for (const o of dirs.filter((x) => x !== d)) {
+      const ok = s.includes(`href="/projects/${o}/"`) || s.includes(`href="../${o}/index.html"`);
+      assert.ok(ok, `${d} -> ${o}`);
+    }
+    assert.ok(s.includes('href="/projects"') || s.includes('href="../../projects.html"'), `${d} -> /projects`);
   }
 });
 
