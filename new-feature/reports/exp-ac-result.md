@@ -29,3 +29,14 @@ Refutation arm (wave actually good, engages 0.8): kept wave share 0.847, control
 
 - M4 acceptance (Experiments A and B pass): A passes; B failed on the original design and was not re-run on the final design.
 - M7 Part 2 and Experiment C failure are both open items. Experiment C needs its own pre-registered follow-up before any claim.
+
+## Provenance note (added 2026-12-13)
+
+- Run on pre-v2 code, baseline `3037a0e^` (`6d4aa5d`). Committed in `913b3a0`.
+- Exp A figures (gap 0.116, t 5.84) are identical to the v1 and v2 reports; this coincidence is unexplained. See `v2-provenance-audit.md` §4.
+
+## Provenance correction (appended 2026-12-13)
+
+- The 0.632 value for Experiment C is a v2 result, reproduced from committed code: pre-v2 `3037a0e^` gives 0.567 (74 vs 171), v2 `3037a0e` gives 0.632 (63 vs 171). The harness is unchanged.
+- The identical Experiment A figures are now explained: pick sequences are identical in all 20 seeds for both A arms between pre-v2 and v2. Details in provenance-investigation-2026-12-13.md §4.
+- The original 0.567 result above is unchanged and remains the committed pre-v2 result.
