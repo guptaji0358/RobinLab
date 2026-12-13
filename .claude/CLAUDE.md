@@ -19,7 +19,7 @@ token-saving rules. Don't scan the tree or open big files whole.
 | Extending, fixing, or configuring LIAS itself | Read `.claude/Skills/lias-local-intelligence-automation/SKILL.md` |
 | Checking Python/Git/Node/Wrangler environment health | Run `python .claude/lias/cli.py run env-check` |
 | Counting repo files, languages, or lines of code | Run `python .claude/lias/cli.py run source-file-stats` |
-| Staging, committing, and pushing specific paths | Run `python .claude/lias/cli.py run git-commit-push` (only when asked) |
+| Staging, committing, and pushing specific paths | Run `python .claude/lias/cli.py run git-commit-push` (only when asked). Commit with `push: false` unless the user asks to push; a push needs `push: true`, `push_branch` and `expected_unpushed`, and the script refuses unless origin/<branch> is fetched and the range matches |
 | Any deterministic check or project-knowledge lookup | Run `python .claude/lias/cli.py route "<request>"` first |
 
 ## Layout
