@@ -1,0 +1,20 @@
+{
+  "preregistration": "new-feature/reports/exp-c2-prereg.md",
+  "step": 0.3,
+  "seeds": "141-160",
+  "injectedFailure": {
+    "keptRepeats": 517,
+    "controlRepeats": 174,
+    "keptWaveShare": 0.517,
+    "controlWaveShare": 0.174,
+    "repeatReduction": -1.971,
+    "pass": false
+  },
+  "refutationWaveGood": {
+    "keptRepeats": 913,
+    "controlRepeats": 757,
+    "keptWaveShare": 0.913,
+    "controlWaveShare": 0.757,
+    "pass": true
+  }
+}
