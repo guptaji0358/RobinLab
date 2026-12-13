@@ -9,7 +9,16 @@ const RT = req('../root/js/bot/retrieve.js');
 
 const C = { scrollBand: 'top', idleBand: 'short', visitBand: 'return' };
 const OPTIONS = ['wave', 'blink'];
-const SEEDS_A = Array.from({ length: 20 }, (_, i) => i + 1);
+// Seed block: default 1-20 (the preregistered block). Override with --seeds=LO-HI spanning exactly 20 seeds,
+// e.g. --seeds=141-160. --only-a skips Experiment C. Only the seed input and the output selection change;
+// the algorithm, thresholds and logic are unchanged. perSeed is printed only when --seeds is given.
+const SEED_ARG = process.argv.find((a) => a.startsWith('--seeds='));
+const ONLY_A = process.argv.includes('--only-a');
+const [SEED_LO, SEED_HI] = SEED_ARG ? SEED_ARG.slice('--seeds='.length).split('-').map(Number) : [1, 20];
+if (!Number.isInteger(SEED_LO) || !Number.isInteger(SEED_HI) || SEED_HI < SEED_LO || SEED_HI - SEED_LO + 1 !== 20) {
+  throw new Error(`--seeds must be LO-HI spanning exactly 20 seeds, got ${SEED_ARG}`);
+}
+const SEEDS_A = Array.from({ length: SEED_HI - SEED_LO + 1 }, (_, i) => SEED_LO + i);
 
 function rngFrom(seed) {
   let a = seed >>> 0;
@@ -69,7 +78,7 @@ const A = {
 };
 
 // ---- Experiment C ----
-const SEEDS_C = Array.from({ length: 20 }, (_, i) => i + 1);
+const SEEDS_C = SEEDS_A;
 function cArm(engage) {
   const out = { keptRepeats: 0, controlRepeats: 0, keptWaveShare: 0, controlWaveShare: 0 };
   let kept = 0, ctrl = 0;
@@ -84,12 +93,21 @@ function cArm(engage) {
   out.controlWaveShare = +(ctrl / (SEEDS_C.length * 50)).toFixed(3);
   return out;
 }
-const failC = cArm({ wave: 0.0, blink: 0.2 });   // wave always disengages in C
-const reduction = failC.controlRepeats === 0 ? NaN : 1 - failC.keptRepeats / failC.controlRepeats;
-const goodC = cArm({ wave: 0.8, blink: 0.2 });   // refutation: wave is actually good
-const C_res = {
-  injectedFailure: { ...failC, repeatReduction: +reduction.toFixed(3), pass: reduction >= 0.8 },
-  refutationWaveGood: { ...goodC, pass: goodC.keptWaveShare >= goodC.controlWaveShare - 0.10 },
-};
+let C_res;
+if (!ONLY_A) {
+  const failC = cArm({ wave: 0.0, blink: 0.2 });   // wave always disengages in C
+  const reduction = failC.controlRepeats === 0 ? NaN : 1 - failC.keptRepeats / failC.controlRepeats;
+  const goodC = cArm({ wave: 0.8, blink: 0.2 });   // refutation: wave is actually good
+  C_res = {
+    injectedFailure: { ...failC, repeatReduction: +reduction.toFixed(3), pass: reduction >= 0.8 },
+    refutationWaveGood: { ...goodC, pass: goodC.keptWaveShare >= goodC.controlWaveShare - 0.10 },
+  };
+}
 
-console.log(JSON.stringify({ preregistration: 'new-feature/reports/exp-ac-prereg.md', A, C: C_res }, null, 2));
+const out = { preregistration: 'new-feature/reports/exp-ac-prereg.md', A };
+if (C_res) out.C = C_res;
+if (SEED_ARG) {
+  out.seeds = `${SEED_LO}-${SEED_HI}`;
+  out.perSeed = SEEDS_A.map((s, i) => ({ seed: s, keptLast50: +aKept[i].toFixed(4), clearedLast50: +aCleared[i].toFixed(4), diff: +diffs[i].toFixed(4) }));
+}
+console.log(JSON.stringify(out, null, 2));
