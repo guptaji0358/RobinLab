@@ -36,3 +36,7 @@ Instrumented copy of `bandit.js` in the scratchpad (repo untouched). Same C2 inj
 - Result: **verified.** With STEP 0.3, the lesson priors clamp both options' draws to zero, and every tie is awarded to `wave`. That explains the reversal.
 
 Not done: no fix applied. A tie-break change touches `bandit.js` and needs approval, plus a new pre-registered test.
+
+## Provenance note (added 2026-12-13)
+
+- Run on pre-v2 code, i.e. baseline `3037a0e^` (`6d4aa5d`); committed in `913b3a0`. Baseline ID per `v2-provenance-audit.md` §6.
