@@ -68,6 +68,26 @@
   var Reflection = window.RLBotReflect;   // M2/M3: labels and lessons (reflect.js). Not the global Reflect.
   var Retrieve = window.RLBotRetrieve;    // M4: lessons as bounded priors (retrieve.js)
   var Validate = window.RLBotValidate;    // M5: holdout arms and confirm/refute (validate.js)
+  // M6/M7: flagged OFF by default. ?macros=1 proposes and holds macros (macros.js); ?reflect=1
+  // logs the reflection review (reflection.js). Neither changes a choice or a stored lesson.
+  var LOC_SEARCH = (window.location && window.location.search) || '';
+  var REFLECT_ON = !!window.RLBotReflection && /[?&]reflect=1(&|$)/.test(LOC_SEARCH);
+  var Review = window.RLBotReflection;
+  var MACRO_BOOK = window.RLBotMacros && window.RLBotPrimitives && /[?&]macros=(1|trial)(&|$)/.test(LOC_SEARCH)
+    ? window.RLBotMacros.createBook({ primitives: window.RLBotPrimitives }) : null;
+  var reflectionLog = [];
+  // After lessons are updated: M7 review (log only) and M6 macro proposal from confirmed lessons.
+  function afterLessons() {
+    if (!memory || !(REFLECT_ON || MACRO_BOOK)) return;
+    return memory.recentEpisodes(300).then(function (rows) {
+      if (REFLECT_ON) {
+        var r = Review.review(rows, lessonCache);
+        reflectionLog.push({ at: Date.now(), summary: r.summary, wouldStore: r.store.length });
+        if (reflectionLog.length > 100) reflectionLog.shift();
+      }
+      if (MACRO_BOOK) MACRO_BOOK.propose(rows, lessonCache, Date.now());
+    }).catch(function () {});
+  }
   var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
 
   // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
@@ -305,7 +325,7 @@
         if (Reflection && exp) {
           return memory.updateLessons(function (eps, stored) {
             return Validate ? Validate.validate(eps, Reflection.extract(eps, stored)) : Reflection.extract(eps, stored);
-          }).then(function (next) { lessonCache = next || []; });
+          }).then(function (next) { lessonCache = next || []; }).then(afterLessons);
         }
       }).catch(function () {});
       // Semantic memory: per-activity exposures and engagements, kept across visits.
@@ -354,6 +374,8 @@
     lastId: lastId,
     recordVisit: recordVisit,
     visits: function () { return state.visits; },
+    reflectionLog: function () { return reflectionLog.slice(); },
+    macros: function () { return MACRO_BOOK; },
     traits: function () { return Personality && state.personality ? Personality.traits(state.personality) : null; }
   };
 })();
