@@ -68,6 +68,51 @@
     idleTimer = null;
   }
 
+  // M6 executor (flagged: ?macros=1). Exists only when the brain has a macro book.
+  // Plays an ACTIVE macro step by step through play(); a visitor touch or a reaction that
+  // replaces the runner's clip interrupts it. Without the flag, runner is null: no change.
+  var macroTouched = false;
+  var macroCurrent = null;
+  var runner = null;
+  var book = window.RLBrain && RLBrain.macros ? RLBrain.macros() : null;
+  if (book && window.RLBotMacros) {
+    runner = RLBotMacros.createRunner({
+      book: book,
+      play: function (name, priority, holdMs) {
+        var ok = play(name, priority, holdMs);
+        if (ok) macroCurrent = current;
+        return ok;
+      },
+      schedule: function (fn, ms) { return setTimeout(fn, ms); },
+      cancel: function (h) { clearTimeout(h); },
+      // Only a reaction that replaces the runner's clip interrupts. A visitor touch is the
+      // engagement signal (same convention as the brain: +1 response, -0.2 none), not a stop.
+      interrupted: function () {
+        return !!current && current !== macroCurrent && current.priority >= PRI.reaction;
+      },
+      score: function () { return macroTouched ? 1 : -0.2; },
+      onDone: function () { macroTouched = false; macroCurrent = null; }
+    });
+  }
+  // ?macros=trial also runs TRIAL macros (they can then gather runs and promote). Plain
+  // ?macros=1 plays ACTIVE macros only, so unvetted macros never reach visitors by default.
+  var MACRO_TRIALS = /[?&]macros=trial(&|$)/.test(window.location.search || '');
+  function startMacro() {
+    if (!runner || runner.running() || !viewer || !viewer.availableAnimations) return false;
+    var st = book.toJSON();
+    var ids = Object.keys(st.active || {});
+    for (var i = 0; i < ids.length; i++) {
+      if (runner.start(ids[i], viewer.availableAnimations)) return true;
+    }
+    if (MACRO_TRIALS) {
+      var trials = Object.keys(st.trials || {});
+      for (var j = 0; j < trials.length; j++) {
+        if (runner.start(trials[j], viewer.availableAnimations, { trial: true })) return true;
+      }
+    }
+    return false;
+  }
+
   // Start a clip. Returns false if a higher-priority clip is running.
   function play(name, priority, holdMs) {
     if (!viewer || !viewer.availableAnimations || viewer.availableAnimations.indexOf(name) < 0) return false;
@@ -225,6 +270,7 @@
       idleTimer = null;
       if (document.hidden || sleeping || current) return scheduleIdle();
       expirePending();
+      if (startMacro()) return scheduleIdle();
       var pick = pickIdle();
       if (pick && play(pick, PRI.idle) && window.RLBrain) track(RLBrain.lastId());
       scheduleIdle();
@@ -234,6 +280,7 @@
   // --- activity and sleep ---------------------------------------------
 
   function markActive() {
+    macroTouched = true;   // M6: a visitor touch is the engagement signal for a running macro
     lastActivity = Date.now();
     creditPending();
     if (sleeping) {
