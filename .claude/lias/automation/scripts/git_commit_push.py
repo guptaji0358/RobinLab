@@ -25,7 +25,10 @@ import subprocess
 import sys
 
 FORBIDDEN = {".", "-A", "-a", "--all", "*", ":/", "./"}
-TRAILER = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+# Keep in step with the model that writes the commit (change here when the model changes).
+TRAILER = "Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>"
+# Pathspec glob and magic characters: a path must name one file or folder exactly.
+GLOB_CHARS = set("*?[]")
 ALLOWED_KEYS = {"paths", "message", "push", "push_branch", "expected_unpushed", "log"}
 LOG_MODES = {"short", "long", "none"}
 
@@ -63,9 +66,10 @@ def check_input(data):
     message = data.get("message")
     if not isinstance(message, str) or not message.strip():
         out("error", error="STOP: 'message' is required")
-    bad = [p for p in paths if p.strip() in FORBIDDEN or p.startswith("-")]
+    bad = [p for p in paths if p.strip() in FORBIDDEN or p.startswith("-") or p.startswith(":")
+           or (GLOB_CHARS & set(p))]
     if bad:
-        out("error", error=f"STOP: refused broad/unsafe paths: {bad}")
+        out("error", error=f"STOP: refused broad/unsafe paths (globs and pathspec magic are not allowed): {bad}")
     if data.get("log", "short") not in LOG_MODES:
         out("error", error="STOP: 'log' must be short, long or none")
     if data["push"]:
@@ -87,8 +91,10 @@ def inspect_unpushed(branch, expected, paths):
     if len(commits) != expected:
         out("error", error=f"STOP: unpushed range has {len(commits)} commit(s), expected {expected}; nothing pushed",
             unpushed=commits)
-    _, files_out = git("diff", "--name-only", f"origin/{branch}", "HEAD")
-    files = [f for f in files_out.splitlines() if f]
+    # Every file touched by every commit in the range, not the net tree diff: a commit that
+    # touches an out-of-scope file and a later commit that reverts it must still be refused.
+    _, files_out = git("log", "--name-only", "--format=", f"origin/{branch}..HEAD")
+    files = sorted({f for f in files_out.splitlines() if f})
     outside = [f for f in files if not under_allowed(f, paths)]
     if outside:
         out("error", error="STOP: unpushed commits touch files outside the approved paths; nothing pushed",
