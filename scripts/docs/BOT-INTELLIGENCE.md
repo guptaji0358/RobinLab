@@ -1,10 +1,31 @@
 # Corner bot: autonomous intelligence — feasibility and architecture
 
-Status: **M1 done (experience record, outcome scoring, dev snapshot). The bot has a contextual
-bandit, IndexedDB episodic memory and one structured experience record per scored activity.** Nothing
-reads episodes back yet: no retrieval, lessons or priors (M2 onward, see `new-feature/04-roadmap.md`).
-Baseline: `node --test scripts/tests/bot-*.test.mjs` passes 66 tests before M1; M1 adds
-`bot-experience-record.test.mjs` (15 tests).
+Status: **M1 done (experience record, outcome scoring, dev snapshot). M3 done (lessons with status,
+support and contradictions, from distinct visits only). M4 done (hypothesis lessons nudge the bandit's
+draw by at most ±0.2, keyed on experience context and option; no matching lesson means no change). The bot has a contextual bandit, IndexedDB
+episodic memory (DB v2 with a `lessons` store), one experience record per scored activity, and
+rule-based lessons stored as `hypothesis`. M5 done (validation loop: a random 20% holdout of visits
+where a lesson applies skips it; lessons are confirmed when treatment beats control by ≥0.1 with ≥30
+visits per arm, refuted when control is equal or better, otherwise stay `hypothesis`).** Refuted lessons
+are never used as priors. See `new-feature/04-roadmap.md`.
+M2 done (labels from reflect.js; 50-case acceptance test passes, 50/50 on a set written from the spec; see new-feature/reports/m2-labels.md). M4: Experiment A passes; Experiment B as specified fails, and the coarse-key variant is not a clean pass (new-feature/reports/m4-acceptance.md). M6: macro proposals and sandbox pass their tests but are not wired into the browser. M7 closed as not pursued (new-feature/reports/m7-closure.md).
+Baseline: `node --test scripts/tests/bot-*.test.mjs` passes 66 tests before M1. M1 adds
+`bot-experience-record.test.mjs` (15 tests); M3 adds `bot-lessons.test.mjs` (14 tests). Total: 95.
+M5 adds `bot-validate.test.mjs` (16 tests, including a 200-scenario synthetic acceptance run). Total: 119
+(`node --test scripts/tests/bot-*.test.mjs`). Acceptance on the seeded run: 197/200 (98.5%), target ≥95%.
+Misses are null-effect scenarios where noise put treatment just over the equal band.
+
+M5 design choices: the arm is drawn once per visit where a usable lesson matches the context and one of
+the choice's options (`Validate.assignArm`, seeded by `RLBotConfig.rng` when set). Control skips the
+priors for that draw; treatment uses them. Both the arm and the applicable lesson keys are stored on the
+episode row (`arm`, `lessons`). "Equal or better" for control means treatment is at most 0.05 above it
+(`EQUAL_BAND`), so noise on a null does not decide. Only `hypothesis` lessons are judged; a
+`confirmed` or `refuted` status is kept on re-extraction (`reflect.extract` previously reset it).
+Evidence comes from the episode window (cap 300), so a lesson's trial counts can shrink as rows fold away.
+
+Not verified: the holdout in a real browser session (only the pure logic and the brain's wiring were
+tested by reading the code; no browser run). No real visitor data yet, so the thresholds are untested in
+practice.
 Scope of this document: what the existing bot can and cannot do, what the website can offer as a
 world, and the architecture it is built on.
 

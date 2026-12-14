@@ -21,7 +21,8 @@
 
    API:
      create({ rng?, discount?, habit? }) -> learner
-     learner.choose(options, context)    -> option name, or null
+     learner.choose(options, context, bias?, priors?) -> option name, or null
+                                             priors (M4): { option: delta }, bounded nudge
      learner.observe(outcome)            -> credits the last choice, [-1, 1]
      learner.belief(option, context)     -> { alpha, beta, mean, n }
      learner.toJSON() / learner.fromJSON(obj)
@@ -92,7 +93,9 @@
 
     // bias (optional): { option: multiplier }, applied to the draw. Traits use it
     // to nudge choices without splitting the beliefs into more contexts.
-    function choose(options, context, bias) {
+    // priors (optional, M4): { option: delta }, added to the sampled success probability and
+    // clamped to [0, 1]. So a prior moves a draw by at most |delta|; stored beliefs are untouched.
+    function choose(options, context, bias, priors) {
       if (!options || !options.length) return null;
       var ck = contextKey(context);
       var best = null, bestScore = -Infinity;
@@ -100,7 +103,11 @@
         var opt = options[i];
         var s = slot(ck + '#' + opt);
         var w = bias && typeof bias[opt] === 'number' && bias[opt] > 0 ? bias[opt] : 1;
-        var draw = betaSample(s.a, s.b, rng) * w * Math.pow(habit, repeats(opt));
+        var p = betaSample(s.a, s.b, rng);
+        // Tie fix v2 (new-feature/reports/tie-fix-v2-result.md): no lower clamp, so a prior can
+        // push an option below zero and it ranks below others instead of tying at 0.
+        if (priors && typeof priors[opt] === 'number') p = Math.min(1, p + priors[opt]);
+        var draw = p * w * Math.pow(habit, repeats(opt));
         if (draw > bestScore) { bestScore = draw; best = opt; }
       }
       recent.push({ option: best, key: ck + '#' + best });

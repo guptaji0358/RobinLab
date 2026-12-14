@@ -1,0 +1,29 @@
+{
+  "preregistration": "new-feature/reports/exp-ac-prereg.md",
+  "A": {
+    "lastFiftyKept": 0.472,
+    "lastFiftyCleared": 0.356,
+    "gap": 0.116,
+    "t": 5.837,
+    "df": 19,
+    "criticalT": 2.093,
+    "pass": true
+  },
+  "C": {
+    "injectedFailure": {
+      "keptRepeats": 74,
+      "controlRepeats": 171,
+      "keptWaveShare": 0.074,
+      "controlWaveShare": 0.171,
+      "repeatReduction": 0.567,
+      "pass": false
+    },
+    "refutationWaveGood": {
+      "keptRepeats": 847,
+      "controlRepeats": 759,
+      "keptWaveShare": 0.847,
+      "controlWaveShare": 0.759,
+      "pass": true
+    }
+  }
+}

@@ -21,7 +21,7 @@
 .td-stage > model-viewer { --poster-color: transparent; background: var(--td-bg, #000); }
 
 /* Display rules above must not defeat the hidden attribute. */
-.td-stage > [hidden], .td-views[hidden], .td-motion[hidden], #td-app[hidden], #td-state[hidden] { display: none; }
+.td-stage > [hidden], .td-tools[hidden], .td-help[hidden], .td-motion[hidden], #td-app[hidden], #td-state[hidden] { display: none; }
 
 /* Two classes: fx.css makes every .btn position:relative and fx.js moves it with transform. */
 .td-stage > .td-open {
@@ -40,8 +40,42 @@
 
 .td-open:disabled { opacity: 0.7; cursor: progress; }
 
-.td-views { margin: 14px 0 0; }
+.td-stage > model-viewer { touch-action: none; user-select: none; cursor: grab; }
+.td-stage > model-viewer:active { cursor: grabbing; }
+.td-stage > model-viewer:focus-visible { outline: 2px solid var(--accent, #3f8ef0); outline-offset: -2px; }
+
+/* World axes and orientation gizmo, drawn over the model by viewport3d.js. */
+.td-stage > .td-axes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.td-stage > .td-gizmo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: clamp(72px, 14%, 108px);
+  aspect-ratio: 1;
+  overflow: visible;
+  z-index: 2;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.td-gizmo-back { fill: #000; opacity: 0.18; }
+.td-gizmo:hover .td-gizmo-back { opacity: 0.35; }
+.td-gizmo line { pointer-events: none; }
+.td-gizmo text { fill: #0b0d10; font: 700 11px system-ui, sans-serif; pointer-events: none; }
+.td-gizmo-axis { cursor: pointer; outline: none; }
+.td-gizmo-axis:hover circle, .td-gizmo-axis:focus-visible circle { stroke: #fff; }
+
+.td-tools { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+.td-tools .col-chips { margin: 0; }
+.td-help { margin-top: 10px; color: var(--text-muted); font-size: 13px; }
+.td-help summary { cursor: pointer; }
+.td-help dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; }
+.td-help dd { margin: 0; }
 .td-status { min-height: 1.5em; margin: 10px 0 0; color: var(--text-muted); font-size: 14px; }
+
+.td-page .col-chip, .td-stage > .td-open { display: inline-flex; align-items: center; gap: 6px; }
+.td-page .col-chip .ic, .td-stage > .td-open .ic { flex-shrink: 0; }
+.td-help summary .ic { vertical-align: -0.18em; margin-right: 6px; flex-shrink: 0; }
 
 .td-motion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
 .td-motion select {

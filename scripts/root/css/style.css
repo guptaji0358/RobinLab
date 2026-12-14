@@ -2738,6 +2738,12 @@ a.deck-open:hover { border-color: #3a4048; color: var(--text); }
 .ic-monitor{-webkit-mask-image:url(../assets/icons/features/monitor.svg);mask-image:url(../assets/icons/features/monitor.svg)}
 .ic-monitor-thin{-webkit-mask-image:url(../assets/icons/features/monitor-thin.svg);mask-image:url(../assets/icons/features/monitor-thin.svg)}
 .ic-play{-webkit-mask-image:url(../assets/icons/media/play.svg);mask-image:url(../assets/icons/media/play.svg)}
+.ic-pause{-webkit-mask-image:url(../assets/icons/media/pause.svg);mask-image:url(../assets/icons/media/pause.svg)}
+.ic-perspective{-webkit-mask-image:url(../assets/icons/features/perspective.svg);mask-image:url(../assets/icons/features/perspective.svg)}
+.ic-orthographic{-webkit-mask-image:url(../assets/icons/features/orthographic.svg);mask-image:url(../assets/icons/features/orthographic.svg)}
+.ic-frame{-webkit-mask-image:url(../assets/icons/actions/frame.svg);mask-image:url(../assets/icons/actions/frame.svg)}
+.ic-reset{-webkit-mask-image:url(../assets/icons/actions/reset.svg);mask-image:url(../assets/icons/actions/reset.svg)}
+.ic-axes{-webkit-mask-image:url(../assets/icons/features/axes.svg);mask-image:url(../assets/icons/features/axes.svg)}
 .ic-plus{-webkit-mask-image:url(../assets/icons/actions/plus.svg);mask-image:url(../assets/icons/actions/plus.svg)}
 .ic-rocket-thin{-webkit-mask-image:url(../assets/icons/features/rocket-thin.svg);mask-image:url(../assets/icons/features/rocket-thin.svg)}
 .ic-search{-webkit-mask-image:url(../assets/icons/actions/search.svg);mask-image:url(../assets/icons/actions/search.svg)}

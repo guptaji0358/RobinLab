@@ -65,6 +65,46 @@
   var Personality = window.RLBotPersonality;
   var Evaluate = window.RLBotEvaluate;
   var Experience = window.RLBotExperience;
+  var Reflection = window.RLBotReflect;   // M2/M3: labels and lessons (reflect.js). Not the global Reflect.
+  var Retrieve = window.RLBotRetrieve;    // M4: lessons as bounded priors (retrieve.js)
+  var Validate = window.RLBotValidate;    // M5: holdout arms and confirm/refute (validate.js)
+  // M6/M7: flagged OFF by default. ?macros=1 proposes and holds macros (macros.js); ?reflect=1
+  // logs the reflection review (reflection.js). Neither changes a choice or a stored lesson.
+  var LOC_SEARCH = (window.location && window.location.search) || '';
+  var REFLECT_ON = !!window.RLBotReflection && /[?&]reflect=1(&|$)/.test(LOC_SEARCH);
+  var Review = window.RLBotReflection;
+  // M6 persistence: the macro book is saved to IndexedDB (meta/macroBook) after each change.
+  // Saves wait until the stored book has been read, so a fresh page cannot overwrite it.
+  var macroBookLoaded = false;
+  var MACRO_BOOK = window.RLBotMacros && window.RLBotPrimitives && /[?&]macros=(1|trial)(&|$)/.test(LOC_SEARCH)
+    ? window.RLBotMacros.createBook({ primitives: window.RLBotPrimitives, onChange: saveMacroBook }) : null;
+  function saveMacroBook() {
+    if (!MACRO_BOOK || !memory || !macroBookLoaded) return;
+    memory.putMacroBook(MACRO_BOOK.toJSON()).catch(function () {});
+  }
+  var reflectionLog = [];
+  // Read the stored book once memory is ready (see saveMacroBook).
+  if (MACRO_BOOK) {
+    setTimeout(function () {
+      if (!memory) return;
+      memory.getMacroBook().then(function (st) {
+        if (st) MACRO_BOOK.fromJSON(st);
+        macroBookLoaded = true;
+      }).catch(function () { macroBookLoaded = true; });
+    }, 0);
+  }
+  // After lessons are updated: M7 review (log only) and M6 macro proposal from confirmed lessons.
+  function afterLessons() {
+    if (!memory || !(REFLECT_ON || MACRO_BOOK)) return;
+    return memory.recentEpisodes(300).then(function (rows) {
+      if (REFLECT_ON) {
+        var r = Review.review(rows, lessonCache);
+        reflectionLog.push({ at: Date.now(), summary: r.summary, wouldStore: r.store.length });
+        if (reflectionLog.length > 100) reflectionLog.shift();
+      }
+      if (MACRO_BOOK) MACRO_BOOK.propose(rows, lessonCache, Date.now());
+    }).catch(function () {});
+  }
   var MAX_ELAPSED_S = 7 * 24 * 3600;   // a closed tab reconciles at most one week of needs
 
   // Optional test seam: window.RLBotConfig = { rng, familiarity }. Absent in the browser,
@@ -116,6 +156,17 @@
         if (!semanticCache[k]) semanticCache[k] = all[k];
       });
     }).catch(function () {});
+  }
+  // Lessons (M3), warmed the same way. Read by choose() as priors (M4).
+  var lessonCache = [];
+  if (memory) {
+    memory.lessons().then(function (all) { lessonCache = all || []; }).catch(function () {});
+  }
+  // The experience context of the next choice, as M1 records it (same bands).
+  function experienceContext() {
+    var v = state.visits;
+    return { scrollBand: 'unknown', idleBand: 'unknown',
+      visitBand: v >= 2 ? 'return' : v === 1 ? 'first' : 'unknown' };
   }
   // Familiarity bias: an activity that has tended to engage this visitor across visits
   // is a little more likely; one that has been shown often and never engaged is less so.
@@ -173,11 +224,27 @@
       bias[o] = w;
     });
     if (!useBias) bias = null;
-    var pick = learner.choose(options, ctx, bias);
+    // Lessons as priors (M4). With no matching lesson this is empty and the draw is unchanged.
+    // M5: a visit where a lesson applies is put in an arm once, here. Control (the holdout)
+    // skips the priors for this draw; treatment uses them. Both arms are recorded on the row.
+    // M7: one lesson per visit. If several apply, one is picked at random and tested alone, so
+    // its outcome is attributable to it (no confounding). The others do not influence this draw.
+    var eligible = Retrieve && Reflection ? Retrieve.appliedLessons(lessonCache, experienceContext(), options) : [];
+    var tested = null;
+    if (eligible.length) {
+      var draw = config.rng ? config.rng() : Math.random();
+      tested = eligible[Math.min(eligible.length - 1, Math.floor(draw * eligible.length))];
+    }
+    var applied = tested ? [tested] : [];
+    var arm = applied.length && Validate ? Validate.assignArm(config.rng) : null;
+    var priors = Retrieve && Reflection && arm !== 'control'
+      ? Retrieve.priorsFor(lessonCache.filter(function (l) { return l && l.key === tested; }), experienceContext(), options) : null;
+    var pick = learner.choose(options, ctx, bias, priors && Object.keys(priors).length ? priors : undefined);
     if (pick !== null && pick !== undefined) {
       var id = learner.lastChoiceId();
       pendingTags[id] = tags[pick] || [];
-      pendingInfo[id] = { option: pick, urgency: drives ? drives[Drives.dominant(drives)] : 0 };
+      pendingInfo[id] = { option: pick, urgency: drives ? drives[Drives.dominant(drives)] : 0,
+        arm: arm, lessons: arm ? applied : null };
     }
     save();
     return pick;
@@ -274,9 +341,18 @@
     if (memory) {
       var now = Date.now();
       var exp = buildExperience(target, info, judged, score, now);
-      var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now };
+      var row = { kind: 'activity', subject: info ? info.option : '', outcome: score, t: now, visit: state.visits };
       if (exp) row.exp = exp;
-      memory.record(row).catch(function () {});
+      // M5: which arm this visit was in, and which lessons applied to it (only when they did).
+      if (info && info.arm) { row.arm = info.arm; row.lessons = info.lessons; }
+      memory.record(row).then(function () {
+        // Lessons (M3): rule-based, from distinct visits only. M5: then judged by the holdout.
+        if (Reflection && exp) {
+          return memory.updateLessons(function (eps, stored) {
+            return Validate ? Validate.validate(eps, Reflection.extract(eps, stored)) : Reflection.extract(eps, stored);
+          }).then(function (next) { lessonCache = next || []; }).then(afterLessons);
+        }
+      }).catch(function () {});
       // Semantic memory: per-activity exposures and engagements, kept across visits.
       if (info && info.option) {
         memory.bumpSemantic(info.option, outcome).then(function (s) {
@@ -323,6 +399,8 @@
     lastId: lastId,
     recordVisit: recordVisit,
     visits: function () { return state.visits; },
+    reflectionLog: function () { return reflectionLog.slice(); },
+    macros: function () { return MACRO_BOOK; },
     traits: function () { return Personality && state.personality ? Personality.traits(state.personality) : null; }
   };
 })();

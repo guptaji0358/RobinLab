@@ -10,10 +10,11 @@
   var app = $('td-app');
   if (!app) return;
   var chips = $('td-models'), stage = $('td-stage'), poster = $('td-poster'),
-      open = $('td-open'), views = $('td-views'), status = $('td-status'), state = $('td-state'),
+      open = $('td-open'), tools = $('td-tools'), help = $('td-help'), persp = $('td-persp'),
+      orthoButton = $('td-ortho'), axes = $('td-axes'), status = $('td-status'), state = $('td-state'),
       motion = $('td-motion'), clips = $('td-clip'), play = $('td-play');
 
-  var current = null, viewer = null, library = null;
+  var current = null, viewer = null, viewport = null, library = null;
 
   function say(text) { status.textContent = text; }
 
@@ -21,7 +22,13 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'col-chip';
-    b.textContent = label;
+    var icon = document.createElement('span');
+    icon.className = 'ic ic-cube icon icon-sm';
+    icon.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.textContent = label;
+    b.appendChild(icon);
+    b.appendChild(text);
     b.setAttribute('aria-pressed', String(pressed));
     b.addEventListener('click', onClick);
     return b;
@@ -61,9 +68,12 @@
 
   /* Back to the still image, keeping the button so the visitor can try again. */
   function fallBack(message) {
+    if (viewport) viewport.destroy();
+    viewport = null;
     if (viewer) viewer.remove();
     viewer = null;
-    views.hidden = true;
+    tools.hidden = true;
+    help.hidden = true;
     motion.hidden = true;
     poster.hidden = false;
     open.hidden = false;
@@ -71,7 +81,7 @@
     say(message);
   }
 
-  /* The distance, aim point and lens come from the camera the image was rendered with. */
+  /* The aim point and starting camera come from the camera the image was rendered with. */
   function orbitText(model, angles) {
     return angles[0] + 'deg ' + angles[1] + 'deg ' + (model.radius ? model.radius + 'm' : 'auto');
   }
@@ -79,25 +89,29 @@
     return model.target ? model.target.map(function (n) { return n + 'm'; }).join(' ') : 'auto auto auto';
   }
 
-  function showViews(model) {
-    var list = [['Render view', model.orbit], ['Front', [0, 90]], ['Side', [90, 90]], ['Top', [0, 0]]];
-    views.textContent = '';
-    list.forEach(function (view, index) {
-      var b = button(view[0], index === 0, function () {
-        press(views, b);
-        // Set through a different value first: after dragging, the same string is no change.
-        viewer.cameraOrbit = 'auto auto auto';
-        viewer.updateComplete.then(function () {
-          if (!viewer) return;
-          viewer.cameraOrbit = orbitText(model, view[1]);
-          viewer.cameraTarget = targetText(model);
-          viewer.fieldOfView = model.fov + 'deg';
-        });
-      });
-      views.appendChild(b);
+  function showViewport(model, v) {
+    viewport = window.RLViewport.attach(stage, v, {
+      home: model,
+      onChange: function (s) {
+        persp.setAttribute('aria-pressed', String(!s.ortho));
+        orthoButton.setAttribute('aria-pressed', String(s.ortho));
+        axes.setAttribute('aria-pressed', String(s.axes));
+      }
     });
-    views.hidden = false;
+    if (!viewport) return fallBack('The 3D viewport could not start, so here is the rendered image.');
+    stage.rlViewport = viewport;   // inspect() in the console
+    tools.hidden = false;
+    help.hidden = false;
+    say('Drag to orbit, middle-drag to pan, scroll to zoom.');
   }
+
+  $('td-frame').addEventListener('click', function () { if (viewport) viewport.frame(); });
+  $('td-reset').addEventListener('click', function () { if (viewport) viewport.reset(); });
+  persp.addEventListener('click', function () { if (viewport) viewport.setOrtho(false); });
+  orthoButton.addEventListener('click', function () { if (viewport) viewport.setOrtho(true); });
+  axes.addEventListener('click', function () {
+    if (viewport) viewport.setAxes(axes.getAttribute('aria-pressed') !== 'true');
+  });
 
   /* "FishRef_Swim_Fast" -> "Swim Fast": drop a prefix that every clip shares. */
   function clipLabels(names) {
@@ -108,7 +122,13 @@
 
   function setPlaying(playing) {
     if (playing) viewer.play(); else viewer.pause();
-    play.textContent = playing ? 'Pause' : 'Play';
+    var ic = play.querySelector('.ic');
+    if (ic) {
+      ic.classList.toggle('ic-pause', playing);
+      ic.classList.toggle('ic-play', !playing);
+    }
+    var label = play.querySelector('span:not(.ic)');
+    if (label) label.textContent = playing ? 'Pause' : 'Play';
   }
 
   function showClips(model) {
@@ -150,28 +170,22 @@
       v.setAttribute('alt', '3D model: ' + model.title);
       v.setAttribute('poster', BASE + model.poster);
       v.setAttribute('loading', 'eager');
-      v.setAttribute('camera-controls', '');
-      v.setAttribute('touch-action', 'pan-y');
+      // No camera-controls: viewport3d.js owns the camera.
+      v.setAttribute('tabindex', '0');
       v.setAttribute('tone-mapping', model.tone || 'agx');   // near the render's view transform
       v.setAttribute('environment-image', 'neutral');
       v.setAttribute('shadow-intensity', '0');
       v.setAttribute('camera-orbit', orbitText(model, model.orbit));
       v.setAttribute('camera-target', targetText(model));
-      v.setAttribute('field-of-view', model.fov + 'deg');
-      // The defaults would clamp a long lens or a camera close to a large floor.
-      v.setAttribute('min-field-of-view', '1deg');
-      v.setAttribute('max-field-of-view', '120deg');
-      if (model.radius) {
-        v.setAttribute('min-camera-orbit', 'auto auto ' + model.radius / 10 + 'm');
-        v.setAttribute('max-camera-orbit', 'auto auto ' + model.radius * 4 + 'm');
-      }
       v.addEventListener('load', function () {
         if (v !== viewer) return;
         poster.hidden = true;
         open.hidden = true;
-        showViews(model);
         showClips(model);
-        say('Drag to turn, scroll or pinch to zoom.');
+        v.jumpCameraToGoal();   // settle the aim point before the viewport reads it
+        v.updateComplete.then(function () {
+          if (v === viewer) requestAnimationFrame(function () { if (v === viewer) showViewport(model, v); });
+        });
       });
       v.addEventListener('error', function () {
         if (v === viewer) fallBack('The 3D model could not be loaded, so here is the rendered image.');
@@ -194,7 +208,8 @@
     poster.height = model.height;
     stage.style.aspectRatio = model.width + ' / ' + model.height;
     stage.style.setProperty('--td-bg', model.background || '#000');
-    open.textContent = 'View in 3D (' + Math.max(1, Math.round(model.bytes / 1024)) + ' KB model)';
+    var openLabel = open.querySelector('span:not(.ic)');
+    if (openLabel) openLabel.textContent = 'View in 3D (' + Math.max(1, Math.round(model.bytes / 1024)) + ' KB model)';
   }
 
   function nothing(message) {

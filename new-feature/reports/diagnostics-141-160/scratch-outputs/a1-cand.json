@@ -1,0 +1,135 @@
+{
+  "preregistration": "new-feature/reports/exp-ac-prereg.md",
+  "A": {
+    "lastFiftyKept": 0.472,
+    "lastFiftyCleared": 0.356,
+    "gap": 0.116,
+    "t": 5.837,
+    "df": 19,
+    "criticalT": 2.093,
+    "pass": true
+  },
+  "seeds": "1-20",
+  "perSeed": [
+    {
+      "seed": 1,
+      "keptLast50": 0.6,
+      "clearedLast50": 0.6,
+      "diff": 0
+    },
+    {
+      "seed": 2,
+      "keptLast50": 0.32,
+      "clearedLast50": 0.32,
+      "diff": 0
+    },
+    {
+      "seed": 3,
+      "keptLast50": 0.32,
+      "clearedLast50": 0.24,
+      "diff": 0.08
+    },
+    {
+      "seed": 4,
+      "keptLast50": 0.56,
+      "clearedLast50": 0.44,
+      "diff": 0.12
+    },
+    {
+      "seed": 5,
+      "keptLast50": 0.48,
+      "clearedLast50": 0.44,
+      "diff": 0.04
+    },
+    {
+      "seed": 6,
+      "keptLast50": 0.6,
+      "clearedLast50": 0.28,
+      "diff": 0.32
+    },
+    {
+      "seed": 7,
+      "keptLast50": 0.4,
+      "clearedLast50": 0.4,
+      "diff": 0
+    },
+    {
+      "seed": 8,
+      "keptLast50": 0.44,
+      "clearedLast50": 0.36,
+      "diff": 0.08
+    },
+    {
+      "seed": 9,
+      "keptLast50": 0.24,
+      "clearedLast50": 0.2,
+      "diff": 0.04
+    },
+    {
+      "seed": 10,
+      "keptLast50": 0.68,
+      "clearedLast50": 0.56,
+      "diff": 0.12
+    },
+    {
+      "seed": 11,
+      "keptLast50": 0.4,
+      "clearedLast50": 0.28,
+      "diff": 0.12
+    },
+    {
+      "seed": 12,
+      "keptLast50": 0.56,
+      "clearedLast50": 0.44,
+      "diff": 0.12
+    },
+    {
+      "seed": 13,
+      "keptLast50": 0.44,
+      "clearedLast50": 0.32,
+      "diff": 0.12
+    },
+    {
+      "seed": 14,
+      "keptLast50": 0.48,
+      "clearedLast50": 0.36,
+      "diff": 0.12
+    },
+    {
+      "seed": 15,
+      "keptLast50": 0.36,
+      "clearedLast50": 0.2,
+      "diff": 0.16
+    },
+    {
+      "seed": 16,
+      "keptLast50": 0.4,
+      "clearedLast50": 0.24,
+      "diff": 0.16
+    },
+    {
+      "seed": 17,
+      "keptLast50": 0.64,
+      "clearedLast50": 0.52,
+      "diff": 0.12
+    },
+    {
+      "seed": 18,
+      "keptLast50": 0.36,
+      "clearedLast50": 0.28,
+      "diff": 0.08
+    },
+    {
+      "seed": 19,
+      "keptLast50": 0.36,
+      "clearedLast50": 0.16,
+      "diff": 0.2
+    },
+    {
+      "seed": 20,
+      "keptLast50": 0.8,
+      "clearedLast50": 0.48,
+      "diff": 0.32
+    }
+  ]
+}

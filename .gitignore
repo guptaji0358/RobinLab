@@ -42,3 +42,9 @@ out/
 scripts/projects_service/projects.db
 scripts/projects_service/*.db-journal
 scripts/projects_service/*.db-wal
+
+# Large local model asset (over GitHub 100 MB limit)
+bot.glb
+
+# Local database backup
+scripts/projects_service/*.db.bak

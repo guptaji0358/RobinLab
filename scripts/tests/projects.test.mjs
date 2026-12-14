@@ -13,7 +13,7 @@ test("resolveApiBase uses meta tag, localhost default, or production empty strin
         : null,
   };
   assert.equal(resolveApiBase(fakeDoc, { hostname: "roveuth.com" }), "https://api.roveuth.com");
-  assert.equal(resolveApiBase(null, { hostname: "localhost" }), "http://127.0.0.1:8001");
+  assert.equal(resolveApiBase(null, { hostname: "localhost" }), "");
   assert.equal(resolveApiBase(null, { hostname: "roveuth.com" }), "");
 });
 
@@ -89,15 +89,15 @@ test("buildProjectCard renders AI Contributors separately from Built with and hu
     assert.ok(aiSection);
     assert.equal(aiSection.children[0].textContent, "AI Contributors");
     const aiList = aiSection.children[1];
-    assert.equal(aiList.children.length, 3);
-    assert.equal(aiList.children[0]["aria-label"], "Claude Code — AI Developer");
-    assert.equal(aiList.children[0].children.length, 1);
+    assert.equal(aiList.children.length, 2);
+    assert.equal(aiList.children[0].title, "Claude Code — AI Developer");
+    assert.equal(aiList.children[0].children.length, 2);
     assert.equal(aiList.children[0].children[0].src, "assets/claude/claude-64.png");
-    assert.equal(aiList.children[1].className, "ai-contributor-sep");
-    assert.equal(aiList.children[1].textContent, "|");
-    assert.equal(aiList.children[2]["aria-label"], "ChatGPT — AI Prompt Engineer");
-    assert.equal(aiList.children[2].children.length, 1);
-    assert.equal(aiList.children[2].children[0].src, "assets/chatgpt/chatgpt-64.png");
+    assert.equal(aiList.children[0].children[1].textContent, "Claude Code");
+    assert.equal(aiList.children[1].title, "ChatGPT — AI Prompt Engineer");
+    assert.equal(aiList.children[1].children.length, 2);
+    assert.equal(aiList.children[1].children[0].src, "assets/chatgpt/chatgpt-logo.png");
+    assert.equal(aiList.children[1].children[1].textContent, "ChatGPT");
 
     const contribWrap = pywixCard.children.find((c) => c.className === "project-contributors");
     assert.ok(contribWrap);

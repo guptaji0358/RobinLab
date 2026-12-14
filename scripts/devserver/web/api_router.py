@@ -8,6 +8,7 @@ from devserver.collection.decks_route import serve_deck
 from devserver.download.route import serve_download
 from devserver.collection.file_route import serve_file
 from devserver.collection.listing_route import serve_listing
+from devserver.projects.proxy import projects_route, serve_projects
 from devserver.web.responses import not_configured, send_json
 from devserver.share.route import serve_share
 from devserver.skills.routes import serve_skill, serve_skills_list
@@ -25,6 +26,10 @@ def handle_api(h, parsed: urllib.parse.SplitResult) -> bool:
             not_configured(h)
         else:
             serve_canva(h, parsed)
+        return True
+
+    if projects_route(route):
+        serve_projects(h, parsed)
         return True
 
     if not route.startswith("/api/collection"):

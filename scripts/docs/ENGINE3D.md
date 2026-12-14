@@ -283,9 +283,24 @@ viewer with a 10 degree lens. Downloads and logs are in `out/engine3d/blend/`.
 1.5.6 decoder are self-hosted (`assets/vendor/THIRD_PARTY.md`). The page shows the
 rendered image; the viewer (1.04 MiB, 289 KB gzipped), decoder and model are fetched
 only after **View in 3D**. The image stays if there is no WebGL 2 or the viewer or
-model fails to load. Camera buttons: Render view, Front, Side, Top. A model with
+model fails to load. A model with
 clips gets a clip list and Play/Pause; it does not start by itself if the visitor
 prefers reduced motion.
+
+### Viewport navigation
+
+`js/viewport3d.js` (input, gizmo, axes) and `js/viewport3d-math.js` (camera maths,
+tested by `tests/viewport3d.test.mjs`). Drag orbits with no angle limits, middle-,
+right- or Shift-drag pans, the wheel zooms; Perspective/Orthographic, Frame model,
+Reset view (back to the render's camera), a clickable orientation gizmo and axis lines.
+Keys: arrows, `+`/`-`, `1`/`3`/`7` (Ctrl: opposite), `5`, `F`, `R`. Touch: one finger
+orbits, two pan and pinch. Only the camera moves; the model is never transformed.
+
+`<model-viewer>` still loads and renders, but runs without `camera-controls`: its
+renderer is given a copy of its camera that the viewport owns. This uses the library's
+internal `scene` object, so **re-test navigation before upgrading the vendor folder**.
+Axis names follow Blender (Z up; glTF -Z is Blender +Y). Axis lines are an overlay, so
+they are not hidden behind the model.
 
 The viewer uses AgX tone mapping and a neutral environment. Compared by eye with the
 render (three example scenes published temporarily): framing matches; the viewer is
