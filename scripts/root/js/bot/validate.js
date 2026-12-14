@@ -18,6 +18,13 @@
    Only 'hypothesis' lessons are judged. 'confirmed' and 'refuted' are left as they
    are, so a later noisy window cannot undo a decision.
 
+   Attribution (M7, visit-level, owner decision 2026-12-14): a row counts for a lesson when
+   the lesson is the sole lesson that applied to that decision. Its outcome is the visit's
+   outcome under the arm it was assigned to (intention-to-treat per applicable visit). Multi-
+   lesson visits are confounded and excluded. The chosen option is NOT used to filter rows:
+   conditioning on it compared post-treatment selections and mis-judged lessons (Look_Left).
+   Each lesson reports the excluded count in `excluded.confounded`.
+
    API (module or window.RLBotValidate):
      validate(rows, lessons) -> lessons (updated copies)
      decide(treatmentScores, controlScores) -> 'confirmed' | 'refuted' | 'hypothesis'
@@ -48,14 +55,20 @@
     return 'hypothesis';
   }
 
-  // Scores per arm for one lesson key, from episode rows that carry an arm and the key.
-  function armScores(rows, key) {
-    var out = { treatment: [], control: [] };
+  // Per-lesson attribution (M7). A row counts for lesson L only when:
+  //   - it has an arm (treatment or control) and a finite outcome;
+  //   - L is its ONLY applicable lesson. If several lessons applied to one decision, the
+  //     observation is confounded: no lesson is confirmed or refuted by it.
+  // The chosen option is not checked (visit-level judgment). Rows that fail are counted as
+  // confounded and otherwise ignored.
+  function armScores(rows, lesson) {
+    var out = { treatment: [], control: [], confounded: 0 };
     (rows || []).forEach(function (r) {
       if (!r || (r.arm !== 'treatment' && r.arm !== 'control')) return;
-      if (!Array.isArray(r.lessons) || r.lessons.indexOf(key) < 0) return;
+      if (!Array.isArray(r.lessons) || r.lessons.indexOf(lesson.key) < 0) return;
       var s = Number(r.outcome);
       if (!isFinite(s)) return;
+      if (r.lessons.length !== 1) { out.confounded++; return; }
       out[r.arm].push(s);
     });
     return out;
@@ -65,11 +78,12 @@
   function validate(rows, lessons) {
     return (lessons || []).map(function (l) {
       if (!l || l.status !== 'hypothesis') return l;
-      var arms = armScores(rows, l.key);
+      var arms = armScores(rows, l);
       var status = decide(arms.treatment, arms.control);
       var copy = Object.assign({}, l);
       copy.status = status;
       copy.trial = { treatment: arms.treatment.length, control: arms.control.length };
+      copy.excluded = { confounded: arms.confounded };
       return copy;
     });
   }

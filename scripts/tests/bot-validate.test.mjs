@@ -30,8 +30,8 @@ const lesson = { key: KEY, rule: 'novel_success', option: 'blink', context: 'unk
 // Build episode rows for one lesson: nT treatment and nC control applicable visits.
 function rowsFor(nT, meanT, nC, meanC, rnd, sd = 0.15) {
   const rows = [];
-  for (let i = 0; i < nT; i++) rows.push({ arm: 'treatment', lessons: [KEY], outcome: clampS(meanT + sd * gauss(rnd)) });
-  for (let i = 0; i < nC; i++) rows.push({ arm: 'control', lessons: [KEY], outcome: clampS(meanC + sd * gauss(rnd)) });
+  for (let i = 0; i < nT; i++) rows.push({ arm: 'treatment', lessons: [KEY], subject: 'blink', outcome: clampS(meanT + sd * gauss(rnd)) });
+  for (let i = 0; i < nC; i++) rows.push({ arm: 'control', lessons: [KEY], subject: 'blink', outcome: clampS(meanC + sd * gauss(rnd)) });
   return rows;
 }
 
@@ -80,8 +80,8 @@ test('validate promotes a hypothesis with a real effect', () => {
 test('validate demotes a hypothesis with a null effect', () => {
   // Noise-free equal arms check the rule itself. Noisy nulls are in the acceptance test below.
   const rows = [
-    ...Array.from({ length: 60 }, () => ({ arm: 'treatment', lessons: [KEY], outcome: 0.3 })),
-    ...Array.from({ length: 60 }, () => ({ arm: 'control', lessons: [KEY], outcome: 0.3 })),
+    ...Array.from({ length: 60 }, () => ({ arm: 'treatment', lessons: [KEY], subject: 'blink', outcome: 0.3 })),
+    ...Array.from({ length: 60 }, () => ({ arm: 'control', lessons: [KEY], subject: 'blink', outcome: 0.3 })),
   ];
   const [out] = V.validate(rows, [lesson]);
   assert.equal(out.status, 'refuted');
@@ -183,4 +183,83 @@ test('acceptance: correct decision on at least 95% of 200 synthetic scenarios', 
   console.log(`M5 acceptance: ${correct}/200 correct (${(rate * 100).toFixed(1)}%)`);
   if (misses.length) console.log('misses:', JSON.stringify(misses.slice(0, 10)));
   assert.ok(rate >= 0.95, `accuracy ${(rate * 100).toFixed(1)}%`);
+});
+
+// ---- M7 per-lesson attribution ---------------------------------------------
+
+const OTHER_KEY = 'novel_success|wave|unknown/unknown/return';
+const other = { ...lesson, key: OTHER_KEY, option: 'wave' };
+const arm = (a, subject, lessons, outcome) => ({ arm: a, subject, lessons, outcome });
+
+test('M7 independent outcomes: a positive and a negative lesson are each judged on their own option', () => {
+  const rows = [];
+  for (let i = 0; i < 40; i++) {
+    rows.push(arm('treatment', 'blink', [KEY], 0.6), arm('control', 'blink', [KEY], 0.1));
+    rows.push(arm('treatment', 'wave', [OTHER_KEY], 0.0), arm('control', 'wave', [OTHER_KEY], 0.0));
+  }
+  const [pos, neg] = V.validate(rows, [lesson, { ...other, polarity: -1 }]);
+  assert.equal(pos.status, 'confirmed');
+  assert.deepEqual(pos.trial, { treatment: 40, control: 40 });
+  assert.equal(neg.status, 'refuted');
+  assert.deepEqual(neg.trial, { treatment: 40, control: 40 });
+});
+
+test('M7 visit-level: the chosen option does not filter rows (visit outcome per arm)', () => {
+  // Visits chose 'wave' while the lesson is about 'blink'. Judged at visit level, they count.
+  const rows = [];
+  for (let i = 0; i < 60; i++) rows.push(arm('treatment', 'wave', [KEY], 0.9), arm('control', 'wave', [KEY], 0.0));
+  const [out] = V.validate(rows, [lesson]);
+  assert.equal(out.status, 'confirmed');
+  assert.deepEqual(out.trial, { treatment: 60, control: 60 });
+  assert.deepEqual(out.excluded, { confounded: 0 });
+});
+
+test('M7 visit-level regression: a lesson whose arms differ only in pick share is not refuted by option filter', () => {
+  // Same visit outcome in both arms -> refuted (no effect), regardless of which option was chosen.
+  const rows = [];
+  for (let i = 0; i < 60; i++) rows.push(arm('treatment', 'blink', [KEY], 0.3), arm('control', 'wave', [KEY], 0.3));
+  const [out] = V.validate(rows, [lesson]);
+  assert.equal(out.status, 'refuted');
+});
+
+test('M7 multiple applicable lessons: the visit is confounded and confirms neither', () => {
+  const rows = [];
+  for (let i = 0; i < 60; i++) {
+    rows.push(arm('treatment', 'blink', [KEY, OTHER_KEY], 0.9));
+    rows.push(arm('control', 'blink', [KEY, OTHER_KEY], 0.0));
+  }
+  const out = V.validate(rows, [lesson, other]);
+  assert.equal(out[0].status, 'hypothesis');
+  assert.equal(out[1].status, 'hypothesis');
+  assert.deepEqual(out[0].excluded, { confounded: 120 });
+});
+
+test('M7 confounded rows do not dilute a clean single-lesson signal', () => {
+  const rnd = rngFrom(21);
+  const rows = rowsFor(60, 0.6, 60, 0.2, rnd);
+  for (let i = 0; i < 80; i++) rows.push(arm('treatment', 'blink', [KEY, OTHER_KEY], -1));
+  const [out] = V.validate(rows, [lesson]);
+  assert.equal(out.status, 'confirmed');
+  assert.deepEqual(out.trial, { treatment: 60, control: 60 });
+  assert.equal(out.excluded.confounded, 80);
+});
+
+test('M7 insufficient evidence: a clean effect with 29 visits in one arm stays hypothesis', () => {
+  const rows = [];
+  for (let i = 0; i < 29; i++) rows.push(arm('treatment', 'blink', [KEY], 0.9));
+  for (let i = 0; i < 60; i++) rows.push(arm('control', 'blink', [KEY], 0.0));
+  const [out] = V.validate(rows, [lesson]);
+  assert.equal(out.status, 'hypothesis');
+});
+
+test('M7 treatment/control separation: a row with no arm is never counted in either arm', () => {
+  const rows = [arm(undefined, 'blink', [KEY], 1), arm('holdout', 'blink', [KEY], 1)];
+  const [out] = V.validate(rows, [lesson]);
+  assert.deepEqual(out.trial, { treatment: 0, control: 0 });
+});
+
+test('M7 regression: a confirmed lesson is never re-judged by attribution changes', () => {
+  const rows = [arm('treatment', 'blink', [KEY, OTHER_KEY], 0), arm('control', 'blink', [KEY, OTHER_KEY], 1)];
+  const [out] = V.validate(rows, [{ ...lesson, status: 'confirmed' }]);
+  assert.equal(out.status, 'confirmed');
 });

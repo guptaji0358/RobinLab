@@ -227,10 +227,18 @@
     // Lessons as priors (M4). With no matching lesson this is empty and the draw is unchanged.
     // M5: a visit where a lesson applies is put in an arm once, here. Control (the holdout)
     // skips the priors for this draw; treatment uses them. Both arms are recorded on the row.
-    var applied = Retrieve && Reflection ? Retrieve.appliedLessons(lessonCache, experienceContext(), options) : [];
+    // M7: one lesson per visit. If several apply, one is picked at random and tested alone, so
+    // its outcome is attributable to it (no confounding). The others do not influence this draw.
+    var eligible = Retrieve && Reflection ? Retrieve.appliedLessons(lessonCache, experienceContext(), options) : [];
+    var tested = null;
+    if (eligible.length) {
+      var draw = config.rng ? config.rng() : Math.random();
+      tested = eligible[Math.min(eligible.length - 1, Math.floor(draw * eligible.length))];
+    }
+    var applied = tested ? [tested] : [];
     var arm = applied.length && Validate ? Validate.assignArm(config.rng) : null;
     var priors = Retrieve && Reflection && arm !== 'control'
-      ? Retrieve.priorsFor(lessonCache, experienceContext(), options) : null;
+      ? Retrieve.priorsFor(lessonCache.filter(function (l) { return l && l.key === tested; }), experienceContext(), options) : null;
     var pick = learner.choose(options, ctx, bias, priors && Object.keys(priors).length ? priors : undefined);
     if (pick !== null && pick !== undefined) {
       var id = learner.lastChoiceId();

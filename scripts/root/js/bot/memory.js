@@ -128,6 +128,12 @@
       if (ev.exp && typeof ev.exp === 'object') row.exp = ev.exp;
       // Visit number (M3): lessons count distinct visits, not repeated events.
       if (Number.isInteger(ev.visit) && ev.visit >= 0) row.visit = ev.visit;
+      // Holdout (M5): the arm this visit was in and the lessons that applied. Without these the
+      // validator never sees a treatment/control split, so no live lesson can be judged.
+      if (ev.arm === 'treatment' || ev.arm === 'control') row.arm = ev.arm;
+      if (Array.isArray(ev.lessons) && ev.lessons.length) {
+        row.lessons = ev.lessons.filter(function (k) { return typeof k === 'string'; });
+      }
       await adapter.put('episodes', id, row);
       await enforceCap();
       return id;
