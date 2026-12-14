@@ -279,8 +279,10 @@
 
   // --- activity and sleep ---------------------------------------------
 
-  function markActive() {
-    macroTouched = true;   // M6: a visitor touch is the engagement signal for a running macro
+  // M6: engagement for a running macro needs a genuine browser event (isTrusted), not a script
+  // dispatch or a call with no event (RLCompanion.react). Mirrors RLBotMacros.isEngagement.
+  function markActive(e) {
+    if (e && e.isTrusted === true) macroTouched = true;   // M6: visitor touch = engagement signal
     lastActivity = Date.now();
     creditPending();
     if (sleeping) {
@@ -312,7 +314,7 @@
   }
 
   function onPointerMove(e) {
-    markActive();
+    markActive(e);
     if (!viewer) return;
     var r = viewer.getBoundingClientRect();
     var over = inside(r, e.clientX, e.clientY);
@@ -327,7 +329,7 @@
   }
 
   function onClick(e) {
-    markActive();
+    markActive(e);
     if (!viewer) return;
     var r = viewer.getBoundingClientRect();
     if (inside(r, e.clientX, e.clientY)) {

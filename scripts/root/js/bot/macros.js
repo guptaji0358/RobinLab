@@ -32,6 +32,10 @@
 
   var LOG_MAX = 200;
 
+  // M6 engagement: only a genuine browser event counts. Script-dispatched events
+  // (isTrusted === false) and calls with no event (e.g. RLCompanion.react) do not.
+  function isEngagement(e) { return !!e && e.isTrusted === true; }
+
   function createBook(opts) {
     if (!opts || !opts.primitives || typeof opts.primitives.get !== 'function') {
       throw new Error('createBook: opts.primitives is required');
@@ -39,6 +43,8 @@
     var prims = opts.primitives;
     var sandbox = Sandbox.create({ primitives: prims });
     var log = [];
+    var onChange = typeof opts.onChange === 'function' ? opts.onChange : null;
+    function changed() { if (onChange) { try { onChange(); } catch (err) { /* persistence is best effort */ } } }
 
     function note(entry) {
       log.push(entry);
@@ -59,12 +65,14 @@
       });
       note({ at: now, kind: 'propose', candidates: report.candidates,
         accepted: report.accepted.length, rejected: report.rejected.length });
+      changed();
       return report;
     }
 
     function run(id, score, now) {
       var r = sandbox.recordRun(id, score, now);
       note({ at: now, kind: 'run', id: id, status: r.status });
+      changed();
       return r;
     }
 
@@ -101,12 +109,14 @@
     function rollback(id) {
       var r = sandbox.rollback(id);
       note({ kind: 'rollback', id: id, ok: r.ok });
+      changed();
       return r;
     }
 
     return {
       propose: propose, run: run, plan: plan, preempted: preempted, rollback: rollback,
-      active: sandbox.active, toJSON: sandbox.toJSON, fromJSON: sandbox.fromJSON,
+      active: sandbox.active, toJSON: sandbox.toJSON,
+      fromJSON: function (obj) { return sandbox.fromJSON(obj); },
       log: function () { return log.slice(); }
     };
   }
@@ -167,7 +177,7 @@
     return { start: start, cancel: cancel, running: function () { return !!state; } };
   }
 
-  var api = { createBook: createBook, createRunner: createRunner, LOG_MAX: LOG_MAX };
+  var api = { createBook: createBook, createRunner: createRunner, isEngagement: isEngagement, LOG_MAX: LOG_MAX };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RLBotMacros = api;
 })(this);

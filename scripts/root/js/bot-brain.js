@@ -73,9 +73,26 @@
   var LOC_SEARCH = (window.location && window.location.search) || '';
   var REFLECT_ON = !!window.RLBotReflection && /[?&]reflect=1(&|$)/.test(LOC_SEARCH);
   var Review = window.RLBotReflection;
+  // M6 persistence: the macro book is saved to IndexedDB (meta/macroBook) after each change.
+  // Saves wait until the stored book has been read, so a fresh page cannot overwrite it.
+  var macroBookLoaded = false;
   var MACRO_BOOK = window.RLBotMacros && window.RLBotPrimitives && /[?&]macros=(1|trial)(&|$)/.test(LOC_SEARCH)
-    ? window.RLBotMacros.createBook({ primitives: window.RLBotPrimitives }) : null;
+    ? window.RLBotMacros.createBook({ primitives: window.RLBotPrimitives, onChange: saveMacroBook }) : null;
+  function saveMacroBook() {
+    if (!MACRO_BOOK || !memory || !macroBookLoaded) return;
+    memory.putMacroBook(MACRO_BOOK.toJSON()).catch(function () {});
+  }
   var reflectionLog = [];
+  // Read the stored book once memory is ready (see saveMacroBook).
+  if (MACRO_BOOK) {
+    setTimeout(function () {
+      if (!memory) return;
+      memory.getMacroBook().then(function (st) {
+        if (st) MACRO_BOOK.fromJSON(st);
+        macroBookLoaded = true;
+      }).catch(function () { macroBookLoaded = true; });
+    }, 0);
+  }
   // After lessons are updated: M7 review (log only) and M6 macro proposal from confirmed lessons.
   function afterLessons() {
     if (!memory || !(REFLECT_ON || MACRO_BOOK)) return;

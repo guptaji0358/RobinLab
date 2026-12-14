@@ -230,6 +230,18 @@
       lessonQueue = job.catch(function () {});
       return job;
     }
+    // M6 persistence: the macro book (active macros, trials, previous versions) is one JSON
+    // blob in meta. Written by bot-brain.js after each change; read once at startup.
+    async function putMacroBook(state) {
+      await ready;
+      await adapter.put('meta', 'macroBook', JSON.parse(JSON.stringify(state)));
+      return true;
+    }
+    async function getMacroBook() {
+      await ready;
+      var v = await adapter.get('meta', 'macroBook');
+      return v === undefined ? null : v;
+    }
     async function lessons() {
       return (await adapter.all('lessons')).map(function (r) { return r.value; });
     }
@@ -282,6 +294,7 @@
       record: record, recentEpisodes: recentEpisodes, enforceCap: enforceCap,
       bumpSemantic: bumpSemantic, semantic: semantic, semanticAll: semanticAll,
       putMacro: putMacro, scoreMacro: scoreMacro,
+      putMacroBook: putMacroBook, getMacroBook: getMacroBook,
       updateLessons: updateLessons, lessons: lessons,
       migrateBrain: migrateBrain, reset: reset, summaries: summaries, stats: stats, counts: counts
     };
