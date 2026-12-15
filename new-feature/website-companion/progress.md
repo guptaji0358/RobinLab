@@ -62,3 +62,12 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 - Not covered: `lastSection` is always null in this run (the bot did not glide). `/music` and `/skills` full loads have no companion at all, because only `index.html` loads `bot.js`; continuity therefore reaches home full loads only.
 - Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped.
 - Not committed.
+
+## W4 section visiting (partial)
+
+- music.html and skills.html now load the companion scripts (companion-host, bot.js, bot/*, bot-brain, bot-companion), the same set as index.html. Browser at 1440x900 on a full load: model mounted on body on /music and /skills.
+- bot-companion.js: anchors are every `main section` plus `main h2` (was h2 only), so music (no h2) has stops. wander() visits unvisited sections first, per pathname; both sides of a section count as one stop; the tour restarts when all are visited. RLBrain still chooses among the unvisited stops.
+- Browser: /music at 1440x900: one glide to the right gutter at section 2 (y 387) after a pointer event; /skills: one glide to the left gutter (y 454). No page errors.
+- Not done: a full tour in one run (pages have 2 and 6 stops, glides every 25-50 s); a recorded run for all pages; the earlier sleep restore caused a stuck tour and was removed from restoreState (mode 'sleep' is saved but no longer restored).
+- Node: 266 tests, 265 pass, 0 fail, 1 skipped.
+- Not committed.
