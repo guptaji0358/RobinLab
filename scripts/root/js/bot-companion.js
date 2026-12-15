@@ -207,6 +207,7 @@
   // The bot glides between free gutters beside the page's sections. No
   // room or model is added: only its position on the existing page changes.
   var wanderTimer = null;
+  var lastAnchorId = null;   // the anchor the bot last glided to (saved for continuity)
   var CONTENT_W = 1080;        // matches .container on wide screens
   var BOT_W = 140, BOT_H = 180, EDGE = 8;
 
@@ -232,6 +233,7 @@
   }
 
   function moveTo(a) {
+    lastAnchorId = a.id;
     viewer.style.transition = 'left .9s ease, top .9s ease';
     viewer.style.position = 'fixed';
     viewer.style.right = 'auto';
@@ -361,6 +363,40 @@
     }
   }
 
+  // --- continuity (W3) -------------------------------------------------
+  // Saved to sessionStorage before a page swap (companion-nav.js) and on
+  // pagehide, so a full load of another page brings the bot back where it was.
+  // Position is viewport pixels; mode is 'roam' or 'sleep'.
+  var STATE_KEY = 'rl-bot-state';
+
+  function saveState() {
+    if (!viewer) return;
+    var r = viewer.getBoundingClientRect();
+    var st = {
+      x: Math.round(r.left), y: Math.round(r.top),
+      mode: sleeping ? 'sleep' : 'roam',
+      lastSection: lastAnchorId
+    };
+    try { sessionStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (err) {}
+  }
+
+  function restoreState() {
+    var st = null;
+    try { st = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); } catch (err) {}
+    if (!st || typeof st.x !== 'number' || typeof st.y !== 'number') return;
+    // Keep it on screen: the new page may be a different size.
+    var x = Math.max(EDGE, Math.min(st.x, window.innerWidth - BOT_W - EDGE));
+    var y = Math.max(EDGE, Math.min(st.y, window.innerHeight - BOT_H - EDGE));
+    viewer.style.transition = 'none';
+    viewer.style.position = 'fixed';
+    viewer.style.right = 'auto';
+    viewer.style.bottom = 'auto';
+    viewer.style.left = x + 'px';
+    viewer.style.top = y + 'px';
+    lastAnchorId = st.lastSection || null;
+    if (st.mode === 'sleep') { sleeping = true; }
+  }
+
   // --- start / stop ---------------------------------------------------
 
   function start(v) {
@@ -375,7 +411,9 @@
     listen(document, 'keydown', markActive, { passive: true });
     listen(document, 'scroll', markActive, { passive: true });
     listen(document, 'click', onClick);
+    listen(window, 'pagehide', saveState);   // registered before destroy, so it runs first
     listen(window, 'pagehide', destroy);
+    restoreState();
 
     greetReturningVisitor();
     if (window.RLBrain) RLBrain.recordVisit();
@@ -394,7 +432,7 @@
     viewer = null;
   }
 
-  window.RLCompanion = { react: react };
+  window.RLCompanion = { react: react, saveState: saveState };
 
   document.addEventListener('rl-bot-ready', function (e) {
     start(e.detail);
