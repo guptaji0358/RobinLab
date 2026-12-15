@@ -8,7 +8,7 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 | W1 Persistent host | done | [evidence/W1-node-tests.txt](evidence/W1-node-tests.txt). Browser `/` at 1440x900 on :5510: `model-viewer.site-bot` is a direct child of `body`, `data-companion=host`, `RLHost.element()` is that node, loaded, 19 animations, same console set as W0. New `js/companion-host.js`; `bot.js` delegates mount to `RLHost.mount()`; script loaded before `bot.js` in `index.html`. | None found |
 | W2 Navigation interception | done (see "W2 finish" below) | [evidence/W2-node-tests.txt](evidence/W2-node-tests.txt), tests/companion-nav.test.mjs. Companion stays mounted Music -> Home -> Skills -> Home; home effects restored after each swap. Browser `/skills` <-> `/music` at :5510: click swaps `<main>` with the same document (no pagehide), URL/title/history update, back and forward swap, init runs via `RLPage`, forced fetch failure does a full load. Home, projects, collection, logos, presentations, certificates, 3d not converted. | Companion absent on these pages, so the acceptance 'companion stays mounted' is not met yet. No Node unit test for `RLNav.shouldIntercept` yet. |
 | W3 Continuity state | done (see "W3 continuity state") | bot-companion.js saveState/restoreState, companion-nav.js save on swap | Full loads of /music and /skills have no companion (bot.js is home-only); lastSection not exercised in browser |
-| W4 Section visiting | partial | "W4 section visiting (partial)" below; bot-companion.js `anchors()` cap raised from 6 to 40 stops so the home page (5 sections, 8 headings) reaches its last section | No glide observed on `/` at 1440x900 in the Browser pane over about 2 min (pane hidden; timers may be throttled). Tour across all sections not verified in a browser run. Music/skills earlier glides seen (see below). |
+| W4 Section visiting | done (see "W4 finish" below) | bot-companion.js: stops are sections in view, tour covers all sections of a page before restarting; full tour of `/` (8 sections) in one browser run, read from out/logs/companion.log.jsonl | Music and skills not toured in a browser run (2 and 6 stops, same code path). Below-fold sections are reached by scrolling, not by the bot. |
 | W5 Overlap-light boundaries | not started | — | — |
 | W6 Idle while moving | not started | — | — |
 | W7 Learned choices | not started | — | — |
@@ -63,7 +63,30 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 - Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped.
 - Not committed.
 
+## W4 finish
+
+- Decision (default, chosen here): a stop is a section or heading currently in the viewport. Sections below the fold are not stops until the visitor scrolls to them. Reason: the bot is `position: fixed`, so an off-screen section can only clamp to the bottom gutter, and eight sections then look like one. The tour restarts only after every section of the page is visited.
+- Browser at 1440x900 on `/`: the visitor scrolled through the page while the bot was kept awake. Log (session ro6c4sh7): glides R0, R2, R3, L5, L4, R6, L7, L1 cover all 8 section indices in one run.
+- Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped.
+- Not committed.
+
+## Companion debug log (session 2)
+
+- Client: `scripts/root/js/companion-log.js` (`RLLog.event/flush/dump`). Loaded on index, music, skills before companion-host.js. Active only on localhost; does nothing elsewhere.
+- Server: `scripts/devserver/web/companion_log.py`, `POST /__companion-log`, loopback clients only. Appends JSON lines to `out/logs/companion.log.jsonl` (git-ignored `out/`).
+- Events: `boot`, `wander` (stops, unvisited, pick), `glide` (target, x, y), `sleep`, `tour-reset`, plus page `error` and `rejection`.
+- Read bugs with: `Grep` on `out/logs/companion.log.jsonl`. Restart the dev server after Python changes; a stale process on 5510 returns 405 for POST.
+- Evidence of the below-fold bug: picks R6 and R3 both glide to (1276, 712).
+
 ## W4 section visiting (partial)
+
+- Session 2 fix: `anchors()` in bot-companion.js de-duplicated stops by viewport y. Sections below the fold clamp to the same y, so most of them were merged into one stop and never reached by the tour. Each heading/section is now its own stop (keyed by index). Both sides still count as one stop.
+- Earlier "no glide on `/`" was the bot asleep (`checkSleep` after inactivity). A pointer move wakes it.
+- Browser at 1440x900 on `/` (dev_server :5510, pointer moves sent to keep it awake): 7 glides observed in about 7 minutes, to distinct stops (top-left/right of sections 0 and 1, then below-fold stops at the bottom gutter). Glides arrive every 40-90 s, so the 8th stop had not fired by the end of the run. A full tour is NOT verified.
+- Known limit: sections below the fold share one bottom position, so the bot cannot visibly pause "near" each of them. Fixing that needs a scroll or a different position rule (decision needed).
+- `lastSection` in `rl-bot-state` is written only on swap or pagehide, not on each glide.
+- Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped (unchanged).
+- Still open: W4 is not finished. Not committed.
 
 - music.html and skills.html now load the companion scripts (companion-host, bot.js, bot/*, bot-brain, bot-companion), the same set as index.html. Browser at 1440x900 on a full load: model mounted on body on /music and /skills.
 - bot-companion.js: anchors are every `main section` plus `main h2` (was h2 only), so music (no h2) has stops. wander() visits unvisited sections first, per pathname; both sides of a section count as one stop; the tour restarts when all are visited. RLBrain still chooses among the unvisited stops.
