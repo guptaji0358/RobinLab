@@ -113,6 +113,8 @@
         });
       })
       .then(function (next) {
+        // Continuity (W3): remember where the companion is before the content changes.
+        if (window.RLCompanion && RLCompanion.saveState) RLCompanion.saveState();
         var current = document.querySelector('main');
         if (!current) throw new Error('no <main> here');
         current.replaceWith(document.importNode(next.main, true));
