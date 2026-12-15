@@ -1,0 +1,26 @@
+Source: first 1 MiB range of bot.glb (header and JSON chunk only). Command: python -I inspection of GLB JSON chunk.
+magic b'glTF' version 2 total_bytes 122350848 json_chunk 321148
+meshes 13 materials 2 nodes 54
+animations:
+  ANIM_Blink
+  ANIM_Eyes_Dart
+  ANIM_Head_Nod
+  ANIM_Head_Shake
+  ANIM_Head_Tilt
+  ANIM_Idle
+  ANIM_Look_Around
+  ANIM_Look_Down
+  ANIM_Look_Left
+  ANIM_Look_Right
+  ANIM_Look_Up
+  EXPR_Confused
+  EXPR_Excited
+  EXPR_Happy
+  EXPR_Neutral
+  EXPR_Sleepy
+  EXPR_Surprised
+  EXPR_Thinking
+  EXPR_Wink
+materials:
+  MAT_Expression_Glow
+  Material_0
