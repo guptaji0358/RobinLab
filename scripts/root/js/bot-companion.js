@@ -208,6 +208,7 @@
   // room or model is added: only its position on the existing page changes.
   var wanderTimer = null;
   var lastAnchorId = null;   // the anchor the bot last glided to (saved for continuity)
+  var visited = {};          // pathname -> { sectionIndex: true } for the W4 tour
   var CONTENT_W = 1080;        // matches .container on wide screens
   var BOT_W = 140, BOT_H = 180, EDGE = 8;
 
@@ -217,7 +218,8 @@
     var left = (W - CONTENT_W) / 2;
     var right = left + CONTENT_W;
     var out = [];
-    var heads = document.querySelectorAll('main section h2, main h2');
+    // Every section of the page is a stop (W4), not only the ones with an h2.
+    var heads = document.querySelectorAll('main section, main h2');
     var seen = {};
     for (var i = 0; i < heads.length && out.length < 6; i++) {
       // Viewport coordinates: the bot is position: fixed, so it must stay on screen.
@@ -247,14 +249,22 @@
     if (current && current.priority >= PRI.reaction) return;
     var spots = anchors();
     if (!spots.length || !window.RLBrain) return;
-    var ids = ['stay'].concat(spots.map(function (s) { return s.id; }));
+    // W4: visit each section in turn. Sections already visited on this page are
+    // skipped until all have been visited, then the tour starts again. Both sides
+    // of a section count as one stop (id 'L3' and 'R3' are section 3).
+    var pageKey = location.pathname;
+    var seen = visited[pageKey] || (visited[pageKey] = {});
+    var fresh = spots.filter(function (s) { return !seen[s.id.slice(1)]; });
+    if (!fresh.length) { visited[pageKey] = seen = {}; fresh = spots; }
+    var ids = ['stay'].concat(fresh.map(function (s) { return s.id; }));
     expirePending();
     var pick = RLBrain.choose(ids);
     if (!pick) return;
     track(RLBrain.lastId());   // 'stay' is a choice too, so the learner sees its outcome
     if (pick === 'stay') return;
-    var target = spots.filter(function (s) { return s.id === pick; })[0];
+    var target = fresh.filter(function (s) { return s.id === pick; })[0];
     if (!target) return;
+    seen[target.id.slice(1)] = true;
     moveTo(target);
   }
 
@@ -394,7 +404,8 @@
     viewer.style.left = x + 'px';
     viewer.style.top = y + 'px';
     lastAnchorId = st.lastSection || null;
-    if (st.mode === 'sleep') { sleeping = true; }
+    // mode 'sleep' is saved but not restored: arriving on a page is activity,
+    // and a restored sleep would stop the tour until the visitor moves.
   }
 
   // --- start / stop ---------------------------------------------------
