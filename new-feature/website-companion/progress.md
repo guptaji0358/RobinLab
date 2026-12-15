@@ -1,6 +1,6 @@
 # Website companion — progress tracker
 
-Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` and `/skills`; the companion is not on those pages yet.** Feature is NOT complete.
+Status: **W0 to W5 done (W5 verified by a browser audit, not a live glide). W6 to W8 not started.** Feature is NOT complete.
 
 | Milestone | Status | Evidence | Unresolved defects |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 | W2 Navigation interception | done (see "W2 finish" below) | [evidence/W2-node-tests.txt](evidence/W2-node-tests.txt), tests/companion-nav.test.mjs. Companion stays mounted Music -> Home -> Skills -> Home; home effects restored after each swap. Browser `/skills` <-> `/music` at :5510: click swaps `<main>` with the same document (no pagehide), URL/title/history update, back and forward swap, init runs via `RLPage`, forced fetch failure does a full load. Home, projects, collection, logos, presentations, certificates, 3d not converted. | Companion absent on these pages, so the acceptance 'companion stays mounted' is not met yet. No Node unit test for `RLNav.shouldIntercept` yet. |
 | W3 Continuity state | done (see "W3 continuity state") | bot-companion.js saveState/restoreState, companion-nav.js save on swap | Full loads of /music and /skills have no companion (bot.js is home-only); lastSection not exercised in browser |
 | W4 Section visiting | done (see "W4 finish" below) | bot-companion.js: stops are sections in view, tour covers all sections of a page before restarting; full tour of `/` (8 sections) in one browser run, read from out/logs/companion.log.jsonl | Music and skills not toured in a browser run (2 and 6 stops, same code path). Below-fold sections are reached by scrolling, not by the bot. |
-| W5 Overlap-light boundaries | not started | — | — |
+| W5 Overlap-light boundaries | done (see "W5 finish" below) | bot-companion.js: `CONTROL_SEL` hit test in `anchors()`, `lightIfOver()` in `moveTo()` and `restoreState()`. Browser audit at 1440x900 (see W5 finish). | Lighter state over content is coded but never triggered in the audit: gutter stops sit outside the 1080 px content column, so none overlapped text or media. `/music` not audited. |
 | W6 Idle while moving | not started | — | — |
 | W7 Learned choices | not started | — | — |
 | W8 Verification | not started | — | — |
@@ -68,6 +68,17 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 - Decision (default, chosen here): a stop is a section or heading currently in the viewport. Sections below the fold are not stops until the visitor scrolls to them. Reason: the bot is `position: fixed`, so an off-screen section can only clamp to the bottom gutter, and eight sections then look like one. The tour restarts only after every section of the page is visited.
 - Browser at 1440x900 on `/`: the visitor scrolled through the page while the bot was kept awake. Log (session ro6c4sh7): glides R0, R2, R3, L5, L4, R6, L7, L1 cover all 8 section indices in one run.
 - Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped.
+- Not committed.
+
+## W5 finish
+
+- bot-companion.js: a stop (L/R gutter beside a section) is dropped when its 140x180 box hits any control (`a, button, input, select, textarea, label, [role=button], [role=link], [role=tab], [role=menuitem]`, non-zero size). Dropped stops are counted as `blocked` in the `wander` log event.
+- Opacity: `lightIfOver()` sets the bot to 0.55 when its box at the stop hits text/media (`main p, h1-h4, li, img, figure, blockquote, video, canvas`), otherwise clears it. Used in `moveTo()` (logged as `light` on `glide`) and `restoreState()`. Opacity transition added (.4 s).
+- Browser at 1440x900 on :5500 (dev_server via launch.json `robinlab-root`), scroll sweep of each page, hit test of every gutter stop against the controls:
+  - `/`: 4 candidate stops, 0 over a control, 42 controls on page.
+  - `/skills.html`: 10 candidate stops, 1 over a control (R0 at 1276,105) and dropped; 9 kept, none overlapping a control.
+- Not verified: `/music`; the lighter state in a real glide (no stop over content in these runs); the live companion run with the filter (audit replicates the filter's geometry in the page).
+- Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped (unchanged).
 - Not committed.
 
 ## Companion debug log (session 2)
