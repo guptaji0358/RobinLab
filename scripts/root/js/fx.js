@@ -13,6 +13,17 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function safe(fn) { try { fn(); } catch (e) { if (window.console) console.warn('[fx]', e); } }
 
+  /* Content effects (hero, globe, marquee, showcase, scroll, reveal) can run
+     again on a swapped-in <main> (companion-nav.js). Everything they add to
+     window/document/timers is recorded here so teardown() can undo it first. */
+  var undo = [];
+  function track(fn) { undo.push(fn); }
+  function listen(t, ev, fn, opt) { t.addEventListener(ev, fn, opt); track(function () { t.removeEventListener(ev, fn, opt); }); }
+  function teardown() {
+    var list = undo.splice(0);
+    for (var i = list.length - 1; i >= 0; i--) safe(list[i]);
+  }
+
   var lite = matchMedia('(pointer: coarse), (max-width: 900px)').matches; // phones, tablets, small windows
   var low = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
   var BG_FPS = low ? 20 : lite ? 24 : 30; // a dim backdrop does not need 60 frames a second
@@ -363,11 +374,12 @@
           scramble(name, text, 650, function () { busy = false; });
         });
         // occasional glitch twitch
-        setInterval(function () {
+        var glitchTimer = setInterval(function () {
           if (d.hidden || h.classList.contains('rl-offscreen')) return;
           name.classList.add('glitch');
           setTimeout(function () { name.classList.remove('glitch'); }, 450);
         }, 6500);
+        track(function () { clearInterval(glitchTimer); });
       }
     }
 
@@ -382,7 +394,11 @@
       if (reduce) typed.textContent = first;
       else {
         var pi = 0, ci = 0, del = false;
+        var gen = 0; // bumped by teardown: a stale typing loop stops here
+        track(function () { gen++; });
+        var mine = gen;
         (function tick() {
+          if (mine !== gen) return;
           if (d.hidden || h.classList.contains('rl-offscreen')) return setTimeout(tick, 600); // typing re-lays out the hero
           var cur = phrases[pi];
           if (!del) { ci++; typed.textContent = cur.slice(0, ci); if (ci === cur.length) { del = true; return setTimeout(tick, 2000); } return setTimeout(tick, 45 + Math.random() * 40); }
@@ -420,6 +436,7 @@
     var hud = d.createElement('div');
     hud.className = 'fx-hud';
     h.appendChild(hud);
+    track(function () { if (hud.__rlGlobe && hud.__rlGlobe.destroy) hud.__rlGlobe.destroy(); });
     var go = function () { (window.requestIdleCallback || setTimeout)(load, { timeout: 2000 }); };
     var load = function () {
       var srcs = ['globe-data.js', 'globe.js', 'globe-scene.js'], i = 0, base = (d.querySelector('script[src*="fx.js"]') || {}).src || '';
@@ -440,6 +457,7 @@
   function marquee() {
     var host = $('.fx-marquee');
     if (!host) return;
+    track(function () { marquees.length = 0; });
     $$('.fx-row', host).forEach(function (row, idx) {
       row.innerHTML += row.innerHTML;         // duplicate for a seamless loop
       marquees.push({ el: row, x: 0, w: 0, dir: idx % 2 ? 1 : -1, speed: 0.55 + idx * 0.15 });
@@ -447,7 +465,7 @@
     function measure() {
       marquees.forEach(function (m) { m.w = m.el.scrollWidth / 2; if (m.dir > 0 && m.x === 0) m.x = -m.w; });
     }
-    measure(); onResize(measure); addEventListener('load', measure);
+    measure(); onResize(measure); listen(window, 'load', measure);
   }
 
   /* ------------------------------------------------------ cursor + main loop */
@@ -503,6 +521,7 @@
       $$(SEL, node).forEach(function (el) { io.observe(el); });
     }
     watch(d.body);
+    track(function () { io.disconnect(); });
     var host = d.getElementById('col-packs');
     if (host) new MutationObserver(function (ms) {
       ms.forEach(function (m) {
@@ -604,6 +623,7 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     $$('[data-fx]').forEach(function (el) { io.observe(el); });
+    track(function () { io.disconnect(); });
 
     // Cards rendered later by collection.js / presentations.js. Only the big
     // blocks are animated - hundreds of blurred thumbnails would stutter.
@@ -633,6 +653,7 @@
   var scrubs = [];
   function scrubText() {
     if (reduce) return;
+    track(function () { scrubs.length = 0; });
     $$('.about-intro p').forEach(function (p) {
       splitWords(p);
       p.classList.add('fx-scrub');
@@ -698,15 +719,17 @@
     }
     function check() { mq.matches ? enable() : disable(); if (on) layout(); }
     check();
-    mq.addEventListener('change', check);
-    addEventListener('resize', function () { if (on) layout(); });
-    addEventListener('load', function () { if (on) layout(); });
+    listen(mq, 'change', check);
+    listen(window, 'resize', function () { if (on) layout(); });
+    listen(window, 'load', function () { if (on) layout(); });
     hs = { update: update };
+    track(function () { on = false; hs = null; });
   }
 
   /* ------------------------------------------------------- scroll-linked bits */
   function scrollFx() {
     var prog = d.createElement('div'); prog.className = 'fx-progress'; d.body.appendChild(prog);
+    track(function () { prog.remove(); });
     var header = $('.site-header');
     var orbs = $$('.fx-orbs i');
     var links = $$('.site-nav > a[href^="#"]');
@@ -736,8 +759,8 @@
       if (hs) hs.update();
       updateScrub();
     }
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', apply);
+    listen(window, 'scroll', onScroll, { passive: true });
+    listen(window, 'resize', apply);
     apply();
   }
 
@@ -768,4 +791,14 @@
   safe(restOffscreen);
   // Hero + reveals wait for the boot curtain.
   boot(function () { safe(hero); safe(globe); safe(reveal); });
+
+  // For companion-nav.js: run the effects that are safe to repeat on a new
+  // <main> (see new-feature/website-companion/evidence/W2-step2-fx-motion-audit.md).
+  // hero, globe, hscroll and scrollFx are NOT repeated: they add timers or window listeners.
+  window.RLFx = {
+    // Undo every content effect, then start them again on the current <main>.
+    rebind: function () { teardown(); safe(marquee); safe(scrubText); safe(hscroll); safe(scrollFx); safe(interactions); safe(restOffscreen); safe(hero); safe(globe); safe(reveal); },
+    // Undo content effects only (called when leaving the page).
+    teardown: teardown
+  };
 })();
