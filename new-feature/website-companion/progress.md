@@ -1,12 +1,12 @@
 # Website companion — progress tracker
 
-Status: **Phase 3 (roadmap) written. Awaiting approval to start W0.**
+Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` and `/skills`; the companion is not on those pages yet.** Feature is NOT complete.
 
 | Milestone | Status | Evidence | Unresolved defects |
 | --- | --- | --- | --- |
-| W0 Baseline | not started | — | — |
-| W1 Persistent host | not started | — | — |
-| W2 Navigation interception | not started | — | — |
+| W0 Baseline | done | [evidence/W0-baseline-notes.md](evidence/W0-baseline-notes.md), [evidence/W0-glb-header.txt](evidence/W0-glb-header.txt), [evidence/W0-node-tests.txt](evidence/W0-node-tests.txt) | 502 on `/` (source not traced); first visit to a new origin does not mount the bot within ~20 s in the Browser pane (second visit mounts from Cache API) |
+| W1 Persistent host | done | [evidence/W1-node-tests.txt](evidence/W1-node-tests.txt). Browser `/` at 1440x900 on :5510: `model-viewer.site-bot` is a direct child of `body`, `data-companion=host`, `RLHost.element()` is that node, loaded, 19 animations, same console set as W0. New `js/companion-host.js`; `bot.js` delegates mount to `RLHost.mount()`; script loaded before `bot.js` in `index.html`. | None found |
+| W2 Navigation interception | done (see "W2 finish" below) | [evidence/W2-node-tests.txt](evidence/W2-node-tests.txt), tests/companion-nav.test.mjs. Companion stays mounted Music -> Home -> Skills -> Home; home effects restored after each swap. Browser `/skills` <-> `/music` at :5510: click swaps `<main>` with the same document (no pagehide), URL/title/history update, back and forward swap, init runs via `RLPage`, forced fetch failure does a full load. Home, projects, collection, logos, presentations, certificates, 3d not converted. | Companion absent on these pages, so the acceptance 'companion stays mounted' is not met yet. No Node unit test for `RLNav.shouldIntercept` yet. |
 | W3 Continuity state | not started | — | — |
 | W4 Section visiting | not started | — | — |
 | W5 Overlap-light boundaries | not started | — | — |
@@ -14,8 +14,42 @@ Status: **Phase 3 (roadmap) written. Awaiting approval to start W0.**
 | W7 Learned choices | not started | — | — |
 | W8 Verification | not started | — | — |
 
+## Numbers
+
+- Node `node --test tests/` (run from `scripts/`): tests 260, pass 259, fail 0, skipped 1 — same before and after W1.
+- GLB: glTF v2, 116.7 MiB declared, 13 meshes, 54 nodes, 19 animations; `ANIM_Idle` is not in the `IDLE` table in `bot-companion.js`.
+
 ## Log
 
-- Phase 1 inspection completed (read-only). Findings in conversation, not yet written to this folder.
-- Design decisions agreed; see [04-roadmap.md](04-roadmap.md) "Agreed decisions" and "Defaults I chose".
-- Open for you: approve the defaults in 04-roadmap.md, or change them, before W0 starts.
+- W0: baseline recorded on the main checkout (port 5510). Port 5500 (`robinlab-root`) served an index.html with a `companion-host.js` tag that this checkout does not contain, so it was not used as the baseline.
+- W1: added `js/companion-host.js`, delegated the element to it from `bot.js`, and loaded it before `bot.js` in `index.html`. Hero chip list showed "JavaScript" in W1 but not in W0; `index.html` markup for that chip was not changed in this step (unexplained).
+- Another worktree (`.claude/worktrees/mystifying-einstein-93df3f`, detached HEAD `3c93a72`) also records W0/W1 and reports different Node numbers (151 tests, 5 failures). Not merged or used here. Needs your decision.
+- Roadmap files copied from `editorial-studio-theme` into this branch (read-only copy, no merge).
+
+- W2 (partial): added `js/page-hooks.js` (`RLPage.register/hold/swap`), `js/companion-nav.js` (`RLNav`), converted `skills.js` and `music.js`, wired both pages. `projects.js` NOT converted: it is shared with the home page and runs `loadProjects()` at load, so it needs its own decision.
+- W2 fixes found in browser: JSON-LD and the boot-curtain inline script blocked swaps (now skipped); scripts loaded during a swap must not run init until `<main>` is replaced (`RLPage.hold`).
+
+- W2 home step 1 (done): `main.js` now registers the `home` hook; `index.html` loads `page-hooks.js` and `companion-nav.js` before it. Browser at :5510: home initialises (year, 6 project cards, companion on `body`); click home -> `/music` swaps in the same document, companion stays on `body`. Back from `/music` to `/` is a full load because `/` is not in `ROUTES` yet.
+- W2 home steps 2 and 3 not started: `fx.js`/`motion.js` audit; `bot-companion.js` re-start after a swap back to home.
+
+- W2 step 2b (partial): motion.js `collect()` now clears the liquid-heading list, so headings from a swapped <main> are picked up. Syntax checked; Node suite 259 pass, 0 fail, 1 skipped. NOT yet verified in the browser.
+- W2 step 2b (not done): fx.js split into global and content parts with `RLFx.rebind()`. Needs a per-function read (window listeners in scrubText/hscroll/scrollFx must not be re-added) and a browser check per effect. See evidence/W2-step2-fx-motion-audit.md.
+
+- W2 home route (done, verified): `/` and `/index.html` are in companion-nav ROUTES. Music -> home (brand link) swaps in the same document; title, year, 6 project cards and RLFx are set; `data-rl-swap` is used so the project cards and fx.rebind() run only on a swap. The `#hash` links scroll to their section after a swap.
+- W2 home route (NOT verified): the companion did not mount after the swap, and it did not mount on a plain full load of `/` in this pane either (Cache API `rl-bot` empty, no model requests seen). Likely the pane's model download, not the nav. Needs a check in a normal browser before W2 is called done.
+- W2 open: companion persistence from music to home and back is untested; `RLFx.rebind` runs reveal and interactions only.
+
+- CORRECTION (home route): the companion DOES mount. Earlier 'not mounted' reads were taken before the ~25 s model download finished. Verified in the browser at :5510: 60 Range fetches to bot.glb (206, CORS *), cache `rl-bot` holds bot.glb at 122350848 bytes (full size), model-viewer on body, 19 animations. Music -> Home -> Music keeps the same document and the companion on body at each step.
+
+## W2 finish (this step)
+
+- fx.js: content effects now record their window/document listeners, timers and observers (`track`/`listen`) and undo them in `teardown()`. `RLFx.rebind()` = teardown + re-run marquee, scrubText, hscroll, scrollFx, interactions, restOffscreen, hero, globe, reveal. `RLFx.teardown` exported.
+- main.js: the home init returns a cleanup that calls `RLFx.teardown()`, so leaving home stops the typing loop, glitch interval, globe and window listeners.
+- companion-nav.js: unchanged. tests/companion-nav.test.mjs: 6 Node tests for `RLNav.shouldIntercept`.
+- Browser at `http://127.0.0.1:5510/` (dev server `scripts/dev_server.py --port 5510 --dir scripts/root`):
+  - Music -> Home -> Skills -> Home (clicks on nav links): one `model-viewer.site-bot` on body with `data-companion=host`, loaded, at every step.
+  - Home after each swap: 6 project cards, year set, typed role (`.fx-typed`), globe HUD (`.fx-hud`, 1 instance), horizontal showcase (`#projects.fx-h`), 2 marquee rows, `.fx-progress` count 1 (no duplicate bar).
+  - Console `error` events during the run: 0.
+- Not verified: exact count of window listeners after several swaps (checked by code reading, not by an instrumented count); reveal/restOffscreen observers are disconnected on teardown by code reading only; hero text typing and globe animation were seen as mounted, not timed.
+- Node: `node --test tests/` from `scripts/`: tests 266, pass 265, fail 0, skipped 1. The 259 baseline plus the 6 new nav tests.
+- Not committed or pushed; no deploy.
