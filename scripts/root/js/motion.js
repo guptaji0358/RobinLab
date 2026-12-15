@@ -39,6 +39,9 @@
   var SEL = '.pf-chips li, .pf-skills span, .project-tag';
 
   function collect() {
+    // Headings are swapped with <main> (companion-nav.js), so drop the old list;
+    // stepLiquid rebuilds it from the current page.
+    liq.list = [];
     Array.prototype.slice.call(d.querySelectorAll(SEL)).forEach(function (el) {
       if (el.__rlm) return;
       el.__rlm = { el: el, cx: 0, cy: 0, x: 0, y: 0, vx: 0, vy: 0 };
