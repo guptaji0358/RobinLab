@@ -2,6 +2,7 @@
 
 import urllib.parse
 
+from devserver.web import companion_log
 from devserver.web.api_router import handle_api
 from devserver.web.clean_urls import resolve_clean_url
 from devserver.web.handler_base import BaseHandler
@@ -22,6 +23,8 @@ class Handler(BaseHandler):
         super().do_HEAD()
 
     def do_POST(self):  # noqa: N802 - stdlib naming
+        if companion_log.handle(self, urllib.parse.urlsplit(self.path).path):
+            return
         if handle_api(self, urllib.parse.urlsplit(self.path)):
             return
         send_json(self, {"error": "method_not_allowed"}, 405)
