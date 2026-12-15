@@ -220,22 +220,27 @@
     var out = [];
     // Every section of the page is a stop (W4), not only the ones with an h2.
     var heads = document.querySelectorAll('main section, main h2');
-    var seen = {};
-    // No small cap: the W4 tour must reach the last section of a long page.
+    // Each element is its own stop, keyed by its index. Only elements that are
+    // in the viewport are stops: the bot is position: fixed, so a section below
+    // the fold would clamp to the bottom gutter and look like every other one.
+    // Sections come into the tour as the visitor scrolls to them.
+    var vh = window.innerHeight;
     for (var i = 0; i < heads.length && out.length < 40; i++) {
-      // Viewport coordinates: the bot is position: fixed, so it must stay on screen.
-      var y = heads[i].getBoundingClientRect().top;
-      y = Math.max(EDGE, Math.min(y, window.innerHeight - BOT_H - EDGE));
-      var key = Math.round(y / 40);
-      if (seen[key]) continue;
-      seen[key] = true;
+      var box = heads[i].getBoundingClientRect();
+      if (box.bottom < 0 || box.top > vh) continue;   // not in view
+      // Viewport coordinates, kept on screen.
+      var y = Math.max(EDGE, Math.min(box.top, vh - BOT_H - EDGE));
       out.push({ id: 'L' + i, x: Math.max(EDGE, left - BOT_W - 16), y: y });
       out.push({ id: 'R' + i, x: Math.min(W - BOT_W - EDGE, right + 16), y: y });
     }
     return out;
   }
 
+  // Debug log (companion-log.js): a no-op when the logger is absent.
+  function logEvent(kind, data) { if (window.RLLog) window.RLLog.event(kind, data); }
+
   function moveTo(a) {
+    logEvent('glide', { to: a.id, x: Math.round(a.x), y: Math.round(a.y) });
     lastAnchorId = a.id;
     viewer.style.transition = 'left .9s ease, top .9s ease';
     viewer.style.position = 'fixed';
@@ -255,11 +260,19 @@
     // of a section count as one stop (id 'L3' and 'R3' are section 3).
     var pageKey = location.pathname;
     var seen = visited[pageKey] || (visited[pageKey] = {});
+    // The tour restarts only when every section of the page has been visited,
+    // not when the sections in view have been: the others are still to come.
+    var total = document.querySelectorAll('main section, main h2').length;
+    if (Object.keys(seen).length >= total) {
+      logEvent('tour-reset', { page: pageKey, total: total });
+      visited[pageKey] = seen = {};
+    }
     var fresh = spots.filter(function (s) { return !seen[s.id.slice(1)]; });
-    if (!fresh.length) { visited[pageKey] = seen = {}; fresh = spots; }
+    if (!fresh.length) { logEvent('wander', { page: pageKey, stops: spots.length, unvisited: 0, pick: 'stay' }); return; }
     var ids = ['stay'].concat(fresh.map(function (s) { return s.id; }));
     expirePending();
     var pick = RLBrain.choose(ids);
+    logEvent('wander', { page: pageKey, stops: spots.length, unvisited: fresh.length, pick: pick || null });
     if (!pick) return;
     track(RLBrain.lastId());   // 'stay' is a choice too, so the learner sees its outcome
     if (pick === 'stay') return;
@@ -314,6 +327,7 @@
   function checkSleep() {
     if (!sleeping && Date.now() - lastActivity >= INACTIVE_MS) {
       sleeping = true;
+      logEvent('sleep', { inactiveMs: Date.now() - lastActivity });
       clearIdle();
       expressionFor('EXPR_Sleepy', 6000);
     }
