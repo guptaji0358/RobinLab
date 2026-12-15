@@ -212,6 +212,44 @@
   var CONTENT_W = 1080;        // matches .container on wide screens
   var BOT_W = 140, BOT_H = 180, EDGE = 8;
 
+  // --- W5: overlap-light boundaries ----------------------------------
+  // A stop is never placed over a control: its box is hit-tested against every
+  // control on the page and a stop that would cover one is dropped. Over
+  // ordinary content (text, images) the bot is drawn lighter while it stays
+  // there, so it does not hide what the visitor is reading.
+  var CONTROL_SEL = 'a, button, input, select, textarea, label, [role=button], [role=link], [role=tab], [role=menuitem]';
+  var CONTENT_SEL = 'main p, main h1, main h2, main h3, main h4, main li, main img, main figure, main blockquote, main video, main canvas';
+  var LIGHT_OPACITY = 0.55;
+  var lastSkipped = 0;       // stops dropped by the control test on the last anchors() call
+
+  function boxesOf(sel) {
+    var els = document.querySelectorAll(sel);
+    var out = [];
+    for (var i = 0; i < els.length; i++) out.push(els[i].getBoundingClientRect());
+    return out;
+  }
+
+  function spotRect(x, y) {
+    return { left: x, top: y, right: x + BOT_W, bottom: y + BOT_H };
+  }
+
+  function hitsAny(rect, boxes) {
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      if (b.width <= 0 || b.height <= 0) continue;          // hidden element
+      if (b.left < rect.right && b.right > rect.left && b.top < rect.bottom && b.bottom > rect.top) return true;
+    }
+    return false;
+  }
+
+  // Draw the bot lighter while it sits over text or media; full strength otherwise.
+  function lightIfOver(x, y) {
+    if (!viewer) return;
+    var over = hitsAny(spotRect(x, y), boxesOf(CONTENT_SEL));
+    viewer.style.opacity = over ? String(LIGHT_OPACITY) : '';
+    return over;
+  }
+
   function anchors() {
     var W = window.innerWidth;
     if (W < CONTENT_W + 2 * (BOT_W + 2 * EDGE) || !viewer) return [];
@@ -225,13 +263,22 @@
     // the fold would clamp to the bottom gutter and look like every other one.
     // Sections come into the tour as the visitor scrolls to them.
     var vh = window.innerHeight;
+    var controls = boxesOf(CONTROL_SEL);
+    lastSkipped = 0;
     for (var i = 0; i < heads.length && out.length < 40; i++) {
       var box = heads[i].getBoundingClientRect();
       if (box.bottom < 0 || box.top > vh) continue;   // not in view
       // Viewport coordinates, kept on screen.
       var y = Math.max(EDGE, Math.min(box.top, vh - BOT_H - EDGE));
-      out.push({ id: 'L' + i, x: Math.max(EDGE, left - BOT_W - 16), y: y });
-      out.push({ id: 'R' + i, x: Math.min(W - BOT_W - EDGE, right + 16), y: y });
+      var spots = [
+        { id: 'L' + i, x: Math.max(EDGE, left - BOT_W - 16), y: y },
+        { id: 'R' + i, x: Math.min(W - BOT_W - EDGE, right + 16), y: y }
+      ];
+      spots.forEach(function (s) {
+        // W5: never a stop over a control.
+        if (hitsAny(spotRect(s.x, s.y), controls)) { lastSkipped++; return; }
+        out.push(s);
+      });
     }
     return out;
   }
@@ -240,9 +287,10 @@
   function logEvent(kind, data) { if (window.RLLog) window.RLLog.event(kind, data); }
 
   function moveTo(a) {
-    logEvent('glide', { to: a.id, x: Math.round(a.x), y: Math.round(a.y) });
+    var light = lightIfOver(a.x, a.y);
+    logEvent('glide', { to: a.id, x: Math.round(a.x), y: Math.round(a.y), light: !!light });
     lastAnchorId = a.id;
-    viewer.style.transition = 'left .9s ease, top .9s ease';
+    viewer.style.transition = 'left .9s ease, top .9s ease, opacity .4s ease';
     viewer.style.position = 'fixed';
     viewer.style.right = 'auto';
     viewer.style.bottom = 'auto';
@@ -268,11 +316,11 @@
       visited[pageKey] = seen = {};
     }
     var fresh = spots.filter(function (s) { return !seen[s.id.slice(1)]; });
-    if (!fresh.length) { logEvent('wander', { page: pageKey, stops: spots.length, unvisited: 0, pick: 'stay' }); return; }
+    if (!fresh.length) { logEvent('wander', { page: pageKey, stops: spots.length, unvisited: 0, blocked: lastSkipped, pick: 'stay' }); return; }
     var ids = ['stay'].concat(fresh.map(function (s) { return s.id; }));
     expirePending();
     var pick = RLBrain.choose(ids);
-    logEvent('wander', { page: pageKey, stops: spots.length, unvisited: fresh.length, pick: pick || null });
+    logEvent('wander', { page: pageKey, stops: spots.length, unvisited: fresh.length, blocked: lastSkipped, pick: pick || null });
     if (!pick) return;
     track(RLBrain.lastId());   // 'stay' is a choice too, so the learner sees its outcome
     if (pick === 'stay') return;
@@ -418,6 +466,7 @@
     viewer.style.bottom = 'auto';
     viewer.style.left = x + 'px';
     viewer.style.top = y + 'px';
+    lightIfOver(x, y);
     lastAnchorId = st.lastSection || null;
     // mode 'sleep' is saved but not restored: arriving on a page is activity,
     // and a restored sleep would stop the tour until the visitor moves.
