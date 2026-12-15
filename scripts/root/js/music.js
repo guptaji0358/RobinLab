@@ -3,7 +3,7 @@
    src (optional) is a direct audio URL (mp3/m4a). With src the custom player is
    used: play/pause, prev/next, seek bar. Without it the BandLab embed is loaded
    on Play instead, because a cross-origin iframe can't be controlled from here. */
-(function () {
+RLPage.register('music', function () {
   var PROFILE = 'https://www.bandlab.com';
   var TRACKS = [
     { id: '6647d658-b68e-4497-ac60-708d4a41e8a3', title: 'Latest track', src: '' },
@@ -16,7 +16,7 @@
 
   if (!TRACKS.length) {
     grid.innerHTML = '<p class="col-state">New tracks are on the way. Meanwhile, find Robin on BandLab.</p>';
-    return;
+    return null;
   }
 
   function fmt(s) {
@@ -110,9 +110,10 @@
     current = -1;
   });
   /* Switching browser tabs pauses the song and removes the controls. */
-  document.addEventListener('visibilitychange', function () {
+  function onVisibility() {
     if (document.hidden) stopAll();
-  });
+  }
+  document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('pagehide', stopAll);
 
   TRACKS.forEach(function (t, i) {
@@ -161,4 +162,11 @@
       c.dragging = false;
     });
   });
-})();
+
+  // Undo what this init added to document and window, and stop the audio.
+  return function cleanup() {
+    stopAll();
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', stopAll);
+  };
+});
