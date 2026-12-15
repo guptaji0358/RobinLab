@@ -7,7 +7,7 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 | W0 Baseline | done | [evidence/W0-baseline-notes.md](evidence/W0-baseline-notes.md), [evidence/W0-glb-header.txt](evidence/W0-glb-header.txt), [evidence/W0-node-tests.txt](evidence/W0-node-tests.txt) | 502 on `/` (source not traced); first visit to a new origin does not mount the bot within ~20 s in the Browser pane (second visit mounts from Cache API) |
 | W1 Persistent host | done | [evidence/W1-node-tests.txt](evidence/W1-node-tests.txt). Browser `/` at 1440x900 on :5510: `model-viewer.site-bot` is a direct child of `body`, `data-companion=host`, `RLHost.element()` is that node, loaded, 19 animations, same console set as W0. New `js/companion-host.js`; `bot.js` delegates mount to `RLHost.mount()`; script loaded before `bot.js` in `index.html`. | None found |
 | W2 Navigation interception | done (see "W2 finish" below) | [evidence/W2-node-tests.txt](evidence/W2-node-tests.txt), tests/companion-nav.test.mjs. Companion stays mounted Music -> Home -> Skills -> Home; home effects restored after each swap. Browser `/skills` <-> `/music` at :5510: click swaps `<main>` with the same document (no pagehide), URL/title/history update, back and forward swap, init runs via `RLPage`, forced fetch failure does a full load. Home, projects, collection, logos, presentations, certificates, 3d not converted. | Companion absent on these pages, so the acceptance 'companion stays mounted' is not met yet. No Node unit test for `RLNav.shouldIntercept` yet. |
-| W3 Continuity state | not started | — | — |
+| W3 Continuity state | done (see "W3 continuity state") | bot-companion.js saveState/restoreState, companion-nav.js save on swap | Full loads of /music and /skills have no companion (bot.js is home-only); lastSection not exercised in browser |
 | W4 Section visiting | not started | — | — |
 | W5 Overlap-light boundaries | not started | — | — |
 | W6 Idle while moving | not started | — | — |
@@ -53,3 +53,12 @@ Status: **W0 and W1 done. W2 partly done: nav and hooks work between `/music` an
 - Not verified: exact count of window listeners after several swaps (checked by code reading, not by an instrumented count); reveal/restOffscreen observers are disconnected on teardown by code reading only; hero text typing and globe animation were seen as mounted, not timed.
 - Node: `node --test tests/` from `scripts/`: tests 266, pass 265, fail 0, skipped 1. The 259 baseline plus the 6 new nav tests.
 - Not committed or pushed; no deploy.
+
+## W3 continuity state
+
+- bot-companion.js: `saveState()` writes `{x, y, mode, lastSection}` to sessionStorage key `rl-bot-state`; `restoreState()` runs in `start()` and puts the viewer back at the saved spot (clamped to the window, no transition). Mode `sleep` restores the sleeping flag. `RLCompanion.saveState` is exported.
+- companion-nav.js: calls `RLCompanion.saveState()` before replacing `<main>` on each swap. `pagehide` saves too, so a full load is covered.
+- Browser at :5510 (after a forced reload so the new script was used): set the bot to left 300 / top 200 on home, swapped to /music: saved `{x:300,y:200,mode:roam}`. Full load of `/` from /music: bot mounted at left 300 / top 200.
+- Not covered: `lastSection` is always null in this run (the bot did not glide). `/music` and `/skills` full loads have no companion at all, because only `index.html` loads `bot.js`; continuity therefore reaches home full loads only.
+- Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped.
+- Not committed.
