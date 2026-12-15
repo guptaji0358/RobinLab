@@ -1,6 +1,6 @@
 # M6 / M7 completion report
 
-Status: **M6 PARTIAL. M7 PARTIAL.** Nothing committed, pushed, merged or deployed.
+Status (final, see "Development freeze" at the end): **M6 COMPLETE (carried forward). M7 INCOMPLETE — AWAITING REAL-VISITOR EVIDENCE.** Development frozen 2026-12-14. Nothing committed, pushed, merged or deployed.
 Tests: `node --test scripts/tests/bot-*.test.mjs` → **148 pass, 0 fail** (baseline 133; +15 new).
 
 ## M6 — macro extraction and integration
@@ -782,3 +782,84 @@ Holdout arms: about 80k treatment / 20k control per seed. Overall visit mean, tr
 - Scope note: the live check uses synthetic `ANIM_*` picks from the page, not visitors. Earlier unverified item: a decision on ANIM_Look_Left in the live page still needs a longer run (≥30 per arm) to reach a decision.
 
 **Earlier attempt (kept as history): NOT COMPLETED.** `robinlab-root` on port 5500, `?macros=1&reflect=1`. `RLBrain` loaded and `visits()` reported 12, so the page was live. Attempt to build five distinct return visits by setting `lastVisit` back 31 min in `localStorage` (`rl-bot-last-visit`, then `rl-bot-bandit.lastVisit`) did not advance the visit counter; the live state is not persisted where the page reads it. Without distinct visits, no `ANIM_*` lesson can be stored through the real pipeline, so the live `choose()` lesson-application check could not run. No code was changed. The dev server was stopped. Next step needs either a temporary debug probe (approved separately) or a documented way to set the visit clock.
+
+## M7 closing pass (2026-12-14, pasted "finish remaining work"): M7 remains PARTIAL
+
+Scope: complete the remaining M7 work only. M6 not modified. Not committed, pushed, merged or deployed. No thresholds changed, no historical results rewritten.
+
+**1. Live holdout completion: NOT COMPLETE.**
+- Verified in code: `memory.record()` (`scripts/root/js/bot/memory.js`, ~line 129-135) persists `arm` (treatment/control only) and `lessons` (string keys). The defect from the previous pass is fixed and still present.
+- Not verified in this pass: no new live-browser visits were run. The last live run produced 60 armed rows, below the 30-per-arm minimum for most lessons, so every lesson is still `hypothesis`.
+- Blocker: accumulating visits needs distinct visit-clock advancement. The earlier attempt to set `rl-bot-last-visit` back in `localStorage` did not advance the counter, and a debug probe is needed. Synthetic browser picks are not visitor evidence. No per-lesson effect estimates or confidence intervals are recorded for live visitors.
+- Thresholds unchanged: MIN_SAMPLES 30, MIN_EFFECT 0.1, EQUAL_BAND 0.05, HOLDOUT 0.2 (`scripts/root/js/bot/validate.js`).
+
+**2. LLM reflection integration.**
+- Provider-independent seam exists: `reflection.js` `reviewProposals(proposals, rows, stored)` takes an external proposer's candidates and applies the same evidence gate, recounting support from rows. It is covered by the test suite.
+- Missing: an LLM proposer that calls a model. That needs an owner decision (below). No provider was selected and no data was transmitted.
+
+**3. Verification.**
+- `node --test scripts/tests/bot-*.test.mjs` → **171 pass, 0 fail** (run in this pass).
+- Browser verification of the live holdout path was not re-run in this pass.
+
+**Owner decisions required (exact):**
+1. Authorise a debug or test-only way to advance the visit clock in the browser, so real-browser visits can accumulate to at least 30 treatment and 30 control per lesson. Or confirm that synthetic browser visits are acceptable as "live" evidence (current position: they are not visitor evidence).
+2. Choose whether an LLM reflection provider is wanted. If yes: name the provider, approve sending the visit rows to it, and approve any charges. Without that, M7 stays on the deterministic proposer plus `reviewProposals`.
+
+**Verdict: M7 PARTIAL (unchanged).** The technical criteria that can be verified without the owner decisions pass in the unit suite. The live holdout sample requirement and the LLM provider decision are open.
+
+---
+
+## Development freeze and final milestone status (2026-12-14)
+
+**Decision: M7 development is frozen.** M7 is formally **INCOMPLETE — AWAITING REAL-VISITOR EVIDENCE**. M6 is **COMPLETE** (carried forward; not modified in this decision).
+
+Record of what the freeze means:
+- No further M7 features, no change to lesson generation, retrieval, validation or holdout logic, no change to thresholds.
+- No additional synthetic experiments to raise sample counts. Simulator results (including the 100,000-visit runs above) are not visitor evidence and are not used as M7 acceptance evidence.
+- The cloud LLM reflection proposer is not implemented. No LLM provider is selected. No visitor data is transmitted externally.
+- Nothing committed, pushed, merged or deployed under this decision.
+- Preserved: all source changes, historical experiments, seeds and results, existing tests, and this report. Earlier sections are kept as written; where they say "M7 remains PARTIAL" or "not verified", that still holds. Where an earlier section called an item "confirmed" on simulator data (the pre-attribution-fix `validate` results), it is still not evidence.
+
+### Final milestone statuses
+
+| Milestone | Status | Basis |
+|---|---|---|
+| M6 | **COMPLETE** (carried forward) | Browser persistence, run-count persistence, storage-failure handling, engagement gate (negative path), restored macro replay. Positive trusted-engagement path is unit-tested only. |
+| M7 | **INCOMPLETE — AWAITING REAL-VISITOR EVIDENCE** | Technical implementation built and tested (171/171 suite). Real-world effectiveness not established. |
+
+M7 technical implementation is complete as code and tests. The open item is evidence, not code.
+
+### Outstanding visitor-validation requirements (to resume M7)
+
+1. Obtain genuine visitor interactions. Script-dispatched, injected or simulated events do not count.
+2. Collect actual treatment/control outcomes from those interactions.
+3. Reach at least 30 observations per arm for each evaluated lesson.
+4. Preserve the existing thresholds: `MIN_SAMPLES = 30`, `MIN_EFFECT = 0.1`, `EQUAL_BAND = 0.05`, `HOLDOUT = 0.2`.
+5. Evaluate each lesson independently.
+6. Preserve inconclusive lessons as hypotheses. Do not promote or discard them on weak evidence.
+7. Report real-visitor results separately from simulator results.
+
+No visitor data has been fabricated, and no automated browser activity has been substituted for genuine visitors. Current evidence contains none of genuine visitor outcomes; every lesson is still `hypothesis`.
+
+Known prerequisites before live collection can produce valid evidence (recorded, not acted on here):
+- Visit-clock advancement for accumulating browser visits needs an owner-approved debug path (see the closing pass above).
+- Sleep policy for trials and autonomous negative-only learning is an open owner decision.
+- Multi-tab overwrite of the stored macro book (revision counter proposal) is an open item.
+
+### Deferred decision: LLM reflection provider
+
+Deferred, not made. Before any cloud LLM proposer can be built, the owner must:
+1. Name the provider.
+2. Approve sending visit rows to it.
+3. Approve any cost.
+
+Also required: the bottleneck gate in `new-feature/07-m7-llm-reflection-plan.md`. Until then, M7 uses the deterministic proposer and the `reviewProposals` seam only.
+
+### Read-only verification (2026-12-14)
+
+- `node --test scripts/tests/bot-*.test.mjs` → **171 pass, 0 fail**.
+- Implementation present in the working copy: `macros.js` (`createRunner`, `isEngagement`), `memory.js` (`putMacroBook`, `arm`/`lessons` persistence in `record`), `reflection.js` (`reviewProposals`), `validate.js` (`armScores`, visit-level attribution), `bot-companion.js` (trusted-only `markActive`). Confirmed by search; no file edited.
+- `git status`: only this report is modified. No commit, push, merge or deployment was performed.
+- Not re-run: the live browser checks and the simulator harness. Not needed to freeze, and the freeze rules forbid additional experiments.
+
+Development is stopped here. No further implementation phase is proposed.
