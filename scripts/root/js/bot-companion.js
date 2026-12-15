@@ -221,7 +221,8 @@
     // Every section of the page is a stop (W4), not only the ones with an h2.
     var heads = document.querySelectorAll('main section, main h2');
     var seen = {};
-    for (var i = 0; i < heads.length && out.length < 6; i++) {
+    // No small cap: the W4 tour must reach the last section of a long page.
+    for (var i = 0; i < heads.length && out.length < 40; i++) {
       // Viewport coordinates: the bot is position: fixed, so it must stay on screen.
       var y = heads[i].getBoundingClientRect().top;
       y = Math.max(EDGE, Math.min(y, window.innerHeight - BOT_H - EDGE));
