@@ -5,7 +5,7 @@
  * outline. The full text is fetched from `/api/collection/skill?id=…` only when
  * a visitor presses Copy or drags a card out.
  */
-(() => {
+RLPage.register("skills", () => {
   "use strict";
 
   const ENDPOINT = "/api/collection/skills";
@@ -163,4 +163,7 @@
   }
 
   load();
-})();
+  // No document or window listeners are added here; cards live inside the
+  // grid that companion-nav.js replaces, so nothing outlives the swap.
+  return null;
+});
