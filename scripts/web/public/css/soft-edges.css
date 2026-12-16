@@ -1,0 +1,85 @@
+/* Clean surface edges — subtle borders and realistic elevation shadows. */
+
+:root {
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --edge-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 24px -8px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --edge-focus: 0 0 0 2px rgba(91, 141, 239, 0.35);
+  --edge-active: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+  --edge-selected: 0 0 0 1px rgba(91, 141, 239, 0.45);
+  --edge-disabled: none;
+  --edge-accent: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --glow: var(--edge-hover);
+}
+
+.brand-mark, .project-card, .contact-link, .about-block, .about-signoff,
+.footer-tm, .col-notice, .col-pitch, .col-search input, .col-sort select,
+.col-view, .col-crumb-back, .col-packcard, .col-chip, .col-watch,
+.col-jump-link, .col-card, .col-state, .col-card-ext, .fx-scene-btn,
+.lb-zoom, .lb-nav, .lb-close, .lb-bar, .lb-download, .lb-infobtn,
+.lb-details, .toast, .pr-card, .pr-note, a.deck-open, .deck-close,
+.sk-card, .sk-name, .sk-chips li, .sk-copy, .sk-steps li, .sk-asks li,
+.pf-hero, .pf-status, .pf-chips li, .pf-tile, .pf-skills span,
+.lg-card, .lg-download, .lg-panel, .lg-close, .lg-canvas, .lg-nav, .lg-bg,
+.mu-big, .mu-embed, .mu-btn, .btn-ghost,
+.project-card:not(.project-card-placeholder) .project-tag,
+.pr-card-open {
+  border-color: var(--border);
+  box-shadow: var(--edge);
+}
+
+.lb-share, .deck-download {
+  border-color: var(--border);
+  box-shadow: var(--edge-accent);
+}
+.lb-share:hover, .deck-download:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: var(--edge-hover);
+}
+
+.col-state, .project-card-placeholder { border-style: solid; }
+.project-card-placeholder { box-shadow: var(--edge-disabled); }
+
+.project-card:not(.project-card-placeholder):hover, .contact-link:hover,
+.about-block:hover, .col-crumb-back:hover, .col-packcard:hover,
+.col-chip:hover, .col-watch:hover, .col-jump-link:hover, .col-card:hover,
+.fx-scene-btn:hover, .lb-nav:hover, .lb-close:hover, .lb-download:hover:not(:disabled),
+.lb-infobtn:hover, a.deck-open:hover, .deck-close:hover, .pr-card:hover,
+.sk-copy:hover:not(:disabled), .lg-card:hover, .lg-download:hover:not(:disabled),
+.lg-close:hover, .lg-nav:hover:not(:disabled), .mu-btn:hover, .btn-ghost:hover,
+.col-search input:hover, .col-sort select:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: var(--edge-hover);
+}
+
+.col-search input:focus, .col-sort select:focus,
+.col-search input:focus-visible, .col-sort select:focus-visible,
+.col-watch:focus-visible, .btn-ghost:focus-visible, .sk-copy:focus-visible,
+.lb-nav:focus-visible, .lb-close:focus-visible, .mu-btn:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--edge-focus);
+}
+:focus-visible { outline-color: var(--accent); }
+
+.btn-ghost:active, .col-chip:active, .col-watch:active, .lb-nav:active,
+.lb-close:active, .lb-download:active:not(:disabled), .lb-infobtn:active,
+.sk-copy:active, .lg-download:active:not(:disabled), .lg-close:active,
+.mu-btn:active, a.deck-open:active, .deck-close:active, .fx-scene-btn:active {
+  box-shadow: var(--edge-active);
+}
+
+.col-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: var(--edge-selected);
+}
+
+.lb-download:disabled, .lb-share:disabled, .lg-download:disabled,
+.lg-nav:disabled, .sk-copy:disabled, .mu-btn:disabled {
+  box-shadow: var(--edge-disabled);
+}
+
+/* Projects page search box */
+#projSearch input { border-color: var(--border); box-shadow: var(--edge); }
+#projSearch input:hover { border-color: rgba(255, 255, 255, 0.18); box-shadow: var(--edge-hover); }
+#projSearch input:focus, #projSearch input:focus-visible { border-color: var(--accent); box-shadow: var(--edge-focus); outline-color: var(--accent); }
+
+.site-header { border-bottom: 1px solid var(--border); box-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.5); }
