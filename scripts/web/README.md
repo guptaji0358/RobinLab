@@ -175,3 +175,32 @@ from `scripts/projects_service/models.py` and `app.py` (`GET /api/projects` retu
   projects service).
 - `js/projects.js` is still loaded by nothing in this React build; the legacy page is
   unchanged.
+
+## Accessibility fixes (from scripts/docs/HOME-A11Y-AUDIT.md)
+
+Changes: `public/css/home-a11y.css` (new, linked from `index.html`), `src/App.tsx` (skip
+link, `main#main`), `src/components/Bento.tsx` (visually hidden H2). `scripts/root/`, the
+Cloudflare config and `deploy.bat` are not touched.
+
+| Finding | Before | After |
+|---|---|---|
+| BUG-1 mobile nav clipping, 375 px | nav `scrollWidth` 574 vs `clientWidth` 339, `overflow-x: auto`; Music, 3D, AI, About, Contact off-screen | nav `scrollWidth` 339 = `clientWidth`, `overflow: visible`, 2 rows, nothing clipped, all 10 links on screen |
+| BUG-2 nav touch targets | `.nav-link` 19.5 px tall at 375 px (audit: 21 px at 1024) | 24 px at 375 and 1024 px (min 24) |
+| BUG-3 heading order | H1 → H3 (five Bento tiles) with no H2 | H1 → H2 "Everything about me at a glance" (visually hidden) → H3 tiles |
+| BUG-4 no skip link | 0 skip links; first Tab is the brand link | first Tab shows "Skip to main content" (visible on focus); Enter moves focus to `#main` |
+
+Checked in the in-app browser against a copy of `scripts/root` with the Vite `dist` overlaid
+(static server on 127.0.0.1:5601, as the audit did):
+
+- **375 px:** the 10 nav links wrap onto 2 rows (Projects … Decks / Music … Contact). Page
+  `scrollWidth` 375. Skip link focused on first Tab, activated to `#main`.
+- **1024 px:** nav stays on one row (966 px wide, 24 px links). Page `scrollWidth` 1014, same as
+  before (vertical scrollbar). Heading order H1 → H2 → H3.
+
+**Not verified:**
+- The 1024 px "before" numbers were not re-measured; the 21 px figure is from the audit.
+- Screen reader output and the focus ring on every link were not checked one by one.
+- Reduced motion (the pane cannot emulate it).
+- The live site (`roveuth.com`) and Cloudflare deployment. Nothing was deployed.
+- Other undersized targets remain outside the nav: a decorative `rl-globe-marker` is under
+  24 px. Out of scope for this change.

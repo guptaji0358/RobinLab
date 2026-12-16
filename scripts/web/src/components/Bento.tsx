@@ -5,7 +5,8 @@ const SKILLS = [
 
 export default function Bento() {
   return (
-    <section className="container" aria-label="Everything about me at a glance">
+    <section className="container" aria-labelledby="bento-heading">
+      <h2 id="bento-heading" className="sr-only">Everything about me at a glance</h2>
       <div className="pf-bento">
         <a className="pf-tile pf-span-4" href="/projects">
           <span className="pf-kicker">Projects</span>

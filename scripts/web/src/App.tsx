@@ -16,9 +16,10 @@ export default function App() {
   }, []);
   return (
     <>
+      <a className="skip-link" href="#main">Skip to main content</a>
       <BootLoader />
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Marquee />
         <Bento />
