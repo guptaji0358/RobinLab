@@ -146,3 +146,32 @@ and were measured without these features, so they do not describe this build.
 - **Accessibility:** no automated audit (axe) was run. The markup keeps the old alt texts, aria labels and link targets, but was not tested with a screen reader.
 - **Mobile and dark/light checks:** not run.
 - **Other pages** (`collection`, `logos`, `projects`, etc.) are not rewritten.
+
+## Projects API (ported from js/projects.js)
+
+- `src/components/Projects.tsx` renders the static list from `src/content.ts` first, then
+  calls `GET /api/projects` on the same origin (Cloudflare Pages Function
+  `scripts/functions/api/projects/[[path]].js` in production; `vite.config.ts` proxies
+  `/api` to `127.0.0.1:8001` in dev). No key or secret is sent from the client.
+- If the response is not OK, is not an array, is empty, or the request fails or takes
+  longer than 4 s, the static list stays. So the page always shows cards.
+- API items are matched to `content.ts` by title. A known project keeps its curated
+  `projects/<Name>/index.html` link, image, colour and label. An unknown project uses the
+  API's `url`. Shown from the API: title, description, accent colour, icon
+  (`effective_icon_url`), type label, `built_with` and `ai_contributors`. Contributors
+  (`contributors`) are not shown.
+- The legacy `js/projects.js` also rebuilt contributor avatars and the project-type icon.
+  Only the type label is ported, not the icon.
+
+**Verified:** `npm run build` passes (`tsc --noEmit` + Vite build). The API contract was read
+from `scripts/projects_service/models.py` and `app.py` (`GET /api/projects` returns a list of
+`ProjectOut`).
+
+**Not verified:**
+- Live API: `https://roveuth.com/api/projects` returned **HTTP 503**
+  ("This app is starting. Try again in a few seconds.") when checked from this machine. The
+  live fetch path was therefore not seen working. The fallback path is what visitors get now.
+- The API-driven card rendering in a browser (no dev server run here against the local
+  projects service).
+- `js/projects.js` is still loaded by nothing in this React build; the legacy page is
+  unchanged.
