@@ -1,5 +1,12 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { PROJECTS } from '../content';
+
+/* Project cards: spotlight follows the pointer (was js/main.js). */
+function spotlight(e: PointerEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+}
 
 export default function Projects() {
   return (
@@ -11,7 +18,12 @@ export default function Projects() {
 
       <div className="project-grid">
         {PROJECTS.map((p) => (
-          <article key={p.name} className="project-card" style={{ '--c': p.color } as CSSProperties}>
+          <article
+            key={p.name}
+            className="project-card"
+            style={{ '--c': p.color } as CSSProperties}
+            onPointerMove={spotlight}
+          >
             <img loading="lazy" decoding="async" src={`/${p.image}`} alt="" className="project-watermark" />
             <div className="project-card-top">
               <span className="project-tag">

@@ -80,13 +80,64 @@ and effects code, not from the React build.
 - Images and icons used by the page are present under `dist/` (`/assets/...`, `/projects/Motiva/...`, `/projects/Dockly/...`).
 - Dev-server screenshots: desktop hero and project grid render with the original styles.
 
-## Not ported (behaviour differences from `scripts/root/index.html`)
+## Ported in this session: boot, motion, companion
 
-- **Boot loader** (`fx.js`, `.fx-loader`): the old page shows a terminal-style boot screen on first visit. Not shown.
-- **Bot companion and 3D bot** (`js/bot*.js`, `js/bot/*`): not ported. It loads a remote model from Vercel Blob.
-- **Motion layer** (`js/motion.js`) and the scroll effects from `fx.js`: not ported. The marquee and the rest of the layout are static.
-- **Projects metadata API** (`js/projects.js`): the old page fetches the Projects Metadata API and may add or update project cards, icons and contributors, with the static HTML as fallback. The React page renders only the static list in `src/content.ts`. Live metadata is not applied.
-- **Site links from `js/links.js`**: the contact and nav URLs are copied into `src/content.ts`. Changing `links.js` will not change this page.
+How: the old scripts are copied unchanged into `public/js/` (and the globe and
+model-viewer vendor files into `public/assets/`), then loaded by `src/legacy.ts`
+after React mounts. The logic was not rewritten in React. A rewrite is a follow-up
+if the cutover goes ahead.
+
+- **Boot loader:** `src/components/BootLoader.tsx` renders the curtain markup. The inline
+  script in `index.html` sets `fx-booting` before first paint (same rule as the old page:
+  skipped on repeat visits in a session and under reduced motion). `public/js/fx.js` runs it.
+- **Motion:** `public/js/fx.js` (background canvas, hero globe, scramble, reveal, scroll
+  effects, cursor) and `public/js/motion.js` (velocity ink, springs, tilt, gravity, liquid
+  headings). Both return early under `prefers-reduced-motion`. `css/motion.css` and
+  `css/fx.css` were already linked.
+- **Project-card spotlight:** ported from `js/main.js` to `Projects.tsx` (`onPointerMove`).
+- **Companion (3D bot):** `public/js/bot.js`, `bot/*.js`, `bot-brain.js`, `bot-companion.js`
+  plus the model-viewer 4.4.0 vendor. These load after the window `load` event, so they
+  do not delay first render. The model is still the remote GLB in `links.js`.
+- **Not copied:** `site.js` (nav and contact built from `links.js`; React renders them
+  itself), `projects.js` (Projects API, another session's task), and the Projects page.
+
+## Bundle sizes after the port
+
+Method: Node `zlib.gzipSync` default level, the same method as the table above.
+
+| Set | Raw | Gzip |
+|---|---|---|
+| Old page JS, 22 scripts (before) | 192.4 KB | 65.7 KB |
+| React bundle only (`dist/assets/*.js`) | 237.0 KB | 72.4 KB |
+| Initial page JS after port (bundle + fx, motion, links, bot, 15 bot files) | 661.6 KB | 137.0 KB |
+| Hero globe, loaded by `fx.js` on demand (globe-data, globe, globe-scene; three.js from `assets/globe/`) | 25.6 KB | 9.9 KB (+ three.module 163.6 KB gz) |
+| Companion `model-viewer.min.js`, loaded with the bot | 1,045 KB | 285.1 KB |
+| CSS (8 files, unchanged) | 110.0 KB | 24.7 KB |
+
+**The port makes the page heavier, not lighter.** Initial JS is about 137 KB gzip against
+65.7 KB for the old page. The React build alone was already larger than the old page, and
+the ported scripts add about 65 KB. The companion's `model-viewer` and the remote model
+add much more, and they load after `load`. The Lighthouse numbers above predate the port
+and were measured without these features, so they do not describe this build.
+
+## Verified (this session)
+
+- `npm run build` passes (`tsc --noEmit` and the Vite build).
+- Served with `vite preview` (port 4173) in the built-in browser:
+  - The boot curtain runs and is removed (`.fx-loader` gone after about 6 s). `fx.js` loaded.
+  - `#fx-bg` canvas, `window.RLMotion`, and the `.fx-hud` globe canvas with `window.RLGlobe` exist.
+  - The project-card spotlight sets `--mx`/`--my` on pointer move (checked in source and style).
+  - The companion scripts load (`window.RLCompanion` and `RLBrain` exist). Console showed no errors
+    after the first load; a 404 for `globe-data.js` from the first build was fixed by copying the globe files.
+- Reduced motion: the code paths were read (`motion.js` and `fx.js` return early), not tested with
+  emulated `prefers-reduced-motion`.
+
+## Not verified
+
+- The companion's `<model-viewer>` never appeared in the browser. No request to the Vercel Blob
+  model was logged, so I could not confirm the model loads or animates. Test on the deployed host.
+- No mobile, dark or light, or screen-reader check. The legacy effects were not audited against WCAG.
+- `npm run build` output and the Lighthouse run were not repeated after the port.
 
 ## Not done (follow-ups)
 

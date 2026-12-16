@@ -6,10 +6,17 @@ import Projects from './components/Projects';
 import About from './components/About';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import BootLoader from './components/BootLoader';
+import { startLegacy } from './legacy';
+import { useEffect } from 'react';
 
 export default function App() {
+  useEffect(() => {
+    startLegacy();
+  }, []);
   return (
     <>
+      <BootLoader />
       <Header />
       <main>
         <Hero />

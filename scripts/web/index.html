@@ -25,6 +25,15 @@
 <link rel="stylesheet" href="/css/soft-edges.css">
 <link rel="stylesheet" href="/css/veins.css">
 <link rel="stylesheet" href="/css/perf.css">
+<script>
+  /* Set before first paint so the boot curtain never flashes. fx.js removes it. (From scripts/root/index.html) */
+  (function (r) {
+    r.classList.add('fx-js');
+    try {
+      if (!sessionStorage.getItem('fx-boot') && !matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('fx-booting');
+    } catch (e) {}
+  })(document.documentElement);
+</script>
 <!-- seo:start -->
 <link rel="canonical" href="https://roveuth.com/">
 <meta name="google-site-verification" content="qgtyuGxlxjeLZ5XtsUpFO-a_-fhjfRi-7debMvZqn4s" />
