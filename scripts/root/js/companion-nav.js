@@ -127,7 +127,8 @@
         }
         // A link with a #hash (e.g. /#about) lands on that section, as a full load would.
         var target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
-        if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+        // instant: the site-wide smooth scrolling would slide the new page up from the old offset.
+        if (target) target.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
         busy = false;
       })
       .catch(function (err) {
