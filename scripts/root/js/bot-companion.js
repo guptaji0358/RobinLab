@@ -296,6 +296,28 @@
     viewer.style.bottom = 'auto';
     viewer.style.left = a.x + 'px';
     viewer.style.top = a.y + 'px';
+    scheduleGlideIdle();
+  }
+
+  // --- W6: idle while moving -----------------------------------------
+  // A glide is not a clip, so it never blocks idle. The idle timer alone rarely
+  // fires during the 0.9 s glide, so one idle clip is started a moment after each
+  // glide begins. Priorities still apply: play() refuses to replace a clip that
+  // is running at a higher priority, and an expression or reaction interrupts it.
+  var GLIDE_IDLE_MS = 350;     // start the idle clip this long into the glide
+  var glideIdleTimer = null;
+
+  function scheduleGlideIdle() {
+    clearTimeout(glideIdleTimer);
+    glideIdleTimer = setTimeout(function () {
+      glideIdleTimer = null;
+      if (!viewer || sleeping || document.hidden || current || reduced()) return;
+      expirePending();
+      var pick = pickIdle();
+      if (!pick || !play(pick, PRI.idle)) return;
+      logEvent('idle', { clip: pick, during: 'glide' });
+      if (window.RLBrain) track(RLBrain.lastId());
+    }, GLIDE_IDLE_MS);
   }
 
   function wander() {
@@ -499,6 +521,7 @@
 
   function destroy() {
     clearIdle();
+    clearTimeout(glideIdleTimer);
     clearTimeout(wanderTimer);
     clearTimeout(sleepTimer);
     clearTimers();
