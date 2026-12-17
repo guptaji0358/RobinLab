@@ -28,10 +28,45 @@
   var low = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
   var BG_FPS = low ? 20 : lite ? 24 : 30; // a dim backdrop does not need 60 frames a second
 
+  /* Low-effects mode (html.rl-lowfx, styled in css/perf.css): on for weak hardware, or once this
+     browser is seen dropping frames. ?fx=low and ?fx=full force it either way for the session. */
+  function lowFx() {
+    var saved = null, forced = /[?&]fx=(low|full)\b/.exec(location.search);
+    try {
+      if (forced) sessionStorage.setItem('rl-fx', forced[1]);
+      saved = sessionStorage.getItem('rl-fx');
+    } catch (e) {}
+    if (forced) saved = forced[1];
+    if (saved === 'full') return;
+    function on() {
+      root.classList.add('rl-lowfx');
+      try { sessionStorage.setItem('rl-fx', 'low'); } catch (e) {}
+    }
+    if (saved === 'low' || low) return on();
+    if (reduce) return;
+    var slow = 0;
+    function probe() {
+      if (d.hidden) return setTimeout(probe, 3000);
+      var n = 0, t0 = performance.now(), hid = false;
+      (function f(now) {
+        hid = hid || d.hidden;
+        n++;
+        if (now - t0 < 2000) return requestAnimationFrame(f);
+        if (hid) return setTimeout(probe, 3000); // a hidden tab says nothing about the device
+        if (n / ((now - t0) / 1000) >= 40) { slow = 0; return; }
+        if (++slow >= 2) return on(); // two slow windows in a row, so one busy moment does not count
+        setTimeout(probe, 1500);
+      })(t0);
+    }
+    var start = function () { setTimeout(probe, 2500); };
+    if (d.readyState === 'complete') start(); else addEventListener('load', start);
+  }
+  safe(lowFx);
+
   var scrolledAt = -1e9;
   addEventListener('scroll', function () { scrolledAt = performance.now(); }, { passive: true });
   /* On small devices the backdrop holds its last frame while the page scrolls. */
-  function scrolling() { return lite && performance.now() - scrolledAt < 160; }
+  function scrolling() { return (lite || root.classList.contains('rl-lowfx')) && performance.now() - scrolledAt < 160; }
 
   /* Android shows/hides its URL bar while scrolling, firing resize each time. Rebuilding
      full-screen canvases for that causes jank, so only react to real size changes. */
@@ -498,7 +533,7 @@
         m.el.style.transform = 'translate3d(' + m.x + 'px,0,0)';
       }
       scroll.vel *= .9;
-    }, function () { return seen; });
+    }, function () { return seen && !root.classList.contains('rl-lowfx'); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) loop.start(); }).observe(host);
     }
