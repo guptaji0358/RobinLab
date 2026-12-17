@@ -431,7 +431,7 @@
     activeExact = exact;
     syncChips();
     setTab("images");
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function syncChips() {
