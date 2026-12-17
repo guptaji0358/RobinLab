@@ -1,6 +1,6 @@
 # Website companion — progress tracker
 
-Status: **W0 to W5 done (W5 verified by a browser audit, not a live glide). W6 to W8 not started.** Feature is NOT complete.
+Status: **W0 to W6 done (W5 verified by a browser audit, not a live glide; W6 verified by a live glide). W7 and W8 not started.** Feature is NOT complete.
 
 | Milestone | Status | Evidence | Unresolved defects |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Status: **W0 to W5 done (W5 verified by a browser audit, not a live glide). W6 t
 | W3 Continuity state | done (see "W3 continuity state") | bot-companion.js saveState/restoreState, companion-nav.js save on swap | Full loads of /music and /skills have no companion (bot.js is home-only); lastSection not exercised in browser |
 | W4 Section visiting | done (see "W4 finish" below) | bot-companion.js: stops are sections in view, tour covers all sections of a page before restarting; full tour of `/` (8 sections) in one browser run, read from out/logs/companion.log.jsonl | Music and skills not toured in a browser run (2 and 6 stops, same code path). Below-fold sections are reached by scrolling, not by the bot. |
 | W5 Overlap-light boundaries | done (see "W5 finish" below) | bot-companion.js: `CONTROL_SEL` hit test in `anchors()`, `lightIfOver()` in `moveTo()` and `restoreState()`. Browser audit at 1440x900 (see W5 finish). | Lighter state over content is coded but never triggered in the audit: gutter stops sit outside the 1080 px content column, so none overlapped text or media. `/music` not audited. |
-| W6 Idle while moving | not started | — | — |
+| W6 Idle while moving | done (see "W6 finish" below) | bot-companion.js `scheduleGlideIdle()`; live run at 1440x900 on :5500, log event `idle` with `during: glide` (see W6 finish) | Idle clip is started once per glide, not during the whole glide; reduced-motion users get no looking clips (unchanged rule) |
 | W7 Learned choices | not started | — | — |
 | W8 Verification | not started | — | — |
 
@@ -80,6 +80,14 @@ Status: **W0 to W5 done (W5 verified by a browser audit, not a live glide). W6 t
 - Not verified: `/music`; the lighter state in a real glide (no stop over content in these runs); the live companion run with the filter (audit replicates the filter's geometry in the page).
 - Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped (unchanged).
 - Not committed.
+
+## W6 finish
+
+- bot-companion.js: a glide is not a clip, so idle clips were never blocked by it, but the idle timer (5–14 s) almost never fired during the 0.9 s glide. `moveTo()` now calls `scheduleGlideIdle()`, which starts one idle clip 350 ms into the glide. It runs only if no clip is playing, the bot is awake, the tab is visible and reduced motion is off. Priorities are unchanged: `play()` refuses to replace a higher-priority clip, and expressions/reactions interrupt. `destroy()` clears its timer.
+- Logs an `idle` event with `during: 'glide'`.
+- Browser at 1440x900 on :5500 (`robinlab-root`), pointer moves kept the bot awake: glide to R1 at 18:00:18, then `ANIM_Look_Around` (`during: glide`) logged 354 ms later.
+- Node: `node --test tests/` from `scripts/`: 266 tests, 265 pass, 0 fail, 1 skipped (unchanged). `node --check` on bot-companion.js passes.
+- Not verified: an expression interrupting a glide idle clip (code reading only); a recorded run of several glides. Not committed.
 
 ## Companion debug log (session 2)
 
