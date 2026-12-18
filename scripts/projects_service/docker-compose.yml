@@ -9,9 +9,7 @@ services:
       - .env
     environment:
       PROJECTS_ENV: production
-      PROJECTS_DB_PATH: /data/projects.db
-    volumes:
-      - ./data:/data
+      # DATABASE_URL (the cloud PostgreSQL) comes from .env; there is no local database.
     expose:
       - "8001"
     healthcheck:
