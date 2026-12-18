@@ -47,6 +47,10 @@ a change to one nearly always needs the other (and `js/fx.js` for the backdrop).
 Downloads relay through `watermark_service`. Logos can be sent to the visitor's Canva via
 OAuth+PKCE (`/api/canva/*`, also mirrored in `scripts/devserver/canva/`).
 
+## Records database
+
+`scripts/projects_service/` (FastAPI) serves `/api/projects|project-types|contributors|metadata` from cloud PostgreSQL via the Pages proxy. Schema changes go in `migrations.py`. Full inventory: `scripts/docs/DATA-ARCHITECTURE.md`.
+
 ## Feature facts worth remembering
 
 - **Share links**: HMAC-signed, expiry inside the payload. Images **30 min**, decks
