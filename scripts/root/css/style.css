@@ -23,6 +23,10 @@ html {
   text-size-adjust: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 img, video, svg, canvas { max-width: 100%; }
 h1, h2, h3, p, li, dd { overflow-wrap: break-word; }
 

@@ -13,7 +13,7 @@
 
   var url = window.RL_LINKS && RL_LINKS.bot && RL_LINKS.bot.model;
   if (!url || !window.customElements || !window.WebGLRenderingContext ||
-      !window.fetch || !window.AbortController) return;
+      !window.fetch || !window.AbortController || !window.RLHost) return;
 
   var PIECE = 2 * 1024 * 1024;  // bytes per request
   var PARALLEL = 3;
@@ -100,41 +100,11 @@
     });
   }
 
-  // The model's expression layer draws white shapes over the eyes painted
-  // on its face. Make that layer invisible (revisit if expressions are used).
-  function hideOverlayEyes(v) {
-    v.model.materials.forEach(function (m) {
-      if (m.name !== 'MAT_Expression_Glow') return;
-      m.setAlphaMode('BLEND');
-      m.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, 0]);
-      m.setEmissiveFactor([0, 0, 0]);
-    });
-  }
-
+  // The element itself, its events and its mount point are in
+  // js/companion-host.js (RLHost). This file only loads the model.
   function show() {
     Promise.all([model(), viewer()]).then(function (done) {
-      var src = URL.createObjectURL(done[0]);
-      var v = document.createElement('model-viewer');
-      v.className = 'site-bot';
-      v.setAttribute('loading', 'eager');
-      v.setAttribute('src', src);
-      v.setAttribute('alt', 'RobinLabs website bot');
-      v.setAttribute('interaction-prompt', 'none');
-      v.addEventListener('load', function () {
-        URL.revokeObjectURL(src);
-        hideOverlayEyes(v);
-        // Lets js/bot-companion.js start once the model is ready.
-        document.dispatchEvent(new CustomEvent('rl-bot-ready', { detail: v }));
-      });
-      v.addEventListener('error', function () {
-        console.warn('bot: the model could not be displayed');
-        v.remove();
-      });
-      // An empty slot replaces the viewer's built-in progress line.
-      var bar = document.createElement('div');
-      bar.slot = 'progress-bar';
-      v.appendChild(bar);
-      document.body.appendChild(v);
+      RLHost.mount(done[0]);
     }).catch(function (err) {
       console.warn('bot: the model could not be loaded', err);
     });

@@ -1,6 +1,6 @@
 # RobinLab Projects Metadata Service
 
-FastAPI + SQLite service for managing extensible project types, logo-page icon references (`https://roveuth.com/logos`), manually assigned contributors, and extensible key–value metadata. Completely independent of Hugging Face and `watermark_service`.
+FastAPI service (PostgreSQL in production, SQLite for local development) for managing extensible project types, logo-page icon references (`https://roveuth.com/logos`), manually assigned contributors, and extensible key–value metadata. Completely independent of Hugging Face and `watermark_service`.
 
 ## Local Development
 
@@ -21,16 +21,43 @@ FastAPI + SQLite service for managing extensible project types, logo-page icon r
 
 ## Production Architecture
 
-Because `roveuth.com` is a static Cloudflare Pages site:
-1. **Backend Hosting:** Deploy `scripts/projects_service/` (e.g., via `scripts/projects_service/Dockerfile`) to a Python host/container with a **persistent volume** mounted at `/data` (`PROJECTS_DB_PATH=/data/projects.db`).
-2. **Cloudflare Pages Proxy:** [scripts/functions/api/projects/[[path]].js](file:///d:/Apps/MyApps/Pendiing/projects/website(s))/RobinLabs/scripts/functions/api/projects/%5B%5Bpath%5D%5D.js) and [scripts/functions/api/metadata/[[path]].js](file:///d:/Apps/MyApps/Pendiing/projects/website(s))/RobinLabs/scripts/functions/api/metadata/%5B%5Bpath%5D%5D.js) proxy same-origin `/api/projects*` and `/api/metadata*` requests to `PROJECTS_API_URL`.
-3. **Cloudflare Pages Environment Variable:** Set `PROJECTS_API_URL` (e.g. `https://projects-api.yourdomain.com`) in Cloudflare Pages → Settings → Environment variables.
-4. **Graceful Fallback:** If `PROJECTS_API_URL` is unset or the backend is unreachable, the proxy returns `503`/`502` and `scripts/root/js/projects.js` preserves the static HTML cards.
+`roveuth.com` is a static Cloudflare Pages site. The cloud PostgreSQL database is the only source of truth:
 
-## Database Backup & Recovery
+`browser -> Pages Function proxy -> this service -> PostgreSQL`
 
-- **Backup (online-safe):**
+1. **Backend host:** run `scripts/projects_service/` (see `Dockerfile`) with `PROJECTS_ENV=production`, `DATABASE_URL` (the **existing** database, do not create another) and `PROJECTS_API_TOKEN`. In production the service refuses to start without `DATABASE_URL`, so it can never write to a disposable local file. No disk volume is needed.
+2. **Pages proxy:** set `PROJECTS_API_URL` in Cloudflare Pages. It forwards `/api/projects*`, `/api/project-types*`, `/api/contributors*` and `/api/metadata*`.
+3. **Fallback:** if the API is unreachable, `js/projects.js` shows the static HTML cards. This is display only; nothing is written locally.
+
+## Companion sync
+
+`/api/companion` stores one opt-in robot memory per sync code (`GET`, `PUT`, `DELETE`; see `scripts/docs/COMPANION-SYNC.md`). It uses the code, not `PROJECTS_API_TOKEN`. The site calls it only when a visitor uses sync, offered behind `?sync=1`.
+
+## Migrations
+
+`migrations.py` holds versioned steps, recorded in the `schema_migrations` table. Each runs once. Starting or redeploying never re-inserts deleted projects or rewrites edited ones; initial projects are inserted only into a database with no `projects` table. Add schema changes as a new, additive step.
+
+To copy an old SQLite file into PostgreSQL (backs it up first, never overwrites):
+
+```bash
+DATABASE_URL=... python -m scripts.projects_service.migrate_sqlite_to_pg
+DATABASE_URL=... python -m scripts.projects_service.migrate_sqlite_to_pg --verify
+```
+
+## Backup, Verification & Recovery
+
+- **Before and after every deploy** (read-only, no token):
   ```bash
-  sqlite3 /data/projects.db ".backup '/data/projects-backup.db'"
+  python scripts/tools/backup_projects.py
+  python scripts/tools/backup_projects.py --compare out/backups/projects-<earlier>.json
   ```
-- **Recovery:** Stop the service, replace `/data/projects.db` with the verified backup file, and restart `uvicorn`.
+- **Full backup:** `pg_dump --format=custom "$DATABASE_URL" > projects.dump`, plus the database host's automatic backups.
+- **Recovery:** restore into an empty database with `pg_restore --no-owner -d "$TARGET_URL" projects.dump`, verify, then point `DATABASE_URL` at it.
+
+## Tests
+
+```bash
+python -m pytest scripts/projects_service -q
+```
+
+The PostgreSQL tests run when `PROJECTS_TEST_PG_URL` points at an **empty, disposable** database. They drop its tables.

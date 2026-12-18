@@ -34,3 +34,18 @@
   }
   p, li, .about-intro { text-shadow: none; }
 }
+
+/* Low-effects mode: js/fx.js adds .rl-lowfx on weak hardware or when frames are dropping.
+   Blur and filters are what cost the most while scrolling; grain repaints the whole window. */
+html.rl-lowfx *, html.rl-lowfx *::before, html.rl-lowfx *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.rl-lowfx .fx-grain,
+html.rl-lowfx .pf-hero::after, html.rl-lowfx .col-hero::after, html.rl-lowfx .pr-hero::after { display: none; }
+html.rl-lowfx :is(.fx-orbit, .pf-name, h1, h2, .project-title, .col-pack-title, .brand-name,
+  .pf-hero::before, .col-hero::before, .pr-hero::before, .pf-avatar, .pf-status::before,
+  .project-card:not(.project-card-placeholder) .project-watermark) { animation: none; }
+html.rl-lowfx :is(.fx-orbit, .project-card:not(.project-card-placeholder) .project-watermark) { filter: none; }
+html.rl-lowfx.fx-js [data-fx]:not([data-fx="words"]),
+html.rl-lowfx .fx-words .w { filter: none; }

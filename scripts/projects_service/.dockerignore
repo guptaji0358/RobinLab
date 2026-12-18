@@ -1,0 +1,9 @@
+# Keep local databases and secrets out of the container image.
+*.db
+*.db-*
+*.bak
+.env
+.env.*
+__pycache__/
+*.pyc
+data/

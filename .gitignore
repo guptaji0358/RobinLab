@@ -48,3 +48,6 @@ bot.glb
 
 # Local database backup
 scripts/projects_service/*.db.bak
+
+# Placeholder-only template; safe to commit
+!scripts/projects_service/.env.example

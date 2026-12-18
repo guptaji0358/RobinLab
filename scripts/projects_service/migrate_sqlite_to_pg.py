@@ -1,15 +1,55 @@
 """Idempotent migration from local SQLite (projects.db) to PostgreSQL (DATABASE_URL).
 
-Never overwrites existing production records (uses ON CONFLICT DO NOTHING).
+Never overwrites existing production records (uses ON CONFLICT DO NOTHING), so it
+is safe to repeat. The source file is opened read-only and copied to
+`<name>.<timestamp>.bak` first. Records that already exist in PostgreSQL with
+different values are reported, not changed.
+
+    python -m scripts.projects_service.migrate_sqlite_to_pg            # migrate + verify
+    python -m scripts.projects_service.migrate_sqlite_to_pg --verify   # compare only
 """
 
 from __future__ import annotations
 
 import os
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .db import get_db_path, init_db, is_postgres
+
+# Columns compared during verification; ids and timestamps are assigned by each database.
+_COMPARED = {
+    "project_types": ("slug", ("label", "icon_url", "icon_alt")),
+    "projects": (
+        "slug",
+        ("title", "description", "url", "accent_color", "icon_url", "built_with",
+         "ai_contributors", "is_featured", "sort_order"),
+    ),
+    "metadata_entries": ("key", ("contributors_json", "values_json")),
+}
+
+
+def _open_source(path: Path) -> sqlite3.Connection:
+    if not path.exists():
+        raise FileNotFoundError(f"SQLite source not found: {path}")
+    src = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    src.row_factory = sqlite3.Row
+    return src
+
+
+def backup_sqlite(path: Path) -> Path:
+    """Copy the source database with SQLite's online backup API."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    target = path.with_name(f"{path.name}.{stamp}.bak")
+    src = _open_source(path)
+    dst = sqlite3.connect(str(target))
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    return target
 
 
 def migrate_sqlite_to_pg(sqlite_path: Path | None = None) -> dict[str, int]:
@@ -18,17 +58,15 @@ def migrate_sqlite_to_pg(sqlite_path: Path | None = None) -> dict[str, int]:
         raise RuntimeError("DATABASE_URL must be set to a PostgreSQL URL")
 
     src_path = sqlite_path or get_db_path()
-    if not src_path.exists():
-        raise FileNotFoundError(f"SQLite source not found: {src_path}")
+    backup_sqlite(src_path)
 
-    # Ensure target schema exists
-    init_db()
+    # Schema only: seed rows would otherwise win over the records being migrated.
+    init_db(seed=False)
 
     import psycopg
     from psycopg.rows import dict_row
 
-    src = sqlite3.connect(str(src_path))
-    src.row_factory = sqlite3.Row
+    src = _open_source(src_path)
 
     counts = {
         "project_types": 0,
@@ -69,9 +107,10 @@ def migrate_sqlite_to_pg(sqlite_path: Path | None = None) -> dict[str, int]:
                     """
                     INSERT INTO projects (
                         slug, title, description, url, accent_color,
-                        type_id, icon_url, is_featured, sort_order, created_at, updated_at
+                        type_id, icon_url, built_with, ai_contributors,
+                        is_featured, sort_order, created_at, updated_at
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     ON CONFLICT (slug) DO NOTHING
                     """,
                     (
@@ -82,6 +121,8 @@ def migrate_sqlite_to_pg(sqlite_path: Path | None = None) -> dict[str, int]:
                         r["accent_color"],
                         pg_type_id,
                         r["icon_url"],
+                        _optional(r, "built_with"),
+                        _optional(r, "ai_contributors"),
                         r["is_featured"],
                         r["sort_order"],
                         r["created_at"],
@@ -164,37 +205,58 @@ def migrate_sqlite_to_pg(sqlite_path: Path | None = None) -> dict[str, int]:
     return counts
 
 
-def verify_pg_migration() -> dict[str, object]:
-    """Verify the 4 expected projects and their contributor counts in PostgreSQL."""
+def _optional(row: sqlite3.Row, column: str) -> object:
+    """Older SQLite files do not have every column."""
+    return row[column] if column in row.keys() else None
+
+
+def verify_pg_migration(sqlite_path: Path | None = None) -> dict[str, object]:
+    """Check that every SQLite record exists in PostgreSQL; list value differences."""
     if not is_postgres():
         raise RuntimeError("DATABASE_URL must be set to a PostgreSQL URL")
 
     import psycopg
     from psycopg.rows import dict_row
 
-    expected_slugs = {"pywix", "codelens", "contact-book", "motiva"}
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as pg:
-        rows = pg.execute(
-            """
-            SELECT p.slug, p.title, COUNT(pc.contributor_id) AS contributor_count
-            FROM projects p
-            LEFT JOIN project_contributors pc ON pc.project_id = p.id
-            GROUP BY p.id, p.slug, p.title
-            ORDER BY p.sort_order ASC, p.id ASC
-            """
-        ).fetchall()
-        found = {r["slug"]: dict(r) for r in rows}
-        missing = sorted(expected_slugs - set(found.keys()))
-        if missing:
-            raise RuntimeError(f"Missing expected projects in PostgreSQL: {missing}")
-        return {"projects": list(found.values()), "missing": missing}
+    report: dict[str, object] = {"counts": {}, "missing": [], "different": []}
+    src = _open_source(sqlite_path or get_db_path())
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as pg:
+            for table, (key, columns) in _COMPARED.items():
+                source = src.execute(f"SELECT * FROM {table}").fetchall()
+                target = {r[key]: r for r in pg.execute(f"SELECT * FROM {table}").fetchall()}
+                report["counts"][table] = {"sqlite": len(source), "postgres": len(target)}
+                for row in source:
+                    found = target.get(row[key])
+                    if found is None:
+                        report["missing"].append(f"{table}:{row[key]}")
+                        continue
+                    changed = [c for c in columns if _optional(row, c) != found[c]]
+                    if changed:
+                        report["different"].append(f"{table}:{row[key]}:{','.join(changed)}")
+            for table, sql in (
+                ("contributors", "SELECT name, role FROM contributors"),
+                (
+                    "project_contributors",
+                    "SELECT p.slug, c.name, c.role FROM project_contributors pc "
+                    "JOIN projects p ON p.id = pc.project_id "
+                    "JOIN contributors c ON c.id = pc.contributor_id",
+                ),
+            ):
+                source = {tuple(r) for r in src.execute(sql).fetchall()}
+                target = {tuple(r.values()) for r in pg.execute(sql).fetchall()}
+                report["counts"][table] = {"sqlite": len(source), "postgres": len(target)}
+                report["missing"].extend(f"{table}:{item}" for item in source - target)
+    finally:
+        src.close()
+    return report
 
 
 if __name__ == "__main__":
     import sys
 
-    if "--verify" in sys.argv:
-        print("Verification OK:", verify_pg_migration())
-    else:
-        result = migrate_sqlite_to_pg()
-        print("Migration complete (new rows inserted):", result)
+    if "--verify" not in sys.argv:
+        print("Migration complete (new rows inserted):", migrate_sqlite_to_pg())
+    report = verify_pg_migration()
+    print("Verification:", report)
+    sys.exit(1 if report["missing"] else 0)

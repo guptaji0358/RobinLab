@@ -138,3 +138,10 @@ Seeds already used (from the reports and harnesses, grepped on 2026-12-13): 1–
 | Confirmatory run | **Not started**. Waits for the prereg lock. |
 | Tie fix v2 | Not approved, not deployed, not touched. |
 | C2 v2 numbers 0.266 (21–40) | New, reproduced here; **not** in any prior report. |
+
+## Addendum (later on 2026-12-13): corrections to the table above
+
+- **Harness commit is done:** `395824e`, SHA-256 `e74dc66a…`, verified. The "harness-only commit not done" and "amendment not finalised" rows are superseded; the amendment now records the commit.
+- **§0 "never committed" is stale:** `exp-a-amendment-141-160-prereg.md` was first committed in `03b9a9c`, after the runs. The breach statement stands.
+- **§2 open question answered:** the lower-clamp branch is reached in Experiment A (1045 times, seeds 1–20, pre-v2 instrumented copy), with no decision change.
+- **Mechanism of the C2 patterns** is in `c2-seed-sensitivity-2026-12-13.md`. It shows that the v2 rationale in `tie-fix-v2-prereg.md` about negative draws is incorrect: under v2 the habit term favours repeated options when draws are negative.

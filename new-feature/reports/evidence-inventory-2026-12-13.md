@@ -92,3 +92,46 @@ Recoverable in part: the v2 C2 primary could be re-run as a **new** experiment o
 - The owner's acceptance of the correction sections as provenance documentation (subject to this verification) is recorded in `v2-provenance-audit.md`.
 - M4 done/open: still the owner's decision.
 - Exp B coarse-key result: stays uncommitted and labelled UNVERIFIED until its provenance and baseline requirements are resolved.
+
+## 8. Update (later, 2026-12-13): C2 seed-sensitivity diagnostic and counterfactual preregistration
+
+Status: documentation only. No experiment run, no algorithm or threshold change, nothing committed.
+
+| Item | Location | Status |
+| --- | --- | --- |
+| Exploratory mechanism diagnostic (read-only) | `c2-seed-sensitivity-2026-12-13.md`; `diagnostics-c2-seed-sensitivity/` (SHA-256 in `SHA256SUMS.txt`) | Exploratory. Not confirmatory. Untracked. |
+| Lower-clamp tie trap (pre-v2) | diagnostic §3a | Verified on instrumented copy for seed 24 (133 zero-draw ties, all to `wave`; trace present) and counted on seeds 21–40 (1670/1670, `exp-c2-result.md`). Base state of the instrumented copy still unrecorded (I-6). |
+| Habit-term sign trap (v2) | diagnostic §3b | Verified by trace on seed 24 and by counts on 40 seeds. Mechanism, not yet tested by intervention. |
+| Discrepancy in v2 rationale | `tie-fix-v2-rationale-discrepancy-2026-12-13.md` | Documented. `tie-fix-v2-prereg.md` preserved unchanged. |
+| Counterfactual C2 (habit off for negative draws) | `exp-c2-counterfactual-habit-negative-prereg.md` | **DRAFT. Not locked. Not run.** Owner approval pending. Seeds 181–220 (unused in all existing reports). |
+| Experiment A 161–180 | `exp-a-confirmatory-161-180-prereg.md` (§0 already states the limitation) | **Not locked. Not run. Not confirmatory evidence for v2.** Left unchanged. |
+| Provenance anchors | pre-v2 `3037a0e^` = `6d4aa5d`; v2 `3037a0e`; harness `395824e` | Verified in §1 above; unchanged. |
+| Repo state | `bandit.js` identical at `3037a0e` and HEAD `ae57a09` | Unchanged. |
+
+Limits carried forward: escape probability and `blink` starvation were not measured (diagnostic §3c, §8). Experiment A's pick identity (§6 of the diagnostic) is measured on arm-rows; the cause (whether both draws reached zero in A) is still unmeasured.
+
+## 9. Lock and owner approval: C2 counterfactual preregistration (2026-12-13)
+
+Status: preregistration locked. **No experiment executed.** Nothing committed or pushed. `bandit.js` not modified.
+
+| Item | Value |
+| --- | --- |
+| File | `new-feature/reports/exp-c2-counterfactual-habit-negative-prereg.md` |
+| Owner approval | Granted 2026-12-13: D1–D4 accepted as written, D5 = approve lock, **not** execution |
+| Lock state | LOCKED (preregistration only). NOT RUN. |
+| Lock timestamp | 2026-12-13T13:48:49Z |
+| Locked span | §2–§9 (SHA-256 `ef0f42ed7d7b374c374a2c97561251a471deec71b2d2b0c4a8690e62bb596112`) |
+| Whole-file SHA-256 at lock | `2a17a35dd13800ebc9cf5d0ccb42e2a2430f2346a83e3a1f9c29e81e7db88190` (includes §11 and §12 as recorded) |
+| Baseline (H1 comparator, S1 v2) | `3037a0e7c7617685cbd47a5c9f046c418d4786b5`; blob SHA-256 `78a5f9f2…af9a` |
+| Reference arm (context only, S0 pre-v2) | `6d4aa5dd3b2e2a667e99a910ebf01a803446ee3d` (this is the reference arm, not the H1 comparator; §7 "Baseline for comparisons" refers to the earlier pre-v2 work) |
+| Candidate S2 | Not a commit. One-line change of §2.1; expected SHA-256 `409e714d…b342` (derived, not materialised) |
+| Harness | `scripts/tests/experiment-c2.mjs` at `a5a9a2c`, SHA-256 `58f3bd29…8063` |
+| Instrumentation | `diag-c2.mjs`, SHA-256 `65ec5a59…edac2` |
+| Node | `v26.15.0` (exact match required) |
+| Seed blocks | P1 181–200, P2 201–220, judged separately (`--seeds=` supported by the committed harness at `a5a9a2c`) |
+
+Corrections to earlier text in this file, for the record:
+- §5 above says the C2 harness "hard-codes seeds 21–40". That was true before `a5a9a2c`; the harness now accepts `--seeds=LO-HI` (default still 21–40). §5 is not edited.
+- `bandit.js` on disk uses CRLF (`core.autocrlf=true`); the committed blob does not. Hashes above are of the committed blob bytes.
+
+Limits: the lock fixes the design only. Diagnostic outputs `diag-v2-21-40.json` and `diag-v2-141-160.json` exist for check C-3; C-3 has not been run.

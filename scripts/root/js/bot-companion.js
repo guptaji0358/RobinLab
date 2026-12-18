@@ -207,8 +207,48 @@
   // The bot glides between free gutters beside the page's sections. No
   // room or model is added: only its position on the existing page changes.
   var wanderTimer = null;
+  var lastAnchorId = null;   // the anchor the bot last glided to (saved for continuity)
+  var visited = {};          // pathname -> { sectionIndex: true } for the W4 tour
   var CONTENT_W = 1080;        // matches .container on wide screens
   var BOT_W = 140, BOT_H = 180, EDGE = 8;
+
+  // --- W5: overlap-light boundaries ----------------------------------
+  // A stop is never placed over a control: its box is hit-tested against every
+  // control on the page and a stop that would cover one is dropped. Over
+  // ordinary content (text, images) the bot is drawn lighter while it stays
+  // there, so it does not hide what the visitor is reading.
+  var CONTROL_SEL = 'a, button, input, select, textarea, label, [role=button], [role=link], [role=tab], [role=menuitem]';
+  var CONTENT_SEL = 'main p, main h1, main h2, main h3, main h4, main li, main img, main figure, main blockquote, main video, main canvas';
+  var LIGHT_OPACITY = 0.55;
+  var lastSkipped = 0;       // stops dropped by the control test on the last anchors() call
+
+  function boxesOf(sel) {
+    var els = document.querySelectorAll(sel);
+    var out = [];
+    for (var i = 0; i < els.length; i++) out.push(els[i].getBoundingClientRect());
+    return out;
+  }
+
+  function spotRect(x, y) {
+    return { left: x, top: y, right: x + BOT_W, bottom: y + BOT_H };
+  }
+
+  function hitsAny(rect, boxes) {
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      if (b.width <= 0 || b.height <= 0) continue;          // hidden element
+      if (b.left < rect.right && b.right > rect.left && b.top < rect.bottom && b.bottom > rect.top) return true;
+    }
+    return false;
+  }
+
+  // Draw the bot lighter while it sits over text or media; full strength otherwise.
+  function lightIfOver(x, y) {
+    if (!viewer) return;
+    var over = hitsAny(spotRect(x, y), boxesOf(CONTENT_SEL));
+    viewer.style.opacity = over ? String(LIGHT_OPACITY) : '';
+    return over;
+  }
 
   function anchors() {
     var W = window.innerWidth;
@@ -216,28 +256,68 @@
     var left = (W - CONTENT_W) / 2;
     var right = left + CONTENT_W;
     var out = [];
-    var heads = document.querySelectorAll('main section h2, main h2');
-    var seen = {};
-    for (var i = 0; i < heads.length && out.length < 6; i++) {
-      // Viewport coordinates: the bot is position: fixed, so it must stay on screen.
-      var y = heads[i].getBoundingClientRect().top;
-      y = Math.max(EDGE, Math.min(y, window.innerHeight - BOT_H - EDGE));
-      var key = Math.round(y / 40);
-      if (seen[key]) continue;
-      seen[key] = true;
-      out.push({ id: 'L' + i, x: Math.max(EDGE, left - BOT_W - 16), y: y });
-      out.push({ id: 'R' + i, x: Math.min(W - BOT_W - EDGE, right + 16), y: y });
+    // Every section of the page is a stop (W4), not only the ones with an h2.
+    var heads = document.querySelectorAll('main section, main h2');
+    // Each element is its own stop, keyed by its index. Only elements that are
+    // in the viewport are stops: the bot is position: fixed, so a section below
+    // the fold would clamp to the bottom gutter and look like every other one.
+    // Sections come into the tour as the visitor scrolls to them.
+    var vh = window.innerHeight;
+    var controls = boxesOf(CONTROL_SEL);
+    lastSkipped = 0;
+    for (var i = 0; i < heads.length && out.length < 40; i++) {
+      var box = heads[i].getBoundingClientRect();
+      if (box.bottom < 0 || box.top > vh) continue;   // not in view
+      // Viewport coordinates, kept on screen.
+      var y = Math.max(EDGE, Math.min(box.top, vh - BOT_H - EDGE));
+      var spots = [
+        { id: 'L' + i, x: Math.max(EDGE, left - BOT_W - 16), y: y },
+        { id: 'R' + i, x: Math.min(W - BOT_W - EDGE, right + 16), y: y }
+      ];
+      spots.forEach(function (s) {
+        // W5: never a stop over a control.
+        if (hitsAny(spotRect(s.x, s.y), controls)) { lastSkipped++; return; }
+        out.push(s);
+      });
     }
     return out;
   }
 
+  // Debug log (companion-log.js): a no-op when the logger is absent.
+  function logEvent(kind, data) { if (window.RLLog) window.RLLog.event(kind, data); }
+
   function moveTo(a) {
-    viewer.style.transition = 'left .9s ease, top .9s ease';
+    var light = lightIfOver(a.x, a.y);
+    logEvent('glide', { to: a.id, x: Math.round(a.x), y: Math.round(a.y), light: !!light });
+    lastAnchorId = a.id;
+    viewer.style.transition = 'left .9s ease, top .9s ease, opacity .4s ease';
     viewer.style.position = 'fixed';
     viewer.style.right = 'auto';
     viewer.style.bottom = 'auto';
     viewer.style.left = a.x + 'px';
     viewer.style.top = a.y + 'px';
+    scheduleGlideIdle();
+  }
+
+  // --- W6: idle while moving -----------------------------------------
+  // A glide is not a clip, so it never blocks idle. The idle timer alone rarely
+  // fires during the 0.9 s glide, so one idle clip is started a moment after each
+  // glide begins. Priorities still apply: play() refuses to replace a clip that
+  // is running at a higher priority, and an expression or reaction interrupts it.
+  var GLIDE_IDLE_MS = 350;     // start the idle clip this long into the glide
+  var glideIdleTimer = null;
+
+  function scheduleGlideIdle() {
+    clearTimeout(glideIdleTimer);
+    glideIdleTimer = setTimeout(function () {
+      glideIdleTimer = null;
+      if (!viewer || sleeping || document.hidden || current || reduced()) return;
+      expirePending();
+      var pick = pickIdle();
+      if (!pick || !play(pick, PRI.idle)) return;
+      logEvent('idle', { clip: pick, during: 'glide' });
+      if (window.RLBrain) track(RLBrain.lastId());
+    }, GLIDE_IDLE_MS);
   }
 
   function wander() {
@@ -245,14 +325,30 @@
     if (current && current.priority >= PRI.reaction) return;
     var spots = anchors();
     if (!spots.length || !window.RLBrain) return;
-    var ids = ['stay'].concat(spots.map(function (s) { return s.id; }));
+    // W4: visit each section in turn. Sections already visited on this page are
+    // skipped until all have been visited, then the tour starts again. Both sides
+    // of a section count as one stop (id 'L3' and 'R3' are section 3).
+    var pageKey = location.pathname;
+    var seen = visited[pageKey] || (visited[pageKey] = {});
+    // The tour restarts only when every section of the page has been visited,
+    // not when the sections in view have been: the others are still to come.
+    var total = document.querySelectorAll('main section, main h2').length;
+    if (Object.keys(seen).length >= total) {
+      logEvent('tour-reset', { page: pageKey, total: total });
+      visited[pageKey] = seen = {};
+    }
+    var fresh = spots.filter(function (s) { return !seen[s.id.slice(1)]; });
+    if (!fresh.length) { logEvent('wander', { page: pageKey, stops: spots.length, unvisited: 0, blocked: lastSkipped, pick: 'stay' }); return; }
+    var ids = ['stay'].concat(fresh.map(function (s) { return s.id; }));
     expirePending();
     var pick = RLBrain.choose(ids);
+    logEvent('wander', { page: pageKey, stops: spots.length, unvisited: fresh.length, blocked: lastSkipped, pick: pick || null });
     if (!pick) return;
     track(RLBrain.lastId());   // 'stay' is a choice too, so the learner sees its outcome
     if (pick === 'stay') return;
-    var target = spots.filter(function (s) { return s.id === pick; })[0];
+    var target = fresh.filter(function (s) { return s.id === pick; })[0];
     if (!target) return;
+    seen[target.id.slice(1)] = true;
     moveTo(target);
   }
 
@@ -301,6 +397,7 @@
   function checkSleep() {
     if (!sleeping && Date.now() - lastActivity >= INACTIVE_MS) {
       sleeping = true;
+      logEvent('sleep', { inactiveMs: Date.now() - lastActivity });
       clearIdle();
       expressionFor('EXPR_Sleepy', 6000);
     }
@@ -361,6 +458,42 @@
     }
   }
 
+  // --- continuity (W3) -------------------------------------------------
+  // Saved to sessionStorage before a page swap (companion-nav.js) and on
+  // pagehide, so a full load of another page brings the bot back where it was.
+  // Position is viewport pixels; mode is 'roam' or 'sleep'.
+  var STATE_KEY = 'rl-bot-state';
+
+  function saveState() {
+    if (!viewer) return;
+    var r = viewer.getBoundingClientRect();
+    var st = {
+      x: Math.round(r.left), y: Math.round(r.top),
+      mode: sleeping ? 'sleep' : 'roam',
+      lastSection: lastAnchorId
+    };
+    try { sessionStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (err) {}
+  }
+
+  function restoreState() {
+    var st = null;
+    try { st = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); } catch (err) {}
+    if (!st || typeof st.x !== 'number' || typeof st.y !== 'number') return;
+    // Keep it on screen: the new page may be a different size.
+    var x = Math.max(EDGE, Math.min(st.x, window.innerWidth - BOT_W - EDGE));
+    var y = Math.max(EDGE, Math.min(st.y, window.innerHeight - BOT_H - EDGE));
+    viewer.style.transition = 'none';
+    viewer.style.position = 'fixed';
+    viewer.style.right = 'auto';
+    viewer.style.bottom = 'auto';
+    viewer.style.left = x + 'px';
+    viewer.style.top = y + 'px';
+    lightIfOver(x, y);
+    lastAnchorId = st.lastSection || null;
+    // mode 'sleep' is saved but not restored: arriving on a page is activity,
+    // and a restored sleep would stop the tour until the visitor moves.
+  }
+
   // --- start / stop ---------------------------------------------------
 
   function start(v) {
@@ -375,7 +508,9 @@
     listen(document, 'keydown', markActive, { passive: true });
     listen(document, 'scroll', markActive, { passive: true });
     listen(document, 'click', onClick);
+    listen(window, 'pagehide', saveState);   // registered before destroy, so it runs first
     listen(window, 'pagehide', destroy);
+    restoreState();
 
     greetReturningVisitor();
     if (window.RLBrain) RLBrain.recordVisit();
@@ -386,6 +521,7 @@
 
   function destroy() {
     clearIdle();
+    clearTimeout(glideIdleTimer);
     clearTimeout(wanderTimer);
     clearTimeout(sleepTimer);
     clearTimers();
@@ -394,7 +530,7 @@
     viewer = null;
   }
 
-  window.RLCompanion = { react: react };
+  window.RLCompanion = { react: react, saveState: saveState };
 
   document.addEventListener('rl-bot-ready', function (e) {
     start(e.detail);
