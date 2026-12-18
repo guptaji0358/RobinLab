@@ -9,7 +9,8 @@
 
    Engine: a contextual Thompson-sampling bandit (js/bot/bandit.js) with
    decay and habituation. Memory lives in this browser only (localStorage).
-   Nothing is sent anywhere. Clearing site data resets the robot to a newborn.
+   Nothing is sent anywhere
+   unless the visitor turns on sync (bot/sync-client.js). Clearing site data resets the robot to a newborn.
 
    Storage: 'rl-bot-bandit' holds { v: 2, bandit, visits, lastVisit }.
    The old 'rl-bot-brain' blob (v1: values and counts) is migrated once,
@@ -360,6 +361,7 @@
         }).catch(function () {});
       }
     }
+    state.savedAt = Date.now();   // cloud sync: which copy of the brain is newer
     save();
     return true;
   }
@@ -393,7 +395,43 @@
     };
   }
 
+  // Cloud sync (bot/sync-client.js): the whole memory as one document, and the way
+  // back in. Without the reload, the next save() would undo what was downloaded.
+  var sync = null;
+  if (memory && window.RLBotSync) {
+    sync = {
+      read: async function () {
+        var brain = JSON.parse(JSON.stringify(state));
+        brain.bandit = learner.toJSON();
+        return window.RLBotSync.toDocument(brain, await memory.exportAll());
+      },
+      apply: async function (doc) {
+        await memory.importAll(doc);
+        if (doc.brain) {
+          var next = JSON.parse(JSON.stringify(doc.brain));
+          next.epoch = doc.epoch || 0;
+          if (!next.recall) next.recall = {};
+          if (!next.personality) next.personality = Personality ? Personality.create() : null;
+          if (!next.drives) next.drives = Drives ? Drives.create() : null;
+          if (!next.drivesAt) next.drivesAt = Date.now();
+          next.visits = Number(next.visits) || 0;
+          state = next;
+          learner = Bandit.create(config.rng ? { rng: config.rng } : undefined);
+          if (state.bandit) learner.fromJSON(state.bandit);
+          pendingTags = {};
+          pendingInfo = {};
+          save();
+        }
+        semanticCache = await memory.semanticAll();
+        lessonCache = (await memory.lessons()) || [];
+        var book = MACRO_BOOK && await memory.getMacroBook();
+        if (book) MACRO_BOOK.fromJSON(book);
+      }
+    };
+  }
+
   window.RLBrain = {
+    sync: sync,
     choose: choose,
     observe: observe,
     lastId: lastId,
