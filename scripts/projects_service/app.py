@@ -1,4 +1,4 @@
-"""FastAPI application for RobinLab project metadata (SQLite-backed)."""
+"""FastAPI application for RobinLab project metadata (PostgreSQL in production, SQLite locally)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ from typing import List, Optional, Union
 from fastapi import Depends, FastAPI, Header, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from .db import close_pg_pool, get_connection, init_db, insert_returning_id, is_postgres
+from .companion import router as companion_router
+from .db import check_database_config, close_pg_pool, get_connection, init_db, insert_returning_id, is_postgres
 from .models import (
     AIContributorOut,
     ContributorCreate,
@@ -30,6 +31,7 @@ from .models import (
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    check_database_config()
     init_db()
     yield
     close_pg_pool()
@@ -40,6 +42,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.include_router(companion_router)
 
 _default_origins = "http://localhost:8788,http://127.0.0.1:8788,https://roveuth.com"
 _origins = [
@@ -155,6 +159,12 @@ def _fetch_project_out(conn: sqlite3.Connection, project_id: int) -> ProjectOut:
 
 @app.get("/health")
 def health() -> dict[str, str]:
+    try:
+        with get_connection() as conn:
+            conn.execute("SELECT 1")
+    except Exception as exc:
+        # No exception text: it can contain the database host or user.
+        raise HTTPException(status_code=503, detail="Database unavailable") from exc
     return {"status": "ok"}
 
 
