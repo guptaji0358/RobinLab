@@ -1,4 +1,4 @@
-"""Forward /api/projects* and /api/metadata* to the local projects_service.
+"""Forward /api/projects*, /api/metadata* and /api/companion to the local projects_service.
 
 Mirrors scripts/functions/api/_projects_proxy.js (production). The target is
 PROJECTS_API_URL from the environment, else http://127.0.0.1:8001 (where
@@ -17,7 +17,11 @@ FORWARDED_HEADERS = ("Accept", "Content-Type", "Authorization")
 
 
 def projects_route(route: str) -> bool:
-    return route.startswith("/api/projects") or route.startswith("/api/metadata")
+    return (
+        route.startswith("/api/projects")
+        or route.startswith("/api/metadata")
+        or route == "/api/companion"
+    )
 
 
 def serve_projects(h, parsed) -> None:
