@@ -36,6 +36,11 @@
   var MACRO_MIN_RUNS = 8;      // a macro is judged only after this many runs
   var MACRO_FLOOR = -0.2;      // below this mean after MIN_RUNS, it is pruned
   var BRAIN_KEY = 'rl-bot-brain';
+  var KEYED_STORES = ['semantic', 'procedural', 'meta', 'lessons'];
+  var SYNCED_META = ['summary', 'macroBook', 'brain', 'migrated'];
+
+  // Identifies an episode across devices; the local integer key does not.
+  function newUid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
 
   function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
 
@@ -118,6 +123,7 @@
       var importance = clamp(typeof ev.importance === 'number' ? ev.importance : Math.abs(outcome), 0, 1);
       var id = nextId++;
       var row = {
+        uid: newUid(),
         t: Number(ev.t) || Date.now(),
         kind: String(ev.kind || 'event'),
         subject: String(ev.subject || ''),
@@ -252,6 +258,56 @@
       return (await adapter.all('lessons')).map(function (r) { return r.value; });
     }
 
+    // Cloud sync (sync.js): every synced store as plain data. Episodes written
+    // before uids existed get one here, once, so later exports agree.
+    async function exportAll() {
+      await ready;
+      var out = { episodes: [] };
+      var eps = await adapter.all('episodes');
+      eps.sort(function (a, b) { return a.key - b.key; });
+      for (var i = 0; i < eps.length; i++) {
+        if (!eps[i].value.uid) {
+          eps[i].value.uid = newUid();
+          await adapter.put('episodes', eps[i].key, eps[i].value);
+        }
+        out.episodes.push(eps[i].value);
+      }
+      for (var s = 0; s < KEYED_STORES.length; s++) {
+        var store = KEYED_STORES[s], map = out[store] = {};
+        (await adapter.all(store)).forEach(function (r) {
+          if (store !== 'meta' || SYNCED_META.indexOf(r.key) !== -1) map[r.key] = r.value;
+        });
+      }
+      return JSON.parse(JSON.stringify(out));
+    }
+
+    // Replace the synced stores with `data` (the shape exportAll returns). New rows are
+    // written before old ones are removed, so an interrupted import loses nothing.
+    function importAll(data) {
+      var job = Promise.all([semQueue, lessonQueue]).then(async function () {
+        await ready;
+        var old = await adapter.all('episodes');
+        var rows = (data.episodes || []).slice().sort(function (a, b) { return a.t - b.t; });
+        for (var i = 0; i < rows.length; i++) await adapter.put('episodes', nextId++, rows[i]);
+        for (var j = 0; j < old.length; j++) await adapter.del('episodes', old[j].key);
+        for (var s = 0; s < KEYED_STORES.length; s++) {
+          var store = KEYED_STORES[s], next = data[store] || {};
+          var keys = Object.keys(next);
+          for (var k = 0; k < keys.length; k++) await adapter.put(store, keys[k], next[keys[k]]);
+          var have = await adapter.all(store);
+          for (var h = 0; h < have.length; h++) {
+            var key = have[h].key;
+            // 'migrated' is kept, so the old localStorage brain is never imported again.
+            var local = store === 'meta' && (SYNCED_META.indexOf(key) === -1 || key === 'migrated');
+            if (!local && !Object.prototype.hasOwnProperty.call(next, key)) await adapter.del(store, key);
+          }
+        }
+        return true;
+      });
+      semQueue = lessonQueue = job.catch(function () {});
+      return job;
+    }
+
     // Migrate the old localStorage bot brain once. storageLike needs getItem.
     async function migrateBrain(storageLike) {
       if (await adapter.get('meta', 'migrated')) return false;
@@ -302,6 +358,7 @@
       putMacro: putMacro, scoreMacro: scoreMacro,
       putMacroBook: putMacroBook, getMacroBook: getMacroBook,
       updateLessons: updateLessons, lessons: lessons,
+      exportAll: exportAll, importAll: importAll,
       migrateBrain: migrateBrain, reset: reset, summaries: summaries, stats: stats, counts: counts
     };
   }
