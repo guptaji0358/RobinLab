@@ -22,6 +22,26 @@ def is_postgres() -> bool:
     return url.startswith("postgresql://") or url.startswith("postgres://")
 
 
+def is_production() -> bool:
+    return os.environ.get("PROJECTS_ENV", "").strip().lower() == "production"
+
+
+def check_database_config() -> None:
+    """Refuse to fall back to a local SQLite file when a cloud database is expected.
+
+    A container's disk is recreated on redeploy, so records written to SQLite there
+    would be lost without any error. Never include the URL in the message.
+    """
+    if is_postgres():
+        return
+    if get_database_url():
+        raise RuntimeError("DATABASE_URL must start with postgresql:// or postgres://")
+    if is_production():
+        raise RuntimeError(
+            "DATABASE_URL is not set. Production requires the cloud PostgreSQL database."
+        )
+
+
 def get_db_path() -> Path:
     """Return the configured SQLite database path."""
     raw = os.environ.get("PROJECTS_DB_PATH", "").strip()
@@ -38,6 +58,9 @@ def _get_pg_pool():
             conninfo=get_database_url(),
             min_size=1,
             max_size=5,
+            open=True,
+            # Hosted PostgreSQL drops idle connections; test each one before use.
+            check=ConnectionPool.check_connection,
             kwargs={"row_factory": dict_row},
         )
     return _PG_POOL
@@ -90,6 +113,8 @@ def insert_returning_id(conn: DBConnection, sql: str, params: Sequence[Any]) -> 
 @contextmanager
 def get_connection(db_path: Path | None = None) -> Iterator[DBConnection]:
     """Yield a database connection (PostgreSQL if DATABASE_URL is set, else SQLite)."""
+    if db_path is None:
+        check_database_config()
     if is_postgres() and db_path is None:
         pool = _get_pg_pool()
         with pool.connection() as raw:
@@ -116,248 +141,9 @@ def get_connection(db_path: Path | None = None) -> Iterator[DBConnection]:
         raw_sqlite.close()
 
 
-def init_db(db_path: Path | None = None) -> None:
-    """Create tables and seed the 4 initial projects idempotently."""
-    pg = is_postgres() and db_path is None
+def init_db(db_path: Path | None = None, *, seed: bool = True) -> None:
+    """Bring the database up to the current schema version (see migrations.py)."""
+    from .migrations import run_migrations
+
     with get_connection(db_path) as conn:
-        if pg:
-            conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS project_types (
-                    id SERIAL PRIMARY KEY,
-                    slug TEXT NOT NULL UNIQUE,
-                    label TEXT NOT NULL,
-                    icon_url TEXT,
-                    icon_alt TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP::text
-                );
-
-                CREATE TABLE IF NOT EXISTS projects (
-                    id SERIAL PRIMARY KEY,
-                    slug TEXT NOT NULL UNIQUE,
-                    title TEXT NOT NULL,
-                    description TEXT NOT NULL DEFAULT '',
-                    url TEXT NOT NULL DEFAULT '',
-                    accent_color TEXT NOT NULL DEFAULT '#6ea8ff',
-                    type_id INTEGER REFERENCES project_types(id) ON DELETE SET NULL,
-                    icon_url TEXT,
-                    built_with TEXT,
-                    ai_contributors TEXT,
-                    is_featured INTEGER NOT NULL DEFAULT 0,
-                    sort_order INTEGER NOT NULL DEFAULT 0,
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP::text,
-                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP::text
-                );
-
-                CREATE TABLE IF NOT EXISTS contributors (
-                    id SERIAL PRIMARY KEY,
-                    name TEXT NOT NULL,
-                    role TEXT NOT NULL DEFAULT '',
-                    url TEXT NOT NULL DEFAULT '',
-                    avatar_url TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP::text
-                );
-
-                CREATE TABLE IF NOT EXISTS project_contributors (
-                    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-                    contributor_id INTEGER NOT NULL REFERENCES contributors(id) ON DELETE CASCADE,
-                    role_override TEXT NOT NULL DEFAULT '',
-                    sort_order INTEGER NOT NULL DEFAULT 0,
-                    PRIMARY KEY (project_id, contributor_id)
-                );
-
-                CREATE TABLE IF NOT EXISTS metadata_entries (
-                    id SERIAL PRIMARY KEY,
-                    key TEXT NOT NULL UNIQUE,
-                    contributors_json TEXT NOT NULL DEFAULT '[]',
-                    values_json TEXT NOT NULL DEFAULT '[]',
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP::text,
-                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP::text
-                );
-                """
-            )
-            conn.execute(
-                """
-                ALTER TABLE projects ADD COLUMN IF NOT EXISTS built_with TEXT
-                """
-            )
-            conn.execute(
-                """
-                ALTER TABLE projects ADD COLUMN IF NOT EXISTS ai_contributors TEXT
-                """
-            )
-            conn.execute(
-                """
-                INSERT INTO project_types (slug, label, icon_url, icon_alt)
-                VALUES ('desktop-app', 'Desktop App', NULL, '')
-                ON CONFLICT (slug) DO NOTHING
-                """
-            )
-        else:
-            conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS project_types (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    slug TEXT NOT NULL UNIQUE,
-                    label TEXT NOT NULL,
-                    icon_url TEXT,
-                    icon_alt TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-                );
-
-                CREATE TABLE IF NOT EXISTS projects (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    slug TEXT NOT NULL UNIQUE,
-                    title TEXT NOT NULL,
-                    description TEXT NOT NULL DEFAULT '',
-                    url TEXT NOT NULL DEFAULT '',
-                    accent_color TEXT NOT NULL DEFAULT '#6ea8ff',
-                    type_id INTEGER REFERENCES project_types(id) ON DELETE SET NULL,
-                    icon_url TEXT,
-                    built_with TEXT,
-                    ai_contributors TEXT,
-                    is_featured INTEGER NOT NULL DEFAULT 0,
-                    sort_order INTEGER NOT NULL DEFAULT 0,
-                    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-                    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-                );
-
-                CREATE TABLE IF NOT EXISTS contributors (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    name TEXT NOT NULL,
-                    role TEXT NOT NULL DEFAULT '',
-                    url TEXT NOT NULL DEFAULT '',
-                    avatar_url TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-                );
-
-                CREATE TABLE IF NOT EXISTS project_contributors (
-                    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-                    contributor_id INTEGER NOT NULL REFERENCES contributors(id) ON DELETE CASCADE,
-                    role_override TEXT NOT NULL DEFAULT '',
-                    sort_order INTEGER NOT NULL DEFAULT 0,
-                    PRIMARY KEY (project_id, contributor_id)
-                );
-
-                CREATE TABLE IF NOT EXISTS metadata_entries (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    key TEXT NOT NULL UNIQUE,
-                    contributors_json TEXT NOT NULL DEFAULT '[]',
-                    values_json TEXT NOT NULL DEFAULT '[]',
-                    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-                    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-                );
-                """
-            )
-            cols = {r["name"] for r in conn.execute("PRAGMA table_info(projects)").fetchall()}
-            if "built_with" not in cols:
-                conn.execute("ALTER TABLE projects ADD COLUMN built_with TEXT")
-            if "ai_contributors" not in cols:
-                conn.execute("ALTER TABLE projects ADD COLUMN ai_contributors TEXT")
-            conn.execute(
-                """
-                INSERT OR IGNORE INTO project_types (slug, label, icon_url, icon_alt)
-                VALUES ('desktop-app', 'Desktop App', NULL, '')
-                """
-            )
-
-        trow = conn.execute(
-            "SELECT id FROM project_types WHERE slug = 'desktop-app'"
-        ).fetchone()
-        desktop_type_id = trow["id"] if trow is not None else None
-
-        initial_projects = [
-            (
-                "pywix",
-                "PyWix",
-                "A PySide6 desktop tool that wraps PyInstaller in a guided interface, turning Python scripts into Windows apps without hand-written build commands.",
-                "/projects/Pywix/",
-                "#6ea8ff",
-                desktop_type_id,
-                "assets/app-icon/pywix-icon-192.webp",
-                1,
-                1,
-            ),
-            (
-                "codelens",
-                "CodeLens",
-                "A precision line and symbol search tool for any text file, with a terminal app and a desktop app sharing one search engine.",
-                "/projects/CodeLens/",
-                "#4fe3c1",
-                desktop_type_id,
-                "assets/app-icon/codelens-icon.ico",
-                1,
-                2,
-            ),
-            (
-                "contact-book",
-                "Contact Book",
-                "A private desktop address book built with Python and PySide6: multiple contact books, VCF import and calling through Phone Link.",
-                "/projects/Contact%20Book/",
-                "#ffb454",
-                desktop_type_id,
-                "assets/app-icon/contactbook-icon.png",
-                1,
-                3,
-            ),
-            (
-                "motiva",
-                "Motiva",
-                "A native Windows app that plays videos and GIFs as a live desktop wallpaper, behind your desktop icons.",
-                "/projects/Motiva/",
-                "#b48cff",
-                desktop_type_id,
-                "projects/Motiva/Assets/logo/favicon.svg",
-                0,
-                4,
-            ),
-        ]
-        if pg:
-            conn.executemany(
-                """
-                INSERT INTO projects (
-                    slug, title, description, url, accent_color,
-                    type_id, icon_url, is_featured, sort_order
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (slug) DO NOTHING
-                """,
-                initial_projects,
-            )
-        else:
-            conn.executemany(
-                """
-                INSERT OR IGNORE INTO projects (
-                    slug, title, description, url, accent_color,
-                    type_id, icon_url, is_featured, sort_order
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                initial_projects,
-            )
-        conn.execute(
-            """
-            UPDATE projects
-            SET built_with = 'Claude Code'
-            WHERE slug IN ('pywix', 'codelens', 'contact-book', 'motiva')
-              AND (built_with IS NULL OR built_with = '' OR built_with = '["Claude Code"]' OR built_with = '["Claude Code", "ChatGPT"]')
-            """
-        )
-        conn.execute(
-            """
-            UPDATE projects
-            SET ai_contributors = '[{"name": "Claude Code", "role": "AI Developer"}, {"name": "ChatGPT", "role": "AI Prompt Engineer"}]'
-            WHERE slug = 'pywix'
-              AND (ai_contributors IS NULL OR ai_contributors = '' OR ai_contributors = '[]')
-            """
-        )
-        conn.execute(
-            """
-            UPDATE projects
-            SET ai_contributors = '[{"name": "Claude Code", "role": "AI Developer"}, {"name": "ChatGPT", "role": "AI Prompt Engineer"}]'
-            WHERE slug = 'codelens'
-              AND (ai_contributors IS NULL OR ai_contributors = '' OR ai_contributors = '[]'
-                   OR ai_contributors = '[{"name": "Claude Code", "role": "AI Developer"}, {"name": "ChatGPT", "role": "AI Prompt Engineer"}]'
-                   OR ai_contributors = '[{"name": "Claude", "role": "AI Developer"}, {"name": "ChatGPT", "role": "AI Prompt Engineer"}]')
-            """
-        )
+        run_migrations(conn, seed=seed)
